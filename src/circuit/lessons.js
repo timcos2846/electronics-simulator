@@ -1,0 +1,206 @@
+// Lesson content. Every lesson follows the same arc:
+// predict -> build/try -> measure -> explain -> fix a broken one.
+// Circuits are described as parts placed in breadboard holes; the netlist is
+// generated from that wiring, so faults are real changes to the circuit.
+
+const R = 0xd8352a, K = 0x222222, Y = 0xe8b923, O = 0xe87a23;
+const fmtR = (r) => (r >= 1e6 ? r / 1e6 + ' MΩ' : r >= 1e3 ? +(r / 1e3).toFixed(1) + ' kΩ' : r + ' Ω');
+const fmtC = (c) => +(c * 1e6).toFixed(2) + ' µF';
+export { fmtR, fmtC };
+
+// Battery leads go to the top rails at columns 1 and 2.
+const battery = (v = 9) => ({ v, plus: ['top+', 1], minus: ['top-', 2] });
+
+// ---------- shared circuits ----------
+const ledCircuit = {
+  title: 'LED and resistor',
+  battery: battery(),
+  wires: [['top+', 10, 'j', 10, R], ['j', 17, 'top-', 17, K]],
+  parts: [
+    { ref: 'R1', type: 'R', value: 47000, pins: [['i', 10], ['i', 16]] },
+    { ref: 'D1', type: 'LED', pins: [['h', 16], ['h', 17]] },
+  ],
+  labels: { supply: ['top+', 6], 'LED +': ['g', 16] },
+};
+
+const rcCircuit = {
+  title: 'Charging a capacitor',
+  battery: battery(),
+  wires: [['top+', 10, 'j', 10, R], ['j', 17, 'top-', 17, K]],
+  parts: [
+    { ref: 'R1', type: 'R', value: 47e3, pins: [['i', 10], ['i', 16]] },
+    { ref: 'C1', type: 'C', value: 10e-6, pins: [['h', 16], ['h', 17]] },
+  ],
+  labels: { supply: ['top+', 6], capacitor: ['g', 16] },
+};
+
+// The 555 blinker from step 1, now described as parts in holes.
+const blinkCircuit = {
+  title: '555 blinker',
+  battery: battery(),
+  wires: [
+    ['j', 20, 'top+', 20, R],   // 0 pin 8 VCC
+    ['a', 20, 'bot-', 20, K],   // 1 pin 1 GND
+    ['a', 23, 'bot+', 23, R],   // 2 pin 4 RESET high
+    ['j', 15, 'top+', 15, R],   // 3 feed for Ra
+    ['g', 22, 'g', 28, Y],      // 4 pin 6 THR to timing node
+    ['c', 21, 'h', 28, O, 6],   // 5 pin 2 TRIG to timing node
+    ['a', 31, 'bot-', 31, K],   // 6 LED cathode to ground
+    ['top+', 4, 'bot+', 4, R, 3], // 7
+    ['top-', 5, 'bot-', 5, K, 3], // 8
+  ],
+  parts: [
+    { ref: 'U1', type: '555', col: 20 },
+    { ref: 'Ra', type: 'R', value: 1e3, pins: [['h', 15], ['h', 21]] },
+    { ref: 'Rb', type: 'R', value: 47e3, pins: [['i', 21], ['i', 28]] },
+    { ref: 'C1', type: 'C', value: 10e-6, pins: [['j', 28], ['top-', 29]] },
+    { ref: 'R3', type: 'R', value: 470, pins: [['b', 22], ['b', 30]] },
+    { ref: 'D1', type: 'LED', pins: [['c', 30], ['c', 31]] },
+  ],
+  labels: { supply: ['top+', 10], capacitor: ['j', 28], output: ['d', 22] },
+};
+
+// ---------- stats the checks use ----------
+function ledStats(r, node, def, values) {
+  // LED current = voltage across its series resistor / that resistor's value.
+  const d = def.parts.find((p) => p.type === 'LED');
+  const an = node(...d.pins[0]);
+  const rser = def.parts.find((p) => p.type === 'R' && p.pins.some(([row, col]) => node(row, col) === an));
+  const at = (n) => (n === '0' ? null : r.v[n]);
+  let peak = 0;
+  if (rser) {
+    const other = rser.pins.map(([row, col]) => node(row, col)).find((nn) => nn !== an);
+    const va = at(an), vo = at(other), R = r.actual[rser.ref];
+    for (let i = 0; i < r.time.length; i++) peak = Math.max(peak, ((vo ? vo[i] : 0) - (va ? va[i] : 0)) / R * 1000);
+  }
+  return { ledPeak_mA: peak };
+}
+
+function periodOf(r, n) {
+  const v = r.v[n]; if (!v) return NaN;
+  const mx = Math.max(...v), mn = Math.min(...v), mid = (mx + mn) / 2;
+  if (mx - mn < 1) return NaN;
+  const rises = [];
+  for (let i = 1; i < v.length; i++) if (v[i - 1] < mid && v[i] >= mid) rises.push(r.time[i]);
+  return rises.length >= 3 ? (rises.at(-1) - rises[1]) / (rises.length - 2) : NaN;
+}
+
+// ---------- lessons ----------
+export const LESSONS = [
+  {
+    id: 'led',
+    title: 'Light an LED safely',
+    circuit: ledCircuit,
+    analysis: () => ({ step: 1e-4, tstop: 2e-3 }),
+    loop: false,
+    knob: { ref: 'R1', label: 'Resistor R1', options: [47, 100, 220, 470, 1000, 4700, 47000], fmt: fmtR },
+    scope: null,
+    stats: ledStats,
+    steps: [
+      { kind: 'choice', title: 'Predict',
+        text: 'An LED on its own across a 9 V battery would draw far too much current. R1 limits it. Which resistor do you think lights the LED brightly but safely?',
+        options: ['47 Ω', '470 Ω', '47 kΩ'], answer: 1,
+        explain: 'About 470 Ω. A red LED drops about 2 V, leaving 7 V across the resistor: 7 V ÷ 470 Ω ≈ 15 mA. 47 Ω would push about 150 mA and burn it out. 47 kΩ gives 0.15 mA, which is barely a glow.' },
+      { kind: 'goal', title: 'Try it',
+        text: 'Pick resistors from the parts bin and watch the LED. Get the LED current between 10 and 20 mA. Too little resistance will burn the LED out, so you may need to replace it.',
+        check: (s) => s.ledPeak_mA >= 10 && s.ledPeak_mA <= 20 ? { ok: true, msg: `LED current ${s.ledPeak_mA.toFixed(1)} mA. Bright and safe.` } : { ok: false, msg: `LED current is ${s.ledPeak_mA.toFixed(1)} mA right now.` } },
+      { kind: 'measure', title: 'Measure',
+        text: 'Use the meter. The black probe is already on the − rail. Click the hole where the LED\'s long leg (+) sits, in column 16, and read the voltage across the LED.',
+        want: { label: 'LED +', min: 1.6, max: 2.4 },
+        explain: 'About 2 V. That is the LED\'s forward voltage. It stays nearly the same whatever resistor you use, which is why the resistor takes up the rest of the 9 V.' },
+      { kind: 'number', title: 'Explain',
+        text: 'Ohm\'s law: current = voltage ÷ resistance. With a 9 V battery, a 2 V LED and a 1 kΩ resistor, how many milliamps flow?',
+        answer: 7, tol: 0.1, unit: 'mA',
+        explain: '(9 − 2) V ÷ 1000 Ω = 0.007 A = 7 mA.' },
+      { kind: 'fault', title: 'Fix it',
+        text: 'Someone else built this circuit and the LED will not light. Use the meter to follow the voltage from the + rail through the circuit. Where does it disappear? Then pick the faulty part.',
+        faults: [
+          { id: 'w0', apply: { kind: 'wire', wire: 0 }, part: 'red wire', explain: 'The red wire was broken inside its insulation. The + rail read 9 V, but column 10 read 0 V even though they are joined by that wire.' },
+          { id: 'w1', apply: { kind: 'wire', wire: 1 }, part: 'black wire', explain: 'The black wire was broken. Every point up to the LED sat at 9 V because no current could flow back to the battery.' },
+          { id: 'd', apply: { kind: 'open', ref: 'D1' }, part: 'LED', explain: 'The LED was dead. 9 V reached its + leg, but nothing flowed through it, so there was no drop across R1 either.' },
+        ],
+        suspects: ['red wire', 'R1', 'LED', 'black wire'] },
+    ],
+  },
+  {
+    id: 'rc',
+    title: 'Charge a capacitor',
+    circuit: rcCircuit,
+    analysis: (v) => ({ step: (v.R1 * 10e-6) / 200, tstop: Math.max(5 * v.R1 * 10e-6, 0.5) }),
+    loop: false,
+    knob: { ref: 'R1', label: 'Resistor R1', options: [10e3, 47e3, 100e3, 220e3], fmt: fmtR },
+    scope: { traces: [['capacitor', '#ffd23f'], ['supply', '#ff6b5e']], vmax: 10 },
+    stats: (r, node, def, values) => {
+      const v = r.v[node('h', 16)];
+      const target = 0.632 * (values.vcc ?? 9);
+      let tau = NaN;
+      if (v) for (let i = 0; i < v.length; i++) if (v[i] >= target) { tau = r.time[i]; break; }
+      return { tau };
+    },
+    steps: [
+      { kind: 'choice', title: 'Predict',
+        text: 'A capacitor stores charge. When it charges through a resistor, what will its voltage do?',
+        options: ['Jump straight to 9 V', 'Rise in a straight line', 'Rise fast, then slow down as it fills'], answer: 2,
+        explain: 'It rises fast and then slows. The fuller the capacitor, the less voltage is left across the resistor, so less current flows to keep charging it.' },
+      { kind: 'goal', title: 'Try it',
+        text: 'The time for the capacitor to reach 63% of the battery voltage is called one time constant, R × C. Choose R1 so the time constant is about 1 second. C1 is 10 µF.',
+        check: (s) => s.tau > 0.8 && s.tau < 1.2 ? { ok: true, msg: `Time constant ${s.tau.toFixed(2)} s.` } : { ok: false, msg: `Time constant is ${Number.isFinite(s.tau) ? s.tau.toFixed(2) + ' s' : 'not reached yet'}.` } },
+      { kind: 'number', title: 'Explain',
+        text: 'Time constant = R × C. What is it, in seconds, for 220 kΩ and 10 µF?',
+        answer: 2.2, tol: 0.05, unit: 's',
+        explain: '220,000 Ω × 0.00001 F = 2.2 s. After five time constants (11 s) the capacitor is about 99% full.' },
+      { kind: 'fault', title: 'Fix it',
+        text: 'This board uses R1 = 100 kΩ and a capacitor marked 10 µF, so the capacitor should take about 1 s to reach 63% of 9 V. Press Replay and watch the scope, then use the meter. Something is not behaving like the labels say.',
+        setValues: { R1: 100e3 },
+        faults: [
+          { id: 'dry', apply: { kind: 'value', ref: 'C1', value: 1e-6 }, part: 'C1', explain: 'The capacitor had dried out and lost most of its capacitance. It charged ten times faster than the label promised. Old electrolytics fail this way, which is why restorers replace them.' },
+          { id: 'w0', apply: { kind: 'wire', wire: 0 }, part: 'red wire', explain: 'The red wire was broken. The + rail read 9 V but column 10 read 0 V, so no charge ever reached R1 and the capacitor stayed empty.' },
+          { id: 'w1', apply: { kind: 'wire', wire: 1 }, part: 'black wire', explain: 'The black wire was broken. With no path back to the battery, no current flowed, so there was no drop across R1 and both legs of the capacitor sat at 9 V. A capacitor only charges if current can flow through it.' },
+        ],
+        suspects: ['R1', 'C1', 'red wire', 'black wire'] },
+    ],
+  },
+  {
+    id: '555',
+    title: 'Make a 555 blink',
+    circuit: blinkCircuit,
+    analysis: (v) => { const p = 0.693 * (1e3 + 2 * v.Rb) * v.C1; return { step: p / 300, tstop: 1.2 * (1e3 + v.Rb) * v.C1 + 6 * p }; },
+    loop: true,
+    knob: { ref: 'Rb', label: 'Timing resistor Rb', options: [4.7e3, 10e3, 22e3, 47e3, 68e3, 100e3, 150e3, 220e3], fmt: fmtR },
+    knob2: { ref: 'C1', label: 'Capacitor C1', options: [1e-6, 4.7e-6, 10e-6, 22e-6, 47e-6], fmt: fmtC },
+    scope: { traces: [['capacitor', '#ffd23f'], ['output', '#5aa8ff']], vmax: 10 },
+    stats: (r, node, def, values) => ({ period: periodOf(r, node('d', 22)), ...ledStats(r, node, def, values) }),
+    steps: [
+      { kind: 'choice', title: 'Predict',
+        text: 'The 555 charges C1 through Ra and Rb, then empties it through Rb. If you make C1 twice as big, what happens to the blinking?',
+        options: ['Twice as fast', 'Half as fast', 'No change'], answer: 1,
+        explain: 'Half as fast. A bigger capacitor takes twice as long to fill and empty between 1/3 and 2/3 of the supply.' },
+      { kind: 'goal', title: 'Try it',
+        text: 'Choose Rb and C1 so the LED blinks about once a second: a period between 0.9 and 1.1 s.',
+        check: (s) => s.period > 0.9 && s.period < 1.1 ? { ok: true, msg: `Period ${s.period.toFixed(2)} s.` } : { ok: false, msg: Number.isFinite(s.period) ? `Period is ${s.period.toFixed(2)} s.` : 'Not blinking.' } },
+      { kind: 'measure', title: 'Measure',
+        text: 'Put the red probe on the capacitor\'s + leg, column 28, and watch the reading swing. Wait until you have seen both its lowest and highest values.',
+        want: { label: 'capacitor', swingMin: 2.6, swingMax: 6.4 },
+        explain: 'It swings between 3 V and 6 V, one third and two thirds of 9 V. Those are the 555\'s two switching points.' },
+      { kind: 'number', title: 'Explain',
+        text: 'Period ≈ 0.693 × (Ra + 2·Rb) × C. With Ra = 1 kΩ, Rb = 68 kΩ and C = 10 µF, what is the period in seconds?',
+        answer: 0.95, tol: 0.06, unit: 's',
+        explain: '0.693 × (1,000 + 136,000) × 0.00001 ≈ 0.95 s.' },
+      { kind: 'fault', title: 'Fix it',
+        text: 'This blinker has stopped blinking. Use the meter on the chip\'s pins and the parts around it. Pin 1 is at the bottom left of the chip, beside the notch.',
+        faults: [
+          { id: 'rb', apply: { kind: 'open', ref: 'Rb' }, part: 'Rb', explain: 'Rb was cracked open. The capacitor could never charge, so pins 2 and 6 sat at 0 V and the output stayed high: the LED stayed on.' },
+          { id: 'rst', apply: { kind: 'wire', wire: 2 }, part: 'reset wire', explain: 'The reset wire to pin 4 was broken. A floating reset reads near 0 V, which holds the 555 off. Pin 4 must be tied to + to run.' },
+          { id: 'led', apply: { kind: 'wire', wire: 6 }, part: 'LED ground wire', explain: 'The LED\'s ground wire was broken. Pin 3 was switching fine, but the LED had no path back to the battery.' },
+          { id: 'vcc', apply: { kind: 'wire', wire: 0 }, part: 'pin 8 power wire', explain: 'The power wire to pin 8 was broken, so the chip had no supply even though the rail read 9 V.' },
+        ],
+        suspects: ['Ra', 'Rb', 'C1', 'reset wire', 'pin 8 power wire', 'LED ground wire', 'LED'] },
+    ],
+  },
+];
+
+export function defaults(lesson) {
+  const v = { vcc: lesson.circuit.battery.v };
+  for (const p of lesson.circuit.parts) if (p.value !== undefined) v[p.ref] = p.value;
+  return v;
+}

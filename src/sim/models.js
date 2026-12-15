@@ -25,14 +25,19 @@ Rgk G K 1e10
 export function ne555(vcc) {
   const vt = vcc / 2, vh = vcc / 6;
   return `.subckt NE555 gnd trig out reset ctrl thr dis vcc
-Sdis dis gnd thr gnd SW555
-Sq q gnd thr gnd SW555
+* comparators work only with power; reset low forces the discharge transistor on
+Bctl ctl gnd V=V(vcc,gnd) > ${vcc * 0.5} ? (V(reset,gnd) > 0.7 ? V(thr,gnd) : ${vcc}) : 0
+Rctl ctl gnd 1Meg
+Sdis dis gnd ctl gnd SW555
+Sq q gnd ctl gnd SW555
 Rq vcc q 100k
 Bout oi gnd V=(V(q,gnd) > ${vt} && V(reset,gnd) > 0.7) ? max(V(vcc,gnd)-1.7,0) : 0.1
 Rout oi out 10
 Rctrl1 vcc ctrl 5k
 Rctrl2 ctrl gnd 10k
 Rtrig trig gnd 1e9
+* a floating reset pin drifts low and holds the chip off
+Rrst reset gnd 1Meg
 Rsupply vcc gnd 3k
 .model SW555 sw vt=${vt} vh=${vh} ron=15 roff=1e9
 .ends`;

@@ -12,6 +12,18 @@ export function hole(row, col) {
   return new THREE.Vector3(col - (COLS + 1) / 2, TOP, z);
 }
 
+// Nearest hole to a point on the board surface, or null.
+export function holeAt(p) {
+  const col = Math.round(p.x + (COLS + 1) / 2);
+  if (col < 1 || col > COLS) return null;
+  let best = null, bd = 0.6;
+  for (const [row, z] of [...Object.entries(ROW_Z), ...Object.entries(RAIL_Z)]) {
+    const d = Math.abs(p.z - z);
+    if (d < bd) { bd = d; best = row; }
+  }
+  return best && Math.abs(p.x - (col - (COLS + 1) / 2)) < 0.6 ? { row: best, col } : null;
+}
+
 function boardTexture() {
   const s = 32, W = (COLS + 3) * s, H = 23 * s;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -134,6 +146,9 @@ export function makeLED(a, b, color = 0xff2a1a) {
   const light = new THREE.PointLight(color, 0, 30, 1.6);
   light.position.set(mid.x, 3.2, mid.z);
   g.add(light);
+  g.userData.setBurned = (b) => {
+    mat.color.set(b ? 0x3a2a26 : color); mat.emissive.set(b ? 0x000000 : color); mat.opacity = b ? 1 : 0.85;
+  };
   g.userData.setBrightness = (k) => {
     mat.emissiveIntensity = 0.02 + 3.5 * k;
     light.intensity = 60 * k;
