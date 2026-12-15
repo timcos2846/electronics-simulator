@@ -266,7 +266,7 @@ function placeProbes() {
     p.visible = !!at;
     if (at) p.position.copy(posOf(at)).setY(S.bench === 'tube' ? posOf(at).y - 0.6 : 0);
   }
-  $('mmove').textContent = S.moving === 'red' ? 'Next click moves: red probe' : 'Next click moves: black probe';
+  $('mmove').textContent = S.moving === 'red' ? 'Move black probe instead' : 'Next tap moves the black probe';
 }
 function holeName(at) {
   if (!at) return 'not placed';
@@ -393,12 +393,13 @@ function flash(msg, kind = '') { const f = $('flash'); f.textContent = msg; f.cl
 function renderStep() {
   const L = S.lesson, st = L.steps[S.si], key = `${L.id}:${S.si}`;
   S.tutorHist = []; $('tutorOut').textContent = ''; S.hintN = 0;
-  $('pills').innerHTML = L.steps.map((s, i) => `<span class="${i === S.si ? 'on' : ''} ${S.done[`${L.id}:${i}`] ? 'done' : ''}">${esc(s.title)}</span>`).join('');
-  let body = `<h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>`;
+  $('pills').innerHTML = L.steps.map((s, i) => `<button class="${i === S.si ? 'on' : ''} ${S.done[`${L.id}:${i}`] ? 'done' : ''}" data-step="${i}" aria-label="Step ${i + 1}: ${esc(s.title)}">${S.done[`${L.id}:${i}`] ? '✓ ' : ''}${esc(s.title)}</button>`).join('');
+  const intro = S.si === 0 && L.intro ? `<div class="intro"><b>In this lesson</b><p>${esc(L.intro)}</p><p class="muted">${L.steps.length} short steps: ${L.steps.map((x) => esc(x.title)).join(', ')}. Each step tells you what to do in the orange box. Tap Next when you are ready to move on.</p></div>` : '';
+  let body = `${intro}<p class="stepno">Step ${S.si + 1} of ${L.steps.length}</p><h3>${esc(st.title)}</h3><p>${esc(st.text)}</p><p class="todo"><b>Do this:</b> ${esc(todoFor(st))}</p>`;
   if (st.kind === 'choice') body += `<div class="opts">${st.options.map((o, i) => `<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
   if (st.kind === 'number') body += `<form id="numf" class="numrow"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${esc(st.unit)}</span><button class="btn">Check</button></form>`;
   if (st.kind === 'fault') body += `<p class="muted">Suspects:</p><div class="opts">${st.suspects.map((o) => `<button class="opt" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-  body += `<p id="fb" class="fb"></p><div class="nav"><button id="prev" class="btn ghost" ${S.si === 0 ? 'disabled' : ''}>Back</button><button id="next" class="btn">${S.si === L.steps.length - 1 ? (S.li < LESSONS.length - 1 ? 'Next lesson' : 'Finish') : 'Next'}</button></div>`;
+  body += `<p id="fb" class="fb"></p><div class="nav"><button id="prev" class="btn ghost" ${S.si === 0 ? 'disabled' : ''}>Back</button><button id="next" class="btn ${S.done[key] ? 'ready' : 'ghost'}">${S.si === L.steps.length - 1 ? (nextInTrack() >= 0 ? 'Next lesson' : 'Back to menu') : 'Next'}</button></div>`;
   $('step').innerHTML = body;
   // entering / leaving fault mode
   const wantFault = st.kind === 'fault';
@@ -413,6 +414,24 @@ function renderStep() {
   labels.domElement.classList.toggle('hide', wantFault || !$('showv').checked || !renderer.isWebGLRenderer);
   if (st.kind === 'goal') evaluateGoal();
   if (st.kind === 'measure') S.meterSwing = null;
+  document.body.classList.toggle('meteroff', !['measure', 'fault'].includes(st.kind) && !(S.bench === 'tube' && st.title === 'Work safely'));
+}
+function todoFor(st) {
+  if (st.todo) return st.todo;
+  const tube = S.bench === 'tube', spot = tube ? 'a brass turret on the chassis' : 'a hole on the board';
+  return {
+    choice: 'Tap the answer you think is right. You will see why straight away. Then tap Next.',
+    goal: 'Change the parts in the Parts bin below until the message under this box turns green. Then tap Next.',
+    measure: `Tap ${spot} to put the red probe there and read the meter. When the reading is right, the message turns green.`,
+    number: 'Work it out, type your answer in the box and tap Check.',
+    fault: `Tap ${tube ? 'turrets' : 'holes'} to measure voltages and compare them with a healthy circuit. When you know what is wrong, tap that part in the Suspects list.`,
+  }[st.kind];
+}
+// Next lesson in the same track (tubes or breadboard), or -1 at the end.
+function nextInTrack() {
+  const tube = (l) => l.bench === 'tube';
+  for (let i = S.li + 1; i < LESSONS.length; i++) if (tube(LESSONS[i]) === tube(S.lesson)) return i;
+  return -1;
 }
 function pickKnobs() { const v = {}; for (const k of [S.lesson.knob, S.lesson.knob2].filter(Boolean)) v[k.ref] = S.values[k.ref]; return v; }
 
@@ -421,6 +440,11 @@ function markDone(msg, good = true) {
   if (good) S.done[key] = true;
   const fb = $('fb'); if (fb) { fb.textContent = msg; fb.className = 'fb ' + (good ? 'good' : 'bad'); }
   $('pills').children[S.si]?.classList.toggle('done', !!S.done[key]);
+  const nx = $('next');
+  if (nx && S.done[key] && !nx.classList.contains('ready')) {
+    nx.classList.add('ready'); nx.classList.remove('ghost');
+    if (matchMedia('(max-width:820px)').matches) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 }
 function evaluateGoal() {
   const st = S.lesson.steps[S.si];
@@ -434,11 +458,12 @@ $('step').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'next') {
     if (S.si < L.steps.length - 1) { S.si++; renderStep(); }
-    else if (S.li < LESSONS.length - 1) loadLesson(S.li + 1);
-    else flash('You have finished every lesson in this prototype. Try the tube preview next.', 'good');
+    else if (nextInTrack() >= 0) loadLesson(nextInTrack());
+    else showMenu(true);
+    $('aside').scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
-  if (b.id === 'prev') { S.si--; renderStep(); return; }
+  if (b.id === 'prev') { S.si--; renderStep(); $('aside').scrollTo({ top: 0 }); return; }
   if (b.dataset.o !== undefined) {
     const ok = +b.dataset.o === st.answer;
     b.classList.add(ok ? 'right' : 'wrong');
@@ -451,6 +476,10 @@ $('step').addEventListener('click', (e) => {
     if (ok) markDone(`Found it after ${S.measurements.length} measurement${S.measurements.length === 1 ? '' : 's'}. ${S.fault.explain}`);
     else markDone(`Not that one. Measure around it: does it behave like a healthy ${b.dataset.s} would?`, false);
   }
+});
+$('pills').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-step]'); if (!b) return;
+  S.si = +b.dataset.step; renderStep();
 });
 $('step').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -549,6 +578,7 @@ function afterEdit() {
 
 function renderSandbox() {
   for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.tool === S.tool);
+  document.body.classList.toggle('meteroff', S.tool !== 'meter');
   const sel = (id, label, opts, cur, fmt) => `<label for="${id}">${label}</label><select id="${id}">${opts.map((o) => `<option value="${o}" ${o === cur ? 'selected' : ''}>${esc(fmt(o))}</option>`).join('')}</select>`;
   const t = S.tool;
   $('toolOpts').innerHTML = t === 'R' ? sel('optR', 'Value for new resistors', R_VALUES, S.opts.R, fmtR)
