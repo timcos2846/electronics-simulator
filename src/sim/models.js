@@ -1,0 +1,39 @@
+// Device models used by the netlist builders. Everything here is standard
+// ngspice syntax, so the same text runs in the browser (WASM) and desktop ngspice.
+
+// Red 5 mm LED, roughly 1.9-2.0 V at 10-20 mA.
+export const LED_MODEL = `.model LED_RED D(is=1e-19 n=1.9 rs=6 bv=5 cjo=40p)`;
+
+// 12AX7 / ECC83 triode, Norman Koren's published model.
+// mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 (plus inter-electrode capacitances).
+export const TRIODE_12AX7 = `.subckt 12AX7 P G K
+B1 e1 0 V=V(P,K)/600*ln(1+exp(600*(1/100+V(G,K)/sqrt(300+V(P,K)*V(P,K)))))
+Re1 e1 0 1G
+Bp P K I=pwr(max(V(e1),0),1.4)/1060
+* grid conduction when the grid goes positive
+Bg G K I=V(G,K) > 0 ? pwr(V(G,K),1.5)/1000 : 0
+Cgk G K 1.6p
+Cgp G P 1.7p
+Cpk P K 0.46p
+Rgk G K 1e10
+.ends`;
+
+// NE555 behavioural model, good enough for astable/monostable lessons.
+// The threshold/trigger comparators and the SR latch are folded into a
+// hysteretic switch referenced to VCC: it closes at 2/3 VCC and opens at 1/3 VCC.
+// Pins: GND TRIG OUT RESET CTRL THR DIS VCC (same order as the real chip).
+export function ne555(vcc) {
+  const vt = vcc / 2, vh = vcc / 6;
+  return `.subckt NE555 gnd trig out reset ctrl thr dis vcc
+Sdis dis gnd thr gnd SW555
+Sq q gnd thr gnd SW555
+Rq vcc q 100k
+Bout oi gnd V=(V(q,gnd) > ${vt} && V(reset,gnd) > 0.7) ? max(V(vcc,gnd)-1.7,0) : 0.1
+Rout oi out 10
+Rctrl1 vcc ctrl 5k
+Rctrl2 ctrl gnd 10k
+Rtrig trig gnd 1e9
+Rsupply vcc gnd 3k
+.model SW555 sw vt=${vt} vh=${vh} ron=15 roff=1e9
+.ends`;
+}

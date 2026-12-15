@@ -1,0 +1,41 @@
+// Thin wrapper over ngspice compiled to WebAssembly (eecircuit-engine).
+// The engine is ~20 MB, so it is imported lazily after the 3D scene is up.
+let sim = null;
+let queue = Promise.resolve();
+
+export async function startEngine() {
+  if (sim) return;
+  const { Simulation } = await import('eecircuit-engine');
+  sim = new Simulation();
+  await sim.start();
+}
+
+// Runs one netlist and returns { time: Float64Array, v: { 'thr': [...] }, ms }.
+export function run(netlist) {
+  const job = queue.then(async () => {
+    const t0 = performance.now();
+    sim.setNetList(netlist);
+    const r = await sim.runSim();
+    const ms = performance.now() - t0;
+    const out = { ms, v: {} };
+    for (const d of r.data) {
+      const name = d.name.toLowerCase();
+      if (name === 'time') out.time = d.values;
+      else out.v[name.replace(/^v\((.*)\)$/, '$1')] = d.values;
+    }
+    if (!out.time) throw new Error('Simulation produced no time axis');
+    return out;
+  });
+  queue = job.catch(() => {});
+  return job;
+}
+
+// Linear interpolation of a trace at time t.
+export function sample(time, values, t) {
+  let lo = 0, hi = time.length - 1;
+  if (t <= time[0]) return values[0];
+  if (t >= time[hi]) return values[hi];
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (time[m] <= t) lo = m; else hi = m; }
+  const f = (t - time[lo]) / (time[hi] - time[lo]);
+  return values[lo] + f * (values[hi] - values[lo]);
+}
