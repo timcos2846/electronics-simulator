@@ -23,7 +23,7 @@ export function run(netlist) {
       if (name === 'time') out.time = d.values;
       else out.v[name.replace(/^v\((.*)\)$/, '$1')] = d.values;
     }
-    if (!out.time) throw new Error('Simulation produced no time axis');
+    if (!out.time && !Object.keys(out.v).length) throw new Error('Simulation produced no data');
     return out;
   });
   queue = job.catch(() => {});

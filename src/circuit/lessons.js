@@ -200,7 +200,50 @@ export const LESSONS = [
 ];
 
 export function defaults(lesson) {
+  if (lesson.defaults) return { ...lesson.defaults };
   const v = { vcc: lesson.circuit.battery.v };
   for (const p of lesson.circuit.parts) if (p.value !== undefined) v[p.ref] = p.value;
   return v;
 }
+
+// ---------- tube bench ----------
+LESSONS.push({
+  id: 'tube',
+  title: 'Tube amp bench',
+  bench: 'tube',
+  circuit: { parts: [], labels: { 'B+': ['B+'], 'V1a plate': ['V1a plate'], 'V1b plate': ['V1b plate'] } },
+  defaults: { rk1: 1500, bplus: 300, vol: 0.5 },
+  knob: { ref: 'rk1', label: 'V1a cathode resistor', options: [820, 1500, 2700, 10000], fmt: fmtR },
+  knob2: { ref: 'bplus', label: 'B+ supply', options: [250, 300, 350], fmt: (v) => v + ' V' },
+  scope: { audio: true },
+  steps: [
+    { kind: 'choice', title: 'Predict',
+      text: 'Tube amps run at hundreds of volts. You switch this amp off at the wall. Is it now safe to touch the B+ turret?',
+      options: ['Yes, it is switched off', 'Not until the filter capacitor has drained and you have measured it', 'Only once the tubes have cooled down'], answer: 1,
+      explain: 'The big filter capacitor stores B+ and can hold a lethal charge for minutes after switch-off. A bleeder resistor drains it slowly. Real technicians always measure B+ before touching anything, every time.' },
+    { kind: 'goal', title: 'Power up',
+      text: 'Switch the amp on and watch the heaters glow as the tube warms up. When it is warm, press Play to hear a guitar through the amp. Try the Volume knob and the pickup choices.',
+      check: (s, S) => S.amp.played ? { ok: true, msg: 'You are hearing the guitar through two simulated 12AX7 stages.' } : { ok: false, msg: S.amp.power ? (S.amp.heat < 0.9 ? 'Warming up…' : 'Warm. Press Play.') : 'The amp is off.' } },
+    { kind: 'measure', title: 'Measure',
+      text: 'With the amp on, measure V1a\'s plate turret, marked "V1a plate". The black probe is on the ground lug. On a live amp, keep one hand in your pocket so current can never cross your chest.',
+      want: { label: 'V1a plate', min: 180, max: 250 },
+      explain: 'Around 216 V. The plate resistor drops the rest of the B+. That drop tells you how much current the tube is drawing.' },
+    { kind: 'number', title: 'Explain',
+      text: 'B+ is 300 V and V1a\'s plate sits at 216 V. How many milliamps flow through the 100 kΩ plate resistor?',
+      answer: 0.84, tol: 0.08, unit: 'mA',
+      explain: '(300 − 216) V ÷ 100,000 Ω = 0.00084 A = 0.84 mA. Preamp tubes run on less than a milliamp.' },
+    { kind: 'goal', title: 'Work safely',
+      text: 'Change V1a\'s cathode resistor to 820 Ω to bias it hotter. The parts bin stays locked while the chassis is live. Switch off, clip on the discharge tool, and wait until B+ reads under 30 V. Then swap the part.',
+      check: (s, S) => S.values.rk1 === 820 ? { ok: true, msg: 'Part changed safely. Switch back on and listen: the first stage now draws more current and runs a little cleaner.' } : { ok: false, msg: `B+ is ${S.amp.bnow.toFixed(0)} V.` } },
+    { kind: 'fault', title: 'Fix it',
+      text: 'A customer says this amp sounds wrong. Switch it on, listen, look at the tube, and measure the turrets. Compare with a healthy amp: plates near 216 V, cathodes near 1.3 V, V1b grid at 0 V.',
+      setValues: { rk1: 1500, bplus: 300 },
+      faults: [
+        { id: 'weak', apply: { id: 'weak' }, part: 'V1 (the 12AX7)', explain: 'The 12AX7 was worn out. Low emission meant less current: plates sat near 258 V instead of 216 V, cathodes near 0.6 V, and the gain fell from about 53 to 22. Tube testers measure exactly this.' },
+        { id: 'leaky', apply: { id: 'leaky' }, part: 'C2 coupling cap', explain: 'The coupling capacitor was leaking DC. V1b\'s grid should sit at 0 V but read about +3 V, which pushed V1b\'s plate down to about 130 V and made it distort. Leaky coupling caps are a classic vintage-amp fault.' },
+        { id: 'rp1', apply: { id: 'rp1' }, part: 'Rp1 plate resistor', explain: 'V1a\'s plate resistor had gone open. Its plate read 0 V, so the first stage passed no signal at all. Old carbon-composition resistors often drift or open up.' },
+        { id: 'heater', apply: { id: 'heater' }, part: 'heater wiring', explain: 'The heater wiring was broken, so the tube never glowed. With a cold cathode no current flows: both plates sat at the full 300 V and the cathodes at 0 V. Always look for the glow first.' },
+      ],
+      suspects: ['V1 (the 12AX7)', 'C2 coupling cap', 'Rp1 plate resistor', 'Rk1 cathode resistor', 'heater wiring'] },
+  ],
+});

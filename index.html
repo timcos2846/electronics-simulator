@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electronics bench prototype</title>
-<meta name="claude:search" content="A 3D electronics workbench with guided lessons. Learners light an LED safely, charge a capacitor and make a 555 timer blink on a breadboard that runs a real SPICE solver, measure voltages with a virtual multimeter, and find hidden faults with help from an AI tutor. A tube preview runs a 12AX7 preamp stage.">
+<meta name="claude:search" content="A 3D electronics workbench with guided lessons. Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -65,9 +65,8 @@ canvas.sc{width:100%;height:140px;border-radius:8px;border:1px solid var(--line)
 #tutorOut{white-space:pre-wrap;font-size:14px;margin:8px 0 0;min-height:1em}
 #askf{display:flex;gap:8px;margin-top:8px}
 #askf input{flex:1;font:16px Archivo,sans-serif;background:#0f1916;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px}
-.lessononly{display:block}.tubeonly{display:none}
-body.tube .lessononly{display:none}body.tube .tubeonly{display:block}
-#tread{font-size:14px}em{color:var(--acc);font-style:normal;font-weight:600}
+#bnow{font:700 18px Archivo,sans-serif;margin:8px 0}#bnow.danger{color:#ff7b6b}#bnow.danger::before{content:'⚠ ';}#bnow.safe{color:var(--good)}
+#power.on{background:#d8352a;color:#fff}em{color:var(--acc);font-style:normal;font-weight:600}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 @media (max-width:820px){body{grid-template-columns:1fr;grid-template-rows:50vh minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}header p{display:none}#meter{min-width:0;padding:6px 10px;left:8px;bottom:8px}#meter .lcd{font-size:22px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -75,7 +74,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 </head>
 <body>
 <main id="view">
-  <header><h1>Electronics bench</h1><p>Drag to orbit, pinch or scroll to zoom. Click any hole to put the red meter probe there.</p></header>
+  <header><h1>Electronics bench</h1><p id="hint0">Drag to orbit, pinch or scroll to zoom. Click any hole to put the red meter probe there.</p></header>
   <div id="meter" aria-live="polite">
     <div class="lcd" id="mread">— V</div>
     <small id="mwhere">Click a hole to measure</small>
@@ -89,6 +88,18 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <div id="pills"></div>
     <div id="step"></div>
     <p id="flash" hidden></p>
+    <div id="amp" hidden>
+      <h2>Amp controls</h2>
+      <div class="row"><button id="power" class="btn">Switch on</button><button id="discharge" class="btn ghost">Clip on discharge tool</button></div>
+      <p id="bnow" class="safe">B+ 0 V</p>
+      <div class="row">
+        <button id="play" class="btn ghost">Play guitar</button>
+        <div><label for="pickup" style="margin-top:0">Guitar</label><select id="pickup"><option value="0.15">Single coil, 0.15 V</option><option value="0.4" selected>Humbucker, 0.4 V</option><option value="1.5">Boost pedal, 1.5 V</option></select></div>
+      </div>
+      <label for="vol">Volume <b id="volv">5</b></label>
+      <input id="vol" type="range" min="1" max="10" step="1" value="5">
+      <label class="check"><input id="bypass" type="checkbox"> Bypass the amp (hear the dry guitar)</label>
+    </div>
     <h2>Parts bin</h2>
     <div id="knobs"></div>
     <label class="check"><input id="showv" type="checkbox" checked> Show live voltages on the board</label>
@@ -104,15 +115,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
       <form id="askf"><input id="ask" placeholder="Ask about this circuit" aria-label="Ask the tutor"><button class="btn">Ask</button></form>
       <p id="tutorOut" aria-live="polite"></p>
     </div>
-  </section>
-  <section class="tubeonly">
-    <h2>12AX7 preamp stage</h2>
-    <p class="legend" style="margin-top:0">Koren triode model, 250 V supply, 100 kΩ plate load, bypassed 1.5 kΩ cathode. The tube bench in 3D comes in step 3.</p>
-    <label for="tvin">Input signal <b id="tvinv">0.50 V peak</b></label>
-    <input id="tvin" type="range" min="0.05" max="4" step="0.05" value="0.5">
-    <canvas id="tscope" class="sc"></canvas>
-    <p class="legend"><i style="background:#7fd1b9"></i>Input ×60 <i style="background:#ff9a3c"></i>Plate signal</p>
-    <p id="tread"></p>
   </section>
 </aside>
 <script type="module" src="/src/main.js"></script>

@@ -5,11 +5,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { hole, holeAt, makeBreadboard } from './scene/breadboard.js';
 import { buildCircuit3D, makeProbe } from './scene/build.js';
 import { startEngine, run, sample } from './sim/engine.js';
-import { triodeStage } from './sim/circuits.js';
 import { buildNetlist, stripOf } from './circuit/netlist.js';
 import { LESSONS, defaults, fmtR } from './circuit/lessons.js';
 import { askTutor, tutorAvailable, HINTS } from './ui/tutor.js';
 import { drawScope } from './ui/scope.js';
+import { buildTubeBench } from './scene/tubebench.js';
+import { tubeNetlist, curvesFrom, TEST_POINTS } from './circuit/tube.js';
+import { TubeAmpAudio } from './audio/amp.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +53,8 @@ Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 40, bottom: -40 })
 scene.add(sun);
 const benchMat = new THREE.Mesh(new THREE.PlaneGeometry(260, 180), new THREE.MeshStandardMaterial({ color: 0x23423b, roughness: 0.95 }));
 benchMat.rotation.x = -Math.PI / 2; benchMat.position.y = -3.4; benchMat.receiveShadow = true;
-scene.add(benchMat, makeBreadboard());
+const breadboard = makeBreadboard();
+scene.add(benchMat, breadboard);
 const redProbe = makeProbe(0xd8352a), blackProbe = makeProbe(0x1a1a1a);
 scene.add(redProbe, blackProbe);
 
@@ -59,7 +62,8 @@ scene.add(redProbe, blackProbe);
 const S = {
   li: 0, si: 0, lesson: null, values: {}, faults: [], fault: null,
   built: null, labelEls: {}, result: null, node: null, stats: {}, clock0: 0, loop: null,
-  red: null, black: { row: 'top-', col: 2 }, moving: 'red', meterSwing: null,
+  red: null, black: ['top-', 2], moving: 'red', meterSwing: null,
+  amp: { power: false, heat: 0, bnow: 0, discharging: false, played: false, pickup: 0.4, vol: 0.5, bypass: false },
   done: {}, tutorHist: [], measurements: [], stepState: {},
 };
 
@@ -67,31 +71,59 @@ const S = {
 function loadLesson(i) {
   S.li = i; S.lesson = LESSONS[i]; S.si = 0; S.faults = []; S.fault = null;
   S.values = defaults(S.lesson); S.stepState = {};
+  S.bench = S.lesson.bench || 'breadboard';
+  S.black = S.bench === 'tube' ? ['ground'] : ['top-', 2];
+  S.red = null; S.moving = 'red';
+  if (S.bench !== 'tube') { audio.stop(); setPower(false); S.amp.heat = 0; S.amp.bnow = 0; }
+  breadboard.visible = S.bench === 'breadboard';
+  $('amp').hidden = S.bench !== 'tube';
+  $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Click a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Click any hole to put the red meter probe there.';
+  userMoved = false; resize();
   rebuild3D();
-  S.red = null; placeProbes();
+  placeProbes();
   renderTabs(); renderKnobs(); renderStep();
   solve();
 }
 
 function rebuild3D() {
   if (S.built) { scene.remove(S.built.group); for (const o of Object.values(S.labelObjs || {})) scene.remove(o); }
-  S.built = buildCircuit3D(S.lesson.circuit, S.values);
+  S.built = S.bench === 'tube' ? buildTubeBench(S.values) : buildCircuit3D(S.lesson.circuit, S.values);
   scene.add(S.built.group);
+  if (S.bench === 'tube') { S.built.parts.setPower(S.amp.power); S.built.parts.setVolume(S.amp.vol); }
   S.labelEls = {}; S.labelObjs = {};
   const colors = ['#ff6b5e', '#ffd23f', '#5aa8ff', '#ff8a7a'];
   Object.entries(S.lesson.circuit.labels).forEach(([name, at], k) => {
     const el = document.createElement('div');
     el.className = 'probe'; el.style.setProperty('--c', colors[k % 4]);
     el.innerHTML = `<b>${esc(name)}</b><span>–</span>`;
-    const o = new CSS2DObject(el); o.position.copy(hole(...at)).setY(4);
+    const o = new CSS2DObject(el); o.position.copy(posOf(at)).setY(S.bench === 'tube' ? 7 : 4);
     scene.add(o); S.labelObjs[name] = o; S.labelEls[name] = el.querySelector('span');
   });
 }
 
 // ---------- simulation ----------
 let solving = 0;
+async function solveTube(id) {
+  const v = S.values, faults = S.faults;
+  $('status').textContent = 'Solving the preamp…';
+  const hot = await run(tubeNetlist(v, faults, 'op'));
+  const cold = await run(tubeNetlist(v, [...faults, { id: 'heater' }], 'op'));
+  const tr = await run(tubeNetlist(v, faults, 'tran'));
+  if (id !== solving) return;
+  const pick = (r) => Object.fromEntries(Object.entries(r.v).map(([k, a]) => [k, a[0]]));
+  S.tubeOp = { hot: pick(hot), cold: pick(cold) };
+  S.curves = curvesFrom(tr);
+  S.stats = S.tubeOp.hot;
+  S.result = { time: [0], v: {} };
+  S.node = (name) => TEST_POINTS[name] ?? '0';
+  audio.set({ curves: S.curves, ...audioParams() });
+  $('status').textContent = `ngspice solved the preamp (operating point and ${tr.time.length.toLocaleString()} time steps) in ${(hot.ms + cold.ms + tr.ms).toFixed(0)} ms`;
+  evaluateGoal();
+}
+
 async function solve() {
   const L = S.lesson, id = ++solving;
+  if (S.bench === 'tube') { try { return await solveTube(id); } catch (e) { $('status').textContent = 'Simulation error: ' + e.message; return; } }
   const analysis = L.analysis(S.values);
   const { netlist, node } = buildNetlist(L.circuit, { faults: S.faults, values: S.values, analysis });
   $('status').textContent = 'Solving…';
@@ -142,24 +174,36 @@ function simTime() {
   if (S.loop) { const [a, b] = S.loop; return a + (el % (b - a)); }
   return Math.min(el, r.time.at(-1));
 }
-const nodeV = (n, t) => (n === '0' || !S.result.v[n] ? 0 : sample(S.result.time, S.result.v[n], t));
+function nodeV(n, t) {
+  if (n === '0') return 0;
+  if (S.bench === 'tube') {
+    if (!S.tubeOp) return 0;
+    const h = S.faults.some((f) => f.id === 'heater') ? 0 : S.amp.heat, b = S.amp.bnow / S.values.bplus;
+    return ((S.tubeOp.cold[n] ?? 0) * (1 - h) + (S.tubeOp.hot[n] ?? 0) * h) * b;
+  }
+  return !S.result.v[n] ? 0 : sample(S.result.time, S.result.v[n], t);
+}
+const nodeOf = (at) => S.node(...at);
+const posOf = (at) => (S.bench === 'tube' ? S.built.tpPosition(at[0]) : hole(...at));
 
 // ---------- meter ----------
 function placeProbes() {
   for (const [p, at] of [[redProbe, S.red], [blackProbe, S.black]]) {
     p.visible = !!at;
-    if (at) p.position.copy(hole(at.row, at.col)).add(new THREE.Vector3(at === S.black ? 0 : 0, 0, 0));
+    if (at) p.position.copy(posOf(at)).setY(S.bench === 'tube' ? posOf(at).y - 0.6 : 0);
   }
   $('mmove').textContent = S.moving === 'red' ? 'Next click moves: red probe' : 'Next click moves: black probe';
 }
 function holeName(at) {
   if (!at) return 'not placed';
-  if (at.row.startsWith('top') || at.row.startsWith('bot')) return `${at.row.startsWith('top') ? 'top' : 'bottom'} ${at.row.endsWith('+') ? '+' : '−'} rail`;
-  return `column ${at.col}, row ${at.row}`;
+  if (at.length === 1) return at[0] === 'ground' ? 'ground lug' : `${at[0]} turret`;
+  const [row, col] = at;
+  if (row.startsWith('top') || row.startsWith('bot')) return `${row.startsWith('top') ? 'top' : 'bottom'} ${row.endsWith('+') ? '+' : '−'} rail`;
+  return `column ${col}, row ${row}`;
 }
 function meterReading(t) {
   if (!S.red || !S.result) return null;
-  return nodeV(S.node(S.red.row, S.red.col), t) - nodeV(S.node(S.black.row, S.black.col), t);
+  return nodeV(nodeOf(S.red), t) - nodeV(nodeOf(S.black), t);
 }
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2();
 let downAt = null;
@@ -169,8 +213,15 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const p = ray.ray.intersectPlane(plane, new THREE.Vector3());
-  const h = p && holeAt(p);
+  let h = null;
+  if (S.bench === 'tube') {
+    const hit = ray.intersectObjects(S.built.turrets, false)[0];
+    if (hit) h = [hit.object.userData.tp];
+  } else {
+    const p = ray.ray.intersectPlane(plane, new THREE.Vector3());
+    const ho = p && holeAt(p);
+    if (ho) h = [ho.row, ho.col];
+  }
   if (!h) return;
   if (S.moving === 'red') S.red = h; else { S.black = h; S.moving = 'red'; }
   S.meterSwing = null;
@@ -190,13 +241,10 @@ function logMeasurement() {
 // ---------- step UI ----------
 const KIND_LABEL = { choice: 'Predict', goal: 'Try it', measure: 'Measure', number: 'Explain', fault: 'Fix it' };
 function renderTabs() {
-  $('tabs').innerHTML = LESSONS.map((l, i) => `<button role="tab" aria-selected="${i === S.li && !S.tube}" data-i="${i}">${i + 1}. ${esc(l.title)}</button>`).join('') +
-    `<button role="tab" aria-selected="${!!S.tube}" data-i="tube">Tube preview</button>`;
+  $('tabs').innerHTML = LESSONS.map((l, i) => `<button role="tab" aria-selected="${i === S.li}" data-i="${i}">${i + 1}. ${esc(l.title)}</button>`).join('');
 }
 $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.i === 'tube') { S.tube = true; document.body.classList.add('tube'); renderTabs(); solveTube(); return; }
-  S.tube = false; document.body.classList.remove('tube');
   loadLesson(+b.dataset.i);
 });
 
@@ -206,14 +254,22 @@ function renderKnobs() {
   $('knobs').innerHTML = `<div class="row">${knob(L.knob)}${L.knob2 ? knob(L.knob2) : ''}</div>` +
     (d && S.values[d.ref + '.burned'] ? '<button id="replace" class="btn">Replace the burned-out LED</button>' : '');
   $('scopewrap').hidden = !L.scope;
-  if (L.scope) $('legend').innerHTML = L.scope.traces.map(([n, c]) => `<i style="background:${c}"></i>${esc(n)}`).join(' ');
+  $('replay').hidden = !!L.scope?.audio;
+  if (L.scope?.audio) $('legend').innerHTML = '<i style="background:#ff9a3c"></i>Signal at the output jack';
+  else if (L.scope) $('legend').innerHTML = L.scope.traces.map(([n, c]) => `<i style="background:${c}"></i>${esc(n)}`).join(' ');
 }
 $('knobs').addEventListener('change', (e) => {
   const ref = e.target.dataset.ref; if (!ref) return;
+  if (S.bench === 'tube' && (S.amp.power || S.amp.bnow > 30)) {
+    e.target.value = S.values[ref];
+    flash(`Stop. B+ is at ${S.amp.bnow.toFixed(0)} V. ${S.amp.power ? 'Switch the amp off, then' : 'Still charged:'} clip on the discharge tool and wait until B+ reads under 30 V before you touch the chassis.`, 'bad');
+    return;
+  }
+  flash('');
   S.values[ref] = +e.target.value;
-  const part = S.built.parts[ref];
-  if (part.userData.setOhms) part.userData.setOhms(S.values[ref]);
-  if (part.userData.setLabel) part.userData.setLabel(LESSONS[S.li].knob2.fmt(S.values[ref]).replace(' ', ''));
+  const part = S.built.parts[S.bench === 'tube' ? { rk1: 'Rk1' }[ref] : ref];
+  if (part?.userData.setOhms) part.userData.setOhms(S.values[ref]);
+  if (part?.userData.setLabel) part.userData.setLabel(LESSONS[S.li].knob2.fmt(S.values[ref]).replace(' ', ''));
   solve();
 });
 $('knobs').addEventListener('click', (e) => {
@@ -230,7 +286,7 @@ function flash(msg, kind = '') { const f = $('flash'); f.textContent = msg; f.cl
 function renderStep() {
   const L = S.lesson, st = L.steps[S.si], key = `${L.id}:${S.si}`;
   S.tutorHist = []; $('tutorOut').textContent = ''; S.hintN = 0;
-  $('pills').innerHTML = L.steps.map((s, i) => `<span class="${i === S.si ? 'on' : ''} ${S.done[`${L.id}:${i}`] ? 'done' : ''}">${KIND_LABEL[s.kind]}</span>`).join('');
+  $('pills').innerHTML = L.steps.map((s, i) => `<span class="${i === S.si ? 'on' : ''} ${S.done[`${L.id}:${i}`] ? 'done' : ''}">${esc(s.title)}</span>`).join('');
   let body = `<h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>`;
   if (st.kind === 'choice') body += `<div class="opts">${st.options.map((o, i) => `<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
   if (st.kind === 'number') body += `<form id="numf" class="numrow"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${esc(st.unit)}</span><button class="btn">Check</button></form>`;
@@ -243,9 +299,9 @@ function renderStep() {
     const f = st.faults[Math.floor(Math.random() * st.faults.length)];
     S.fault = f; S.faults = [f.apply];
     if (st.setValues) Object.assign(S.values, st.setValues);
-    S.measurements = []; rebuild3D(); renderKnobs(); solve();
+    S.measurements = []; rebuild3D(); placeProbes(); renderKnobs(); solve();
   } else if (!wantFault && S.fault) {
-    S.fault = null; S.faults = []; S.values = { ...defaults(L), ...pickKnobs() }; rebuild3D(); renderKnobs(); solve();
+    S.fault = null; S.faults = []; S.values = { ...defaults(L), ...pickKnobs() }; rebuild3D(); placeProbes(); renderKnobs(); solve();
   }
   labels.domElement.classList.toggle('hide', wantFault || !$('showv').checked || !renderer.isWebGLRenderer);
   if (st.kind === 'goal') evaluateGoal();
@@ -262,7 +318,7 @@ function markDone(msg, good = true) {
 function evaluateGoal() {
   const st = S.lesson.steps[S.si];
   if (st?.kind !== 'goal' || !S.result) return;
-  const r = st.check(S.stats);
+  const r = st.check(S.stats, S);
   markDone(r.msg, r.ok);
 }
 
@@ -302,7 +358,7 @@ function checkMeasure(v) {
   const st = S.lesson.steps[S.si];
   if (st?.kind !== 'measure' || S.done[`${S.lesson.id}:${S.si}`] || v === null) return;
   const want = st.want, target = S.node(...S.lesson.circuit.labels[want.label]);
-  if (S.node(S.red.row, S.red.col) !== target || S.node(S.black.row, S.black.col) !== '0') return;
+  if (nodeOf(S.red) !== target || nodeOf(S.black) !== '0') return;
   if (want.min !== undefined && v >= want.min && v <= want.max) markDone(`You read ${v.toFixed(2)} V. ${st.explain}`);
   if (want.swingMin !== undefined) {
     S.meterSwing = S.meterSwing || { lo: Infinity, hi: -Infinity };
@@ -314,10 +370,10 @@ function checkMeasure(v) {
 // ---------- tutor ----------
 function tutorContext() {
   const L = S.lesson, st = L.steps[S.si];
-  const parts = L.circuit.parts.map((p) => p.type === '555' ? 'U1: NE555 timer' : `${p.ref}: ${p.type === 'R' ? fmtR(S.values[p.ref]) + ' resistor' : p.type === 'C' ? (S.values[p.ref] * 1e6).toFixed(1) + ' µF capacitor (as labelled)' : 'red LED'}${S.values[p.ref + '.burned'] ? ' (burned out)' : ''}`);
+  const parts = S.bench === 'tube' ? [`Two-stage 12AX7 preamp: B+ ${S.values.bplus} V, plate resistors 100 kΩ, V1a cathode resistor ${fmtR(S.values.rk1)} bypassed by 22 µF, V1b cathode 1.5 kΩ bypassed, 22 nF coupling caps, 1 MΩ volume pot at ${Math.round(S.amp.vol * 10)}/10`, `Amp is ${S.amp.power ? 'ON' : 'OFF'}, tube warmth ${(S.amp.heat * 100).toFixed(0)}%, B+ now ${S.amp.bnow.toFixed(0)} V`] : L.circuit.parts.map((p) => p.type === '555' ? 'U1: NE555 timer' : `${p.ref}: ${p.type === 'R' ? fmtR(S.values[p.ref]) + ' resistor' : p.type === 'C' ? (S.values[p.ref] * 1e6).toFixed(1) + ' µF capacitor (as labelled)' : 'red LED'}${S.values[p.ref + '.burned'] ? ' (burned out)' : ''}`);
   const ctx = {
-    lesson: L.title, step: `${KIND_LABEL[st.kind]}: ${st.text}`, battery: `${S.values.vcc} V`, parts,
-    liveStats: Object.fromEntries(Object.entries(S.stats).map(([k, v]) => [k, Number.isFinite(v) ? +v.toFixed(3) : 'n/a'])),
+    lesson: L.title, step: `${KIND_LABEL[st.kind] || st.title}: ${st.text}`, supply: S.bench === 'tube' ? `${S.values.bplus} V B+ (lethal)` : `${S.values.vcc} V battery`, parts,
+    liveStats: S.bench === 'tube' ? 'use the student measurements' : Object.fromEntries(Object.entries(S.stats).map(([k, v]) => [k, Number.isFinite(v) ? +v.toFixed(3) : 'n/a'])),
     studentMeasurements: S.measurements.slice(-10),
     meter: `red probe at ${holeName(S.red)}, black probe at ${holeName(S.black)}`,
   };
@@ -346,23 +402,44 @@ tutorAvailable().then((ok) => { $('tutorNote').textContent = ok ? 'Answers come 
 $('showv').addEventListener('change', () => labels.domElement.classList.toggle('hide', !$('showv').checked || S.lesson.steps[S.si].kind === 'fault'));
 $('replay').addEventListener('click', () => { S.clock0 = performance.now(); });
 
-// ---------- tube preview ----------
-async function solveTube() {
-  const vin = +$('tvin').value;
-  $('tvinv').textContent = vin.toFixed(2) + ' V peak';
-  const r = await run(triodeStage({ vin }).netlist);
-  const n = r.time.length, half = Math.floor(n / 2);
-  const t = r.time.slice(half), p = r.v.p.slice(half), vi = r.v.in.slice(half);
-  const pmax = Math.max(...p), pmin = Math.min(...p), dc = (pmax + pmin) / 2;
-  const avg = p.reduce((a, b) => a + b, 0) / p.length;
-  const asym = Math.abs(avg - dc) / Math.max(pmax - dc, 1e-9);
-  $('tread').innerHTML = `Plate sits at <b>${avg.toFixed(0)} V</b> and swings ${(pmax - pmin).toFixed(0)} V peak to peak. Gain <b>×${((pmax - pmin) / (2 * vin)).toFixed(0)}</b>${asym > 0.06 ? '. <em>The stage is clipping.</em>' : '.'}`;
-  const pac = Float64Array.from(p, (v) => v - avg);
-  const lim = Math.max(...pac.map(Math.abs), vin * 60) * 1.1;
-  drawScope($('tscope'), { time: t, t0: t[0], t1: t[0] + 3e-3, vmin: -lim, vmax: lim,
-    traces: [{ values: Float64Array.from(vi, (v) => v * 60), color: '#7fd1b9' }, { values: pac, color: '#ff9a3c' }] });
+// ---------- tube amp controls ----------
+const audio = new TubeAmpAudio();
+const audioParams = () => ({ pickup: S.amp.pickup, vol: S.amp.vol, bypass: S.amp.bypass, live: (S.faults.some((f) => f.id === 'heater') ? 0 : S.amp.heat) * (S.amp.bnow / (S.values.bplus || 300)) });
+function setPower(on) {
+  S.amp.power = on;
+  if (on) S.amp.discharging = false;
+  $('power').textContent = on ? 'Switch off' : 'Switch on';
+  $('power').classList.toggle('on', on);
+  $('discharge').disabled = on;
+  S.built?.parts.setPower?.(on);
 }
-$('tvin').addEventListener('input', () => solveTube());
+$('power').addEventListener('click', () => setPower(!S.amp.power));
+$('discharge').addEventListener('click', () => { S.amp.discharging = true; flash(''); });
+$('play').addEventListener('click', async () => {
+  if (audio.playing) { audio.stop(); $('play').textContent = 'Play guitar'; return; }
+  try { await audio.start(); audio.set({ curves: S.curves, ...audioParams() }); $('play').textContent = 'Stop'; }
+  catch { flash('This browser blocked audio. Tap Play again.', 'bad'); }
+});
+$('pickup').addEventListener('change', (e) => { S.amp.pickup = +e.target.value; });
+$('vol').addEventListener('input', (e) => { S.amp.vol = +e.target.value / 10; S.built.parts.setVolume?.(S.amp.vol); $('volv').textContent = e.target.value; });
+$('vol').addEventListener('change', () => { if (S.bench === 'tube') { S.values.vol = S.amp.vol; solve(); } });
+$('bypass').addEventListener('change', (e) => { S.amp.bypass = e.target.checked; });
+
+let lastT = performance.now();
+function stepAmp() {
+  const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  const A = S.amp, bp = S.values.bplus || 300;
+  if (A.power) { A.bnow += (bp - A.bnow) * (1 - Math.exp(-dt / 0.4)); A.heat += (1 - A.heat) * (1 - Math.exp(-dt / 2.2)); }
+  else { A.bnow *= Math.exp(-dt / (A.discharging ? 0.25 : 10)); A.heat *= Math.exp(-dt / 3); if (A.bnow < 0.5) A.discharging = false; }
+  if (S.bench !== 'tube') return;
+  const dead = S.faults.some((f) => f.id === 'heater');
+  S.built.parts.V1.userData.setHeat(dead ? 0 : A.heat);
+  if (audio.playing && A.power && A.heat > 0.9 && !A.bypass) { if (!A.played) { A.played = true; evaluateGoal(); } }
+  audio.set(audioParams());
+  $('bnow').textContent = `B+ ${A.bnow.toFixed(0)} V`;
+  $('bnow').className = A.bnow > 30 ? 'danger' : 'safe';
+  if (S.lesson.steps[S.si].kind === 'goal') evaluateGoal();
+}
 
 // ---------- frame loop ----------
 function resize() {
@@ -371,24 +448,32 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (!userMoved) {
     const vf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.copy(controls.target).addScaledVector(VIEW_DIR, Math.max(42 / (vf * camera.aspect), 24 / vf));
+    const W = S.bench === 'tube' ? 52 : 42;
+    camera.position.copy(controls.target).addScaledVector(VIEW_DIR, Math.max(W / (vf * camera.aspect), 26 / vf));
   }
 }
 new ResizeObserver(resize).observe(view);
 
 renderer.setAnimationLoop(() => {
   controls.update();
+  stepAmp();
   const r = S.result;
   if (r && S.lesson) {
     const t = simTime();
     const d = S.lesson.circuit.parts.find((p) => p.type === 'LED');
-    if (d && r.iled) S.built.parts[d.ref].userData.setBrightness(S.values[d.ref + '.burned'] ? 0 : Math.max(0, Math.min(1.3, sample(r.time, r.iled, t) / 15)));
+    if (d && r.iled && S.bench !== 'tube') S.built.parts[d.ref].userData.setBrightness(S.values[d.ref + '.burned'] ? 0 : Math.max(0, Math.min(1.3, sample(r.time, r.iled, t) / 15)));
     for (const [name, el] of Object.entries(S.labelEls)) el.textContent = nodeV(S.node(...S.lesson.circuit.labels[name]), t).toFixed(2) + ' V';
     const v = meterReading(t);
     $('mread').textContent = v === null ? '— V' : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
     $('mwhere').textContent = `Red: ${holeName(S.red)} · Black: ${holeName(S.black)}`;
     checkMeasure(v);
-    if (S.lesson.scope && !S.tube) {
+    if (S.lesson.scope?.audio) {
+      const cv = $('scope');
+      if (audio.playing) {
+        const d = new Float32Array(audio.analyser.fftSize); audio.analyser.getFloatTimeDomainData(d);
+        drawScope(cv, { time: Float64Array.from(d, (_, i) => i), t0: 0, t1: d.length - 1, vmin: -1, vmax: 1, traces: [{ values: d, color: '#ff9a3c' }] });
+      } else drawScope(cv, { time: [0, 1], t0: 0, t1: 1, vmin: -1, vmax: 1, traces: [] });
+    } else if (S.lesson.scope) {
       const t0 = S.loop ? S.loop[0] : 0, t1 = S.loop ? S.loop[1] : r.time.at(-1);
       drawScope($('scope'), { time: r.time, t0, t1, cursor: t, vmin: -0.5, vmax: S.lesson.scope.vmax,
         traces: S.lesson.scope.traces.map(([n, c]) => { const nn = S.node(...S.lesson.circuit.labels[n]); return { values: r.v[nn] || new Float64Array(r.time.length), color: c }; }) });
@@ -399,7 +484,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // test hook: place the red probe programmatically
-window.__bench = { probe: (row, col) => { S.red = { row, col }; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S };
+window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S };
 
 // ---------- boot ----------
 (async () => {
