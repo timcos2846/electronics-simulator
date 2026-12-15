@@ -11,19 +11,24 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- scene ----------
 const view = $('view');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+catch (e) {
+  // No WebGL: keep the solver, scope and readouts working without the 3D view.
+  view.insertAdjacentHTML('beforeend', '<p class="nogl">This device could not start 3D graphics, so the bench is hidden. The circuit still runs: see the scope on the right.</p>');
+  renderer = { setPixelRatio() {}, setSize() {}, render() {}, setAnimationLoop: (f) => { const tick = () => { f(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, shadowMap: {}, domElement: document.createElement('div') };
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 view.appendChild(renderer.domElement);
 const labels = new CSS2DRenderer();
-labels.domElement.className = 'labels';
+labels.domElement.className = renderer.isWebGLRenderer ? 'labels' : 'labels hide';
 view.appendChild(labels.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x14201d);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+if (renderer.isWebGLRenderer) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 600);
