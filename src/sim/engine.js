@@ -14,8 +14,13 @@ export async function startEngine() {
 export function run(netlist) {
   const job = queue.then(async () => {
     const t0 = performance.now();
+    if (!sim) await startEngine();
     sim.setNetList(netlist);
-    const r = await sim.runSim();
+    // ngspice inside the wrapper never answers if a run aborts, so give up after
+    // a while and start a fresh engine for the next run.
+    let timer;
+    const r = await Promise.race([sim.runSim(), new Promise((_, no) => { timer = setTimeout(() => { sim = null; no(new Error('The solver stopped responding on this circuit.')); }, 15000); })]);
+    clearTimeout(timer);
     const ms = performance.now() - t0;
     const out = { ms, v: {} };
     for (const d of r.data) {

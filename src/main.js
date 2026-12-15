@@ -12,6 +12,9 @@ import { drawScope } from './ui/scope.js';
 import { buildTubeBench } from './scene/tubebench.js';
 import { tubeNetlist, curvesFrom, TEST_POINTS } from './circuit/tube.js';
 import { TubeAmpAudio } from './audio/amp.js';
+import { Board, isHole, holeLabel, R_VALUES, C_VALUES, WIRE_COLORS, sandboxNetlist, boardChecks, ledCurrent, periodOf } from './sandbox/board.js';
+import { makeMarkers, makeGhost, makeSelection, disposeTree } from './sandbox/editor3d.js';
+import { dipPins } from './circuit/netlist.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,6 +41,7 @@ if (renderer.isWebGLRenderer) scene.environment = new THREE.PMREMGenerator(rende
 scene.environmentIntensity = 0.35;
 const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 600);
 const VIEW_DIR = new THREE.Vector3(0.05, 0.72, 0.69).normalize();
+const SANDBOX_DIR = new THREE.Vector3(0.03, 0.88, 0.47).normalize();
 let userMoved = false;
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(-6, -1, 1);
@@ -65,12 +69,30 @@ const S = {
   red: null, black: ['top-', 2], moving: 'red', meterSwing: null,
   amp: { power: false, heat: 0, bnow: 0, discharging: false, played: false, pickup: 0.4, vol: 0.5, bypass: false },
   done: {}, tutorHist: [], measurements: [], stepState: {},
+  track: 'ic', tool: 'wire', pending: null, selected: null, checks: [], hover: null,
+  opts: { R: 470, C: 10e-6, color: 'auto' },
 };
+
+// ---------- sandbox ----------
+const board = new Board();
+const SANDBOX = {
+  id: 'sandbox', title: 'Sandbox',
+  get circuit() { return board.def(); },
+  steps: [{ kind: 'sandbox', title: 'Build', text: 'Free build on the breadboard.' }],
+  scope: { sandbox: true },
+};
+const markers = makeMarkers(scene), selection = makeSelection(scene);
+let ghost = null;
+try { const saved = JSON.parse(localStorage.getItem('bench.sandbox') || 'null'); if (saved?.items) board.items = saved.items; } catch { /* storage blocked */ }
+const saveBoard = () => { try { localStorage.setItem('bench.sandbox', JSON.stringify(board.toJSON())); } catch { /* storage blocked */ } };
+const isSandbox = () => S.li === 'sb';
 
 // ---------- lesson loading ----------
 function loadLesson(i) {
-  S.li = i; S.lesson = LESSONS[i]; S.si = 0; S.faults = []; S.fault = null;
-  S.values = defaults(S.lesson); S.stepState = {};
+  const sb = i === 'sb';
+  S.li = i; S.lesson = sb ? SANDBOX : LESSONS[i]; S.si = 0; S.faults = []; S.fault = null;
+  S.values = sb ? { vcc: 9, ...burnedFlags() } : defaults(S.lesson); S.stepState = {};
+  if (!sb) S.track = S.lesson.bench === 'tube' ? 'tube' : 'ic';
   S.bench = S.lesson.bench || 'breadboard';
   S.black = S.bench === 'tube' ? ['ground'] : ['top-', 2];
   S.red = null; S.moving = 'red';
@@ -78,16 +100,24 @@ function loadLesson(i) {
   breadboard.visible = S.bench === 'breadboard';
   $('amp').hidden = S.bench !== 'tube';
   $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Click a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Click any hole to put the red meter probe there.';
+  $('lessonUI').hidden = sb; $('knobsWrap').hidden = sb; $('showvRow').hidden = sb; $('sandboxUI').hidden = !sb;
+  if (sb) $('hint0').textContent = 'Drag to orbit, pinch or scroll to zoom. Pick a tool, then click holes on the board to place parts.';
+  S.pending = null; S.selected = null; setGhost(null); markers.anchor(null); markers.hover(null);
   userMoved = false; resize();
   rebuild3D();
   placeProbes();
-  renderTabs(); renderKnobs(); renderStep();
+  renderTabs(); renderKnobs();
+  if (sb) { S.tutorHist = []; $('tutorOut').textContent = ''; S.hintN = 0; labels.domElement.classList.add('hide'); renderSandbox(); }
+  else renderStep();
   solve();
 }
+function burnedFlags() { const v = {}; for (const [k, x] of Object.entries(S.values || {})) if (k.endsWith('.burned') && x) v[k] = x; return v; }
 
 function rebuild3D() {
-  if (S.built) { scene.remove(S.built.group); for (const o of Object.values(S.labelObjs || {})) scene.remove(o); }
+  if (S.built) { scene.remove(S.built.group); if (S.built.sandbox) disposeTree(S.built.group); for (const o of Object.values(S.labelObjs || {})) scene.remove(o); }
   S.built = S.bench === 'tube' ? buildTubeBench(S.values) : buildCircuit3D(S.lesson.circuit, S.values);
+  S.built.sandbox = isSandbox();
+  selection.show(isSandbox() && S.selected ? S.built.parts[S.selected] : null);
   scene.add(S.built.group);
   if (S.bench === 'tube') { S.built.parts.setPower(S.amp.power); S.built.parts.setVolume(S.amp.vol); }
   S.labelEls = {}; S.labelObjs = {};
@@ -124,6 +154,7 @@ async function solveTube(id) {
 async function solve() {
   const L = S.lesson, id = ++solving;
   if (S.bench === 'tube') { try { return await solveTube(id); } catch (e) { $('status').textContent = 'Simulation error: ' + e.message; return; } }
+  if (isSandbox()) return solveSandbox(id);
   const analysis = L.analysis(S.values);
   const { netlist, node } = buildNetlist(L.circuit, { faults: S.faults, values: S.values, analysis });
   $('status').textContent = 'Solving…';
@@ -168,6 +199,49 @@ async function solve() {
   }
 }
 
+async function solveSandbox(id) {
+  const def = board.def();
+  const { netlist, node, analysis } = sandboxNetlist(def, S.values);
+  S.node = node;
+  const pre = boardChecks(def, node, null, S.values);
+  if (pre.some((c) => c.level === 'stop')) {
+    S.result = null; S.checks = pre; renderChecks();
+    $('status').textContent = 'Not simulated: fix the short circuit first.';
+    return;
+  }
+  $('status').textContent = 'Solving…';
+  let r;
+  try { r = await run(netlist); } catch (e) {
+    if (id !== solving) return;
+    S.result = null; S.checks = [...pre, { level: 'stop', text: 'The solver could not settle this circuit. Check for parts joined in a loop with nothing else connected, then try again.' }]; renderChecks();
+    $('status').textContent = 'Simulation error: ' + e.message; console.error(e, netlist);
+    return;
+  }
+  if (id !== solving) return;
+  // A real LED dies above roughly 50-60 mA.
+  for (const p of def.parts.filter((x) => x.type === 'LED' && !S.values[x.ref + '.burned'])) {
+    const i = ledCurrent(r, p.ref); if (!i) continue;
+    let peak = 0; for (const x of i) peak = Math.max(peak, x);
+    if (peak > 0.06) {
+      S.values[p.ref + '.burned'] = true;
+      S.built.parts[p.ref]?.userData.setBurned(true);
+      flash(`Pop! About ${(peak * 1000).toFixed(0)} mA went through ${p.ref} and burned it out. A 5 mm LED is rated for about 20 mA. Add a resistor in series, then select the LED and press Replace.`, 'bad');
+      renderInspector();
+      return solve();
+    }
+  }
+  S.result = r;
+  S.loop = null; S.period = null;
+  for (const u of def.parts.filter((x) => x.type === '555')) {
+    const per = periodOf(r.time, r.v[node(...dipPins(u.col)[3])]);
+    if (per) { S.loop = [per.rises[1], per.rises.at(-1)]; S.period = per.period; break; }
+  }
+  S.clock0 = performance.now();
+  S.checks = boardChecks(def, node, r, S.values); renderChecks();
+  const n = board.items.length;
+  $('status').textContent = `ngspice solved ${n} item${n === 1 ? '' : 's'} over ${analysis.tstop >= 1 ? analysis.tstop.toFixed(1) + ' s' : (analysis.tstop * 1000).toFixed(0) + ' ms'} in ${r.ms.toFixed(0)} ms${analysis.capped ? '. Showing the first 4 s only.' : ''}`;
+}
+
 function simTime() {
   const r = S.result; if (!r) return 0;
   const el = (performance.now() - S.clock0) / 1000;
@@ -210,9 +284,8 @@ let downAt = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  const rect = renderer.domElement.getBoundingClientRect();
-  ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
+  aim(e);
+  if (isSandbox() && S.tool !== 'meter') return sandboxClick(e);
   let h = null;
   if (S.bench === 'tube') {
     const hit = ray.intersectObjects(S.built.turrets, false)[0];
@@ -228,6 +301,35 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   placeProbes();
   logMeasurement();
 });
+function aim(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function holeUnderRay() {
+  const p = ray.ray.intersectPlane(plane, new THREE.Vector3());
+  const ho = p && holeAt(p);
+  return ho && isHole(ho.row, ho.col) ? [ho.row, ho.col] : null;
+}
+function partUnderRay() {
+  for (const hit of ray.intersectObjects(S.built.group.children, true)) {
+    let o = hit.object; while (o && !o.userData.ref) o = o.parent;
+    if (o) return o.userData.ref;
+  }
+  return null;
+}
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!isSandbox() || e.pointerType === 'touch' || (e.buttons && downAt)) return;
+  aim(e);
+  if (S.tool === 'select') { markers.hover(null); renderer.domElement.style.cursor = partUnderRay() ? 'pointer' : ''; return; }
+  const h = holeUnderRay();
+  if (String(h) === String(S.hover)) return;
+  S.hover = h; markers.hover(h);
+  renderer.domElement.style.cursor = h ? 'crosshair' : '';
+  updateGhost();
+});
+renderer.domElement.addEventListener('pointerleave', () => { if (isSandbox()) { S.hover = null; markers.hover(null); updateGhost(); } });
+
 $('mmove').addEventListener('click', () => { S.moving = S.moving === 'red' ? 'black' : 'red'; placeProbes(); });
 function logMeasurement() {
   setTimeout(() => {
@@ -241,20 +343,25 @@ function logMeasurement() {
 // ---------- step UI ----------
 const KIND_LABEL = { choice: 'Predict', goal: 'Try it', measure: 'Measure', number: 'Explain', fault: 'Fix it' };
 function renderTabs() {
-  $('tabs').innerHTML = LESSONS.map((l, i) => `<button role="tab" aria-selected="${i === S.li}" data-i="${i}">${i + 1}. ${esc(l.title)}</button>`).join('');
+  const home = '<button class="home" data-i="menu">☰ Menu</button>';
+  if (isSandbox()) { $('tabs').innerHTML = home + '<button role="tab" aria-selected="true" data-i="sb">Sandbox: breadboard and ICs</button>'; return; }
+  const mine = LESSONS.map((l, i) => [l, i]).filter(([l]) => (l.bench === 'tube' ? 'tube' : 'ic') === S.track);
+  $('tabs').innerHTML = home + mine.map(([l, i], k) => `<button role="tab" aria-selected="${i === S.li}" data-i="${i}">${k + 1}. ${esc(l.title)}</button>`).join('');
 }
 $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  loadLesson(+b.dataset.i);
+  if (b.dataset.i === 'menu') return showMenu(true);
+  loadLesson(b.dataset.i === 'sb' ? 'sb' : +b.dataset.i);
 });
 
 function renderKnobs() {
-  const L = S.lesson, d = L.circuit.parts.find((p) => p.type === 'LED');
+  const L = S.lesson, d = isSandbox() ? null : L.circuit.parts.find((p) => p.type === 'LED');
   const knob = (k) => `<div><label for="k-${k.ref}">${esc(k.label)}</label><select id="k-${k.ref}" data-ref="${k.ref}" ${S.fault ? 'disabled' : ''}>${k.options.map((o) => `<option value="${o}" ${o === S.values[k.ref] ? 'selected' : ''}>${esc(k.fmt(o))}</option>`).join('')}</select></div>`;
-  $('knobs').innerHTML = `<div class="row">${knob(L.knob)}${L.knob2 ? knob(L.knob2) : ''}</div>` +
+  $('knobs').innerHTML = isSandbox() ? '' : `<div class="row">${knob(L.knob)}${L.knob2 ? knob(L.knob2) : ''}</div>` +
     (d && S.values[d.ref + '.burned'] ? '<button id="replace" class="btn">Replace the burned-out LED</button>' : '');
   $('scopewrap').hidden = !L.scope;
   $('replay').hidden = !!L.scope?.audio;
+  if (L.scope?.sandbox) { $('legend').innerHTML = '<i style="background:#ff6b5e"></i>Red probe, from switch-on'; return; }
   if (L.scope?.audio) $('legend').innerHTML = '<i style="background:#ff9a3c"></i>Signal at the output jack';
   else if (L.scope) $('legend').innerHTML = L.scope.traces.map(([n, c]) => `<i style="background:${c}"></i>${esc(n)}`).join(' ');
 }
@@ -367,8 +474,178 @@ function checkMeasure(v) {
   }
 }
 
+// ---------- sandbox building ----------
+const TOOL_HINT = {
+  wire: 'Click the hole for one end, then the hole for the other end. The green strip shows holes that are already joined inside the board, so a wire is only needed between strips.',
+  R: 'Click a hole for each leg. Resistors work either way round. Put the legs in different strips, or the resistor is bypassed.',
+  C: 'Click the hole for the + leg first, then the − leg (the striped side). Electrolytic capacitors only go one way round.',
+  LED: 'Click the hole for the long leg first (+, anode), then the short leg (−, cathode). Always put a resistor in series.',
+  555: 'Click any hole in the column where pin 1 should go. The chip straddles the centre gap: pins 1 to 4 along row e, pins 8 to 5 along row f.',
+  meter: 'Click any hole to move the red probe. Use the button on the meter to move the black probe instead. The scope shows the red probe over time.',
+  select: 'Click a part or wire to change its value, flip it round or remove it. Delete removes the selected part.',
+};
+const NAME = { wire: 'wire', R: 'resistor', C: 'capacitor', LED: 'LED', 555: '555 timer' };
+const autoColor = (a, b) => ([a, b].some((h) => h[0].endsWith('-')) ? 'black' : [a, b].some((h) => h[0].endsWith('+')) ? 'red' : 'yellow');
+
+function candidate(h) {
+  const t = S.tool;
+  if (t === '555') return h && 'abcdefghij'.includes(h[0]) ? { type: '555', col: h[1] } : null;
+  if (!S.pending || !h) return null;
+  const it = { type: t, pins: [S.pending, h] };
+  if (t === 'R') it.value = S.opts.R;
+  if (t === 'C') it.value = S.opts.C;
+  if (t === 'wire') it.color = WIRE_COLORS[S.opts.color === 'auto' ? autoColor(S.pending, h) : S.opts.color];
+  return it;
+}
+function setGhost(o) { if (ghost) { scene.remove(ghost); disposeTree(ghost); } ghost = o; if (o) scene.add(o); }
+function updateGhost() {
+  const it = isSandbox() ? candidate(S.hover) : null;
+  if (!it || (it.pins && String(it.pins[0]) === String(it.pins[1]))) return setGhost(null);
+  setGhost(makeGhost(it, !board.check(it)));
+}
+
+function setTool(t) {
+  S.tool = t; S.pending = null; markers.anchor(null);
+  if (t !== 'select') { S.selected = null; selection.show(null); }
+  renderSandbox(); updateGhost();
+}
+
+function sandboxClick() {
+  if (S.tool === 'select') {
+    S.selected = partUnderRay();
+    selection.show(S.selected ? S.built.parts[S.selected] : null);
+    renderInspector();
+    return;
+  }
+  const h = holeUnderRay();
+  if (!h) return;
+  flash('');
+  if (S.tool === '555') {
+    const it = candidate(h);
+    if (!it) return flash('Click a hole in the main area of the board, not a power rail.', 'bad');
+    return place(it);
+  }
+  if (!S.pending) {
+    const occ = board.occupied().get(`${h[0]}${h[1]}`);
+    if (occ) return flash(`${holeLabel(h)} already holds a lead of ${occ}. Each hole takes one lead.`, 'bad');
+    S.pending = h; markers.anchor(h); renderSandbox(); updateGhost();
+    return;
+  }
+  if (String(h) === String(S.pending)) { S.pending = null; markers.anchor(null); renderSandbox(); updateGhost(); return; }
+  if (place(candidate(h))) { S.pending = null; markers.anchor(null); }
+  renderSandbox(); updateGhost();
+}
+function place(it) {
+  const err = board.add(it);
+  if (err) { flash(err, 'bad'); return false; }
+  const ref = board.items.at(-1).ref;
+  delete S.values[ref + '.burned'];
+  afterEdit();
+  return true;
+}
+function afterEdit() {
+  saveBoard(); rebuild3D(); renderInspector(); updateGhost(); solve();
+}
+
+function renderSandbox() {
+  for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.tool === S.tool);
+  const sel = (id, label, opts, cur, fmt) => `<label for="${id}">${label}</label><select id="${id}">${opts.map((o) => `<option value="${o}" ${o === cur ? 'selected' : ''}>${esc(fmt(o))}</option>`).join('')}</select>`;
+  const t = S.tool;
+  $('toolOpts').innerHTML = t === 'R' ? sel('optR', 'Value for new resistors', R_VALUES, S.opts.R, fmtR)
+    : t === 'C' ? sel('optC', 'Value for new capacitors', C_VALUES, S.opts.C, (c) => +(c * 1e6).toFixed(2) + ' µF')
+    : t === 'wire' ? sel('optW', 'Wire colour', ['auto', ...Object.keys(WIRE_COLORS)], S.opts.color, (c) => (c === 'auto' ? 'Automatic (red to +, black to −)' : c[0].toUpperCase() + c.slice(1))) : '';
+  let hint = TOOL_HINT[t];
+  if (S.pending) hint = `First lead in ${holeLabel(S.pending)}. Now click the hole for the other ${t === 'LED' ? 'leg (short leg, −)' : t === 'C' ? 'leg (−, striped side)' : t === 'wire' ? 'end' : 'leg'}. Click the same hole again or press Esc to cancel.`;
+  $('toolHint').textContent = hint;
+  $('undo').disabled = !board.undoStack.length;
+  renderInspector();
+}
+$('tools').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTool(b.dataset.tool); });
+$('toolOpts').addEventListener('change', (e) => {
+  if (e.target.id === 'optR') S.opts.R = +e.target.value;
+  if (e.target.id === 'optC') S.opts.C = +e.target.value;
+  if (e.target.id === 'optW') S.opts.color = e.target.value;
+  updateGhost();
+});
+
+function renderInspector() {
+  const it = isSandbox() && S.selected && board.get(S.selected);
+  $('inspector').hidden = !it;
+  if (!it) return;
+  const legs = it.type === '555' ? `pin 1 in column ${it.col}` : `${it.type === 'LED' ? '+ leg' : it.type === 'C' ? '+ leg' : 'one end'} in ${holeLabel(it.pins[0])}, ${it.type === 'LED' || it.type === 'C' ? '− leg' : 'other end'} in ${holeLabel(it.pins[1])}`;
+  const burned = it.type === 'LED' && S.values[it.ref + '.burned'];
+  let h = `<h3>${esc(it.ref)}: ${NAME[it.type]}${burned ? ' (burned out)' : ''}</h3><p class="muted" style="margin:0">${esc(legs)}</p>`;
+  if (it.type === 'R') h += `<label for="insV">Value</label><select id="insV">${R_VALUES.map((o) => `<option value="${o}" ${o === it.value ? 'selected' : ''}>${esc(fmtR(o))}</option>`).join('')}</select>`;
+  if (it.type === 'C') h += `<label for="insV">Value</label><select id="insV">${C_VALUES.map((o) => `<option value="${o}" ${o === it.value ? 'selected' : ''}>${+(o * 1e6).toFixed(2)} µF</option>`).join('')}</select>`;
+  const live = S.result && it.type === 'LED' && ledCurrent(S.result, it.ref);
+  if (live) h += `<p style="margin:8px 0 0">Current now: <b id="insI">–</b></p>`;
+  h += `<div class="row" style="margin-top:10px">${it.type === 'LED' || it.type === 'C' ? '<button class="btn ghost" data-act="flip">Flip round</button>' : ''}${burned ? '<button class="btn" data-act="replace">Replace</button>' : ''}<button class="btn ghost" data-act="remove">Remove</button></div>`;
+  $('inspector').innerHTML = h;
+}
+$('inspector').addEventListener('change', (e) => { if (e.target.id === 'insV') { board.update(S.selected, { value: +e.target.value }); afterEdit(); } });
+$('inspector').addEventListener('click', (e) => {
+  const act = e.target.closest('button')?.dataset.act; if (!act) return;
+  const ref = S.selected;
+  if (act === 'remove') { board.remove(ref); delete S.values[ref + '.burned']; S.selected = null; selection.show(null); }
+  if (act === 'flip') { const it = board.get(ref); board.update(ref, { pins: [it.pins[1], it.pins[0]] }); }
+  if (act === 'replace') { delete S.values[ref + '.burned']; flash(''); }
+  afterEdit(); renderSandbox();
+});
+$('undo').addEventListener('click', () => { if (board.undo()) { S.selected = null; selection.show(null); afterEdit(); renderSandbox(); } });
+$('clearb').addEventListener('click', () => { if (!board.items.length) return; board.clear(); S.selected = null; S.values = { vcc: 9 }; flash('Board cleared. Undo brings it back.', 'good'); afterEdit(); renderSandbox(); });
+$('example').addEventListener('change', (e) => {
+  const L = LESSONS.find((l) => l.id === e.target.value); e.target.value = ''; if (!L) return;
+  const c = L.circuit;
+  board.load([
+    ...c.wires.map((w, i) => ({ ref: 'W' + (i + 1), type: 'wire', pins: [[w[0], w[1]], [w[2], w[3]]], color: w[4] })),
+    ...c.parts.map((p) => ({ ...p })),
+  ]);
+  S.values = { vcc: 9 }; S.selected = null; selection.show(null);
+  flash(`Loaded the ${c.title.toLowerCase().replace("led", "LED")} circuit. Change it however you like. Undo brings back your own board.`, 'good');
+  afterEdit(); renderSandbox();
+});
+addEventListener('keydown', (e) => {
+  if (!isSandbox() || e.target.closest?.('input,select,textarea')) return;
+  if (e.key === 'Escape') { S.pending = null; markers.anchor(null); S.selected = null; selection.show(null); renderSandbox(); updateGhost(); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && S.selected) { e.preventDefault(); board.remove(S.selected); S.selected = null; selection.show(null); afterEdit(); renderSandbox(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo').click(); }
+});
+
+function renderChecks() {
+  const list = S.checks.length ? S.checks : [{ level: 'ok', text: board.items.length ? 'No wiring problems spotted.' : 'The board is empty. Pick a tool and start building, or load an example.' }];
+  $('checks').innerHTML = list.map((c) => `<li class="${c.level}">${esc(c.text)}</li>`).join('');
+  $('undo').disabled = !board.undoStack.length;
+}
+function sandboxReadout(t) {
+  const r = S.result; if (!r) { $('readout').textContent = ''; return; }
+  const bits = [];
+  for (const p of board.parts.filter((x) => x.type === 'LED')) {
+    const i = ledCurrent(r, p.ref);
+    const mA = S.values[p.ref + '.burned'] || !i ? 0 : Math.max(0, sample(r.time, i, t) * 1000);
+    S.built.parts[p.ref]?.userData.setBrightness(Math.min(1.3, mA / 15));
+    bits.push(`${p.ref} ${S.values[p.ref + '.burned'] ? 'burned out' : mA.toFixed(1) + ' mA'}`);
+    if (p.ref === S.selected && $('insI')) $('insI').textContent = mA.toFixed(1) + ' mA';
+  }
+  if (S.period) bits.push(`555 blinking at ${(1 / S.period).toFixed(2)} Hz (period ${S.period.toFixed(2)} s)`);
+  $('readout').textContent = bits.length ? 'Live: ' + bits.join(' · ') : '';
+}
+
 // ---------- tutor ----------
+function sandboxContext() {
+  const def = board.def();
+  return {
+    mode: 'Free-build sandbox. The student placed every part and wire themselves. Help them get their own circuit working; explain, do not rebuild it for them.',
+    supply: '9 V battery: + to the top + rail (red), − to the top − rail (blue). Bottom rails are separate unless wired. Each column has two 5-hole strips, a-e and f-j, split by the centre gap.',
+    parts: board.items.map((it) => it.type === '555' ? `${it.ref}: NE555, pin 1 at e${it.col} (pins 1-4 along row e, 8-5 along row f)` : `${it.ref}: ${it.type === 'wire' ? 'wire' : it.type === 'R' ? fmtR(it.value) + ' resistor' : it.type === 'C' ? +(it.value * 1e6).toFixed(2) + ' µF electrolytic (+ leg first)' : 'red LED (anode first)'} from ${holeLabel(it.pins[0])} to ${holeLabel(it.pins[1])}${S.values[it.ref + '.burned'] ? ' (burned out)' : ''}`),
+    spiceNetlist: sandboxNetlist(def, S.values).netlist.split('\n').filter((l) => !l.startsWith('.subckt') && !/^[BRS]\w* .*(gnd|ctl|q|oi)/.test(l)).slice(0, 60).join('\n'),
+    boardChecks: S.checks.map((c) => c.text),
+    live: $('readout').textContent,
+    studentMeasurements: S.measurements.slice(-10),
+    meter: `red probe at ${holeName(S.red)}, black probe at ${holeName(S.black)}`,
+  };
+}
 function tutorContext() {
+  if (isSandbox()) return sandboxContext();
   const L = S.lesson, st = L.steps[S.si];
   const parts = S.bench === 'tube' ? [`Two-stage 12AX7 preamp: B+ ${S.values.bplus} V, plate resistors 100 kΩ, V1a cathode resistor ${fmtR(S.values.rk1)} bypassed by 22 µF, V1b cathode 1.5 kΩ bypassed, 22 nF coupling caps, 1 MΩ volume pot at ${Math.round(S.amp.vol * 10)}/10`, `Amp is ${S.amp.power ? 'ON' : 'OFF'}, tube warmth ${(S.amp.heat * 100).toFixed(0)}%, B+ now ${S.amp.bnow.toFixed(0)} V`] : L.circuit.parts.map((p) => p.type === '555' ? 'U1: NE555 timer' : `${p.ref}: ${p.type === 'R' ? fmtR(S.values[p.ref]) + ' resistor' : p.type === 'C' ? (S.values[p.ref] * 1e6).toFixed(1) + ' µF capacitor (as labelled)' : 'red LED'}${S.values[p.ref + '.burned'] ? ' (burned out)' : ''}`);
   const ctx = {
@@ -392,7 +669,7 @@ async function tutor(question) {
   } catch (e) {
     if (e?.code === 'rate_limited') { out.textContent = 'The tutor is busy. Try again in a minute.'; return; }
   }
-  const hints = HINTS[st.kind];
+  const hints = HINTS[st.kind] || HINTS.sandbox;
   out.textContent = hints[(S.hintN++) % hints.length];
 }
 $('hint').addEventListener('click', () => tutor('I am stuck. Give me one hint for this step.'));
@@ -448,8 +725,9 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (!userMoved) {
     const vf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const W = S.bench === 'tube' ? 52 : 42;
-    camera.position.copy(controls.target).addScaledVector(VIEW_DIR, Math.max(W / (vf * camera.aspect), 26 / vf));
+    const W = S.bench === 'tube' ? 52 : isSandbox() ? 43 : 42;
+    controls.target.set(isSandbox() ? -8 : -6, -1, 1);
+    camera.position.copy(controls.target).addScaledVector(isSandbox() ? SANDBOX_DIR : VIEW_DIR, Math.max(W / (vf * camera.aspect), (isSandbox() ? 20 : 26) / vf));
   }
 }
 new ResizeObserver(resize).observe(view);
@@ -458,7 +736,17 @@ renderer.setAnimationLoop(() => {
   controls.update();
   stepAmp();
   const r = S.result;
-  if (r && S.lesson) {
+  if (isSandbox()) {
+    const t = simTime();
+    const v = r ? meterReading(t) : null;
+    $('mread').textContent = v === null ? '— V' : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
+    $('mwhere').textContent = S.tool === 'meter' ? `Red: ${holeName(S.red)} · Black: ${holeName(S.black)}` : 'Choose the Meter tool, then click a hole';
+    sandboxReadout(t);
+    const t0 = r ? (S.loop ? S.loop[0] : 0) : 0, t1 = r ? (S.loop ? S.loop[1] : r.time.at(-1)) : 1;
+    const nn = r && S.red ? nodeOf(S.red) : null;
+    drawScope($('scope'), { time: r ? r.time : [0, 1], t0, t1, cursor: r ? t : undefined, vmin: -0.5, vmax: 10,
+      traces: nn ? [{ values: nn === '0' ? new Float64Array(r.time.length) : r.v[nn] || new Float64Array(r.time.length), color: '#ff6b5e' }] : [] });
+  } else if (r && S.lesson) {
     const t = simTime();
     const d = S.lesson.circuit.parts.find((p) => p.type === 'LED');
     if (d && r.iled && S.bench !== 'tube') S.built.parts[d.ref].userData.setBrightness(S.values[d.ref + '.burned'] ? 0 : Math.max(0, Math.min(1.3, sample(r.time, r.iled, t) / 15)));
@@ -484,15 +772,31 @@ renderer.setAnimationLoop(() => {
 });
 
 // test hook: place the red probe programmatically
-window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S };
+window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S, board, afterEdit, loadLesson,
+  screenOf: (row, col) => { const v = hole(row, col).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
 
 // ---------- boot ----------
+function showMenu(on) {
+  $('menu').hidden = !on;
+  if (on) $('menu').querySelector('button[data-go]').focus();
+}
+let engineP = null;
+$('menu').addEventListener('click', async (e) => {
+  const go = e.target.closest('button[data-go]')?.dataset.go; if (!go) return;
+  showMenu(false);
+  const target = go === 'sandbox-ic' ? 'sb' : LESSONS.findIndex((l) => (l.bench === 'tube') === (go === 'learn-tube'));
+  try { await engineP; loadLesson(target); } catch { /* status already shows the error */ }
+});
 (async () => {
   S.lesson = LESSONS[0]; renderTabs();
   $('status').textContent = 'Loading the circuit solver (about 2.5 MB)…';
+  engineP = startEngine();
+  const want = new URLSearchParams(location.search).get('go');
+  if (want) $('menu').querySelector(`[data-go="${want}"]`)?.click();
+  else showMenu(true);
   try {
-    await startEngine();
-    loadLesson(0);
+    await engineP;
+    if (!S.result && !S.tubeOp && S.li === 0 && !want && $('menu').hidden === false) $('status').textContent = 'Solver ready.';
   } catch (e) {
     $('status').textContent = 'Could not start the simulation engine: ' + e.message;
     console.error(e);
