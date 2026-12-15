@@ -99,9 +99,9 @@ function loadLesson(i) {
   if (S.bench !== 'tube') { audio.stop(); setPower(false); S.amp.heat = 0; S.amp.bnow = 0; }
   breadboard.visible = S.bench === 'breadboard';
   $('amp').hidden = S.bench !== 'tube';
-  $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Click a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Click any hole to put the red meter probe there.';
+  $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Tap a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Tap any hole to put the red meter probe there.';
   $('lessonUI').hidden = sb; $('knobsWrap').hidden = sb; $('showvRow').hidden = sb; $('sandboxUI').hidden = !sb;
-  if (sb) $('hint0').textContent = 'Drag to orbit, pinch or scroll to zoom. Pick a tool, then click holes on the board to place parts.';
+  if (sb) $('hint0').textContent = 'Drag to orbit, pinch or scroll to zoom. Pick a tool, then tap holes on the board to place parts.';
   S.pending = null; S.selected = null; setGhost(null); markers.anchor(null); markers.hover(null);
   userMoved = false; resize();
   rebuild3D();
@@ -264,9 +264,64 @@ const posOf = (at) => (S.bench === 'tube' ? S.built.tpPosition(at[0]) : hole(...
 function placeProbes() {
   for (const [p, at] of [[redProbe, S.red], [blackProbe, S.black]]) {
     p.visible = !!at;
+    p.scale.setScalar(S.bench === 'tube' ? 1.7 : 1);
     if (at) p.position.copy(posOf(at)).setY(S.bench === 'tube' ? posOf(at).y - 0.6 : 0);
   }
-  $('mmove').textContent = S.moving === 'red' ? 'Move black probe instead' : 'Next tap moves the black probe';
+  $('pRed').setAttribute('aria-pressed', S.moving === 'red');
+  $('pBlack').setAttribute('aria-pressed', S.moving === 'black');
+  updateHalos();
+}
+// What the meter says, for every mode.
+function showMeter(v) {
+  const lcd = $('mread'), where = $('mwhere');
+  const spot = S.bench === 'tube' ? 'a brass turret' : 'a hole on the board';
+  lcd.classList.toggle('empty', v === null);
+  lcd.textContent = v === null ? (S.red ? '– – –' : 'no probe') : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
+  let msg, prompt = false;
+  if (isSandbox() && S.tool !== 'meter') { msg = 'Choose the Meter tool, then tap a hole'; prompt = true; }
+  else if (S.moving === 'black') { msg = `Tap ${spot} to move the black probe`; prompt = true; }
+  else if (!S.red) { msg = `Tap ${spot} to place the red probe`; prompt = true; }
+  else msg = `Red on ${holeName(S.red)}, black on ${holeName(S.black)}${S.bench === 'tube' && S.amp.bnow < 1 ? '. The amp is off.' : ''}`;
+  if (where.textContent !== msg) { where.textContent = msg; where.classList.toggle('prompt', prompt); }
+}
+// Pulsing rings that show where to tap on measuring steps.
+const haloGeo = new THREE.RingGeometry(0.9, 1.4, 32).rotateX(-Math.PI / 2);
+const haloMat = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.8, depthTest: false });
+let halos = [];
+function updateHalos() {
+  for (const h of halos) { scene.remove(h); h.userData.tag?.element.remove(); }
+  halos = [];
+  const st = S.lesson?.steps?.[S.si];
+  if (!st || isSandbox() || !S.built) return;
+  let spots = [];
+  if (st.kind === 'measure') {
+    const at = S.lesson.circuit.labels[st.want.label];
+    if (!(S.red && nodeOf(S.red) === nodeOf(at)) && !S.done[`${S.lesson.id}:${S.si}`]) spots = [at];
+  } else if (st.kind === 'fault' && S.bench === 'tube' && !S.red) {
+    spots = [...new Set(S.built.turrets.map((t) => t.userData.tp))].filter((n) => n !== 'ground').map((n) => [n]);
+  }
+  for (const at of spots) {
+    const m = new THREE.Mesh(haloGeo, haloMat);
+    m.position.copy(posOf(at)).setY(S.bench === 'tube' ? posOf(at).y + 0.1 : 0.08);
+    m.scale.setScalar(S.bench === 'tube' ? 2 : 1.2);
+    m.renderOrder = 11; scene.add(m); halos.push(m);
+    if (spots.length === 1) {
+      const el = document.createElement('div'); el.className = 'taphere'; el.textContent = 'Tap here';
+      const tag = new CSS2DObject(el); tag.position.set(0, S.bench === 'tube' ? 3 : 4, 0); m.add(tag); m.userData.tag = tag;
+    }
+  }
+}
+// Nearest turret to the pointer on screen, so a fingertip does not have to hit exactly.
+function pickTurret(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const reach = e.pointerType === 'mouse' ? 24 : 44;
+  let best = null, bd = reach;
+  for (const t of S.built.turrets) {
+    const v = t.position.clone().setY(t.position.y + 1.2).project(camera);
+    const d = Math.hypot(rect.left + (v.x + 1) / 2 * rect.width - e.clientX, rect.top + (1 - v.y) / 2 * rect.height - e.clientY);
+    if (d < bd) { bd = d; best = t.userData.tp; }
+  }
+  return best;
 }
 function holeName(at) {
   if (!at) return 'not placed';
@@ -283,13 +338,13 @@ const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 
 let downAt = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (e.pointerType === 'mouse' ? 6 : 14)) return;
   aim(e);
   if (isSandbox() && S.tool !== 'meter') return sandboxClick(e);
   let h = null;
   if (S.bench === 'tube') {
-    const hit = ray.intersectObjects(S.built.turrets, false)[0];
-    if (hit) h = [hit.object.userData.tp];
+    const tp = pickTurret(e);
+    if (tp) h = [tp];
   } else {
     const p = ray.ray.intersectPlane(plane, new THREE.Vector3());
     const ho = p && holeAt(p);
@@ -330,7 +385,8 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 });
 renderer.domElement.addEventListener('pointerleave', () => { if (isSandbox()) { S.hover = null; markers.hover(null); updateGhost(); } });
 
-$('mmove').addEventListener('click', () => { S.moving = S.moving === 'red' ? 'black' : 'red'; placeProbes(); });
+$('pRed').addEventListener('click', () => { S.moving = 'red'; placeProbes(); });
+$('pBlack').addEventListener('click', () => { S.moving = 'black'; placeProbes(); });
 function logMeasurement() {
   setTimeout(() => {
     const v = meterReading(simTime());
@@ -411,10 +467,12 @@ function renderStep() {
   } else if (!wantFault && S.fault) {
     S.fault = null; S.faults = []; S.values = { ...defaults(L), ...pickKnobs() }; rebuild3D(); placeProbes(); renderKnobs(); solve();
   }
-  labels.domElement.classList.toggle('hide', wantFault || !$('showv').checked || !renderer.isWebGLRenderer);
+  // Live labels would give away measuring and fault-finding answers.
+  labels.domElement.classList.toggle('hide', wantFault || st.kind === 'measure' || !$('showv').checked || !renderer.isWebGLRenderer);
   if (st.kind === 'goal') evaluateGoal();
   if (st.kind === 'measure') S.meterSwing = null;
   document.body.classList.toggle('meteroff', !['measure', 'fault'].includes(st.kind) && !(S.bench === 'tube' && st.title === 'Work safely'));
+  updateHalos();
 }
 function todoFor(st) {
   if (st.todo) return st.todo;
@@ -440,6 +498,7 @@ function markDone(msg, good = true) {
   if (good) S.done[key] = true;
   const fb = $('fb'); if (fb) { fb.textContent = msg; fb.className = 'fb ' + (good ? 'good' : 'bad'); }
   $('pills').children[S.si]?.classList.toggle('done', !!S.done[key]);
+  updateHalos();
   const nx = $('next');
   if (nx && S.done[key] && !nx.classList.contains('ready')) {
     nx.classList.add('ready'); nx.classList.remove('ghost');
@@ -509,8 +568,8 @@ const TOOL_HINT = {
   R: 'Click a hole for each leg. Resistors work either way round. Put the legs in different strips, or the resistor is bypassed.',
   C: 'Click the hole for the + leg first, then the − leg (the striped side). Electrolytic capacitors only go one way round.',
   LED: 'Click the hole for the long leg first (+, anode), then the short leg (−, cathode). Always put a resistor in series.',
-  555: 'Click any hole in the column where pin 1 should go. The chip straddles the centre gap: pins 1 to 4 along row e, pins 8 to 5 along row f.',
-  meter: 'Click any hole to move the red probe. Use the button on the meter to move the black probe instead. The scope shows the red probe over time.',
+  555: 'Tap any hole in the column where pin 1 should go. The chip straddles the centre gap: pins 1 to 4 along row e, pins 8 to 5 along row f.',
+  meter: 'Tap any hole to move the red probe. To move the black probe, tap Black on the meter first. The scope shows the red probe over time.',
   select: 'Click a part or wire to change its value, flip it round or remove it. Delete removes the selected part.',
 };
 const NAME = { wire: 'wire', R: 'resistor', C: 'capacitor', LED: 'LED', 555: '555 timer' };
@@ -706,7 +765,7 @@ $('hint').addEventListener('click', () => tutor('I am stuck. Give me one hint fo
 $('askf').addEventListener('submit', (e) => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; tutor(q); });
 tutorAvailable().then((ok) => { $('tutorNote').textContent = ok ? 'Answers come from Claude. It will coach you, not hand over answers.' : 'Built-in hints. The AI tutor works when this page is opened in Claude.'; });
 
-$('showv').addEventListener('change', () => labels.domElement.classList.toggle('hide', !$('showv').checked || S.lesson.steps[S.si].kind === 'fault'));
+$('showv').addEventListener('change', () => labels.domElement.classList.toggle('hide', !$('showv').checked || ['fault', 'measure'].includes(S.lesson.steps[S.si].kind)));
 $('replay').addEventListener('click', () => { S.clock0 = performance.now(); });
 
 // ---------- tube amp controls ----------
@@ -769,8 +828,7 @@ renderer.setAnimationLoop(() => {
   if (isSandbox()) {
     const t = simTime();
     const v = r ? meterReading(t) : null;
-    $('mread').textContent = v === null ? '— V' : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
-    $('mwhere').textContent = S.tool === 'meter' ? `Red: ${holeName(S.red)} · Black: ${holeName(S.black)}` : 'Choose the Meter tool, then click a hole';
+    showMeter(v);
     sandboxReadout(t);
     const t0 = r ? (S.loop ? S.loop[0] : 0) : 0, t1 = r ? (S.loop ? S.loop[1] : r.time.at(-1)) : 1;
     const nn = r && S.red ? nodeOf(S.red) : null;
@@ -782,8 +840,7 @@ renderer.setAnimationLoop(() => {
     if (d && r.iled && S.bench !== 'tube') S.built.parts[d.ref].userData.setBrightness(S.values[d.ref + '.burned'] ? 0 : Math.max(0, Math.min(1.3, sample(r.time, r.iled, t) / 15)));
     for (const [name, el] of Object.entries(S.labelEls)) el.textContent = nodeV(S.node(...S.lesson.circuit.labels[name]), t).toFixed(2) + ' V';
     const v = meterReading(t);
-    $('mread').textContent = v === null ? '— V' : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
-    $('mwhere').textContent = `Red: ${holeName(S.red)} · Black: ${holeName(S.black)}`;
+    showMeter(v);
     checkMeasure(v);
     if (S.lesson.scope?.audio) {
       const cv = $('scope');
@@ -797,13 +854,14 @@ renderer.setAnimationLoop(() => {
         traces: S.lesson.scope.traces.map(([n, c]) => { const nn = S.node(...S.lesson.circuit.labels[n]); return { values: r.v[nn] || new Float64Array(r.time.length), color: c }; }) });
     }
   }
+  if (halos.length) haloMat.opacity = 0.75 + 0.25 * Math.sin(performance.now() / 250);
   renderer.render(scene, camera);
   labels.render(scene, camera);
 });
 
 // test hook: place the red probe programmatically
-window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S, board, afterEdit, loadLesson,
-  screenOf: (row, col) => { const v = hole(row, col).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
+window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placeProbes(); logMeasurement(); }, state: S, board, afterEdit, loadLesson, halos: () => halos.length,
+  screenOf: (row, col) => { const v = (col === undefined ? S.built.tpPosition(row) : hole(row, col)).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
 
 // ---------- boot ----------
 function showMenu(on) {

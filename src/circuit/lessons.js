@@ -107,7 +107,7 @@ export const LESSONS = [
       text: 'Pick resistors from the parts bin and watch the LED. Get the LED current between 10 and 20 mA. Too little resistance will burn the LED out, so you may need to replace it.',
         check: (s) => s.ledPeak_mA >= 10 && s.ledPeak_mA <= 20 ? { ok: true, msg: `LED current ${s.ledPeak_mA.toFixed(1)} mA. Bright and safe.` } : { ok: false, msg: `LED current is ${s.ledPeak_mA.toFixed(1)} mA right now.` } },
       { kind: 'measure', title: 'Measure',
-        text: 'Use the meter. The black probe is already on the − rail. Click the hole where the LED\'s long leg (+) sits, in column 16, and read the voltage across the LED.',
+        text: 'Use the meter. The black probe is already on the − rail. Tap the hole where the LED\'s long leg (+) sits, in column 16, and read the voltage across the LED.',
         want: { label: 'LED +', min: 1.6, max: 2.4 },
         explain: 'About 2 V. That is the LED\'s forward voltage. It stays nearly the same whatever resistor you use, which is why the resistor takes up the rest of the 9 V.' },
       { kind: 'number', title: 'Explain',
