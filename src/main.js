@@ -15,6 +15,7 @@ import { TubeAmpAudio } from './audio/amp.js';
 import { Board, isHole, holeLabel, R_VALUES, C_VALUES, WIRE_COLORS, sandboxNetlist, boardChecks, ledCurrent, periodOf } from './sandbox/board.js';
 import { makeMarkers, makeGhost, makeSelection, disposeTree } from './sandbox/editor3d.js';
 import { dipPins } from './circuit/netlist.js';
+import { createBasics } from './basics/view.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -869,9 +870,18 @@ function showMenu(on) {
   if (on) $('menu').querySelector('button[data-go]').focus();
 }
 let engineP = null;
+const basics = createBasics({
+  onMenu: () => showMenu(true),
+  onBench: async (b) => {
+    const target = b.go === 'sandbox' ? 'sb' : LESSONS.findIndex((l) => l.id === b.id);
+    try { await engineP; loadLesson(target); } catch { /* status already shows the error */ }
+  },
+  ask: { available: tutorAvailable, ask: askTutor },
+});
 $('menu').addEventListener('click', async (e) => {
   const go = e.target.closest('button[data-go]')?.dataset.go; if (!go) return;
   showMenu(false);
+  if (go === 'basics') return basics.show(new URLSearchParams(location.search).get('topic') || location.hash.match(/^#basics-([a-z0-9]+)/)?.[1]);
   const target = go === 'sandbox-ic' ? 'sb' : LESSONS.findIndex((l) => (l.bench === 'tube') === (go === 'learn-tube'));
   try { await engineP; loadLesson(target); } catch { /* status already shows the error */ }
 });
@@ -879,7 +889,7 @@ $('menu').addEventListener('click', async (e) => {
   S.lesson = LESSONS[0]; renderTabs();
   $('status').textContent = 'Loading the circuit solver (about 2.5 MB)…';
   engineP = startEngine();
-  const want = new URLSearchParams(location.search).get('go');
+  const want = new URLSearchParams(location.search).get('go') || (location.hash.startsWith('#basics') ? 'basics' : null);
   if (want) $('menu').querySelector(`[data-go="${want}"]`)?.click();
   else showMenu(true);
   try {
