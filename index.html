@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electronics bench prototype</title>
-<meta name="claude:search" content="A 3D electronics workbench with guided lessons. Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
+<meta name="claude:search" content="A 3D electronics workbench with guided lessons. It starts with the basics (voltage, current, Ohm's law, and what a resistor, capacitor, inductor, transformer, diode, LED, transistor, MOSFET, chip and vacuum tube each do, with live demos). Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -120,6 +120,7 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
     <p class="muted">From vacuum tubes to silicon. Choose what you want to do.</p>
     <div class="menugrid">
       <section class="mcard"><h2>Learn</h2><p class="muted">Guided lessons: predict, try, measure, explain, then find a hidden fault.</p>
+        <button class="btn" data-go="basics">Start here: meet the parts<small>Voltage, current, E = I × R, resistors, capacitors, inductors, transformers, diodes, transistors, chips, tubes</small></button>
         <button class="btn" data-go="learn-ic">Breadboard and ICs<small>LEDs, capacitors, the 555 timer</small></button>
         <button class="btn" data-go="learn-tube">Tubes<small>12AX7 preamp, high-voltage safety, live audio</small></button>
       </section>
