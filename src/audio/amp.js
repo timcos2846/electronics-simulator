@@ -34,11 +34,13 @@ const E2 = 82.41, A2 = 110, B2 = 123.47, D3 = 146.83, G2 = 98, E3 = 164.81;
 const RIFF = [[E2, B2, E3], 0, [E2, B2, E3], [G2, D3], 0, [A2, E3], [E2, B2, E3], 0,
   [E2, B2, E3], 0, [D3], [E3], [G2, D3], 0, [A2, E3], [B2]];
 
-function shaperCurve(curve, n = 2048) {
+function shaperCurve(curve, pnorm = PNORM, n = 2048) {
   const c = new Float32Array(n), mid = at(curve, 0);
-  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = (at(curve, x * GMAX) - mid) / PNORM; }
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = (at(curve, x * GMAX) - mid) / pnorm; }
   return c;
 }
+
+const LINEAR = new Float32Array([-1, 1]);
 
 export class TubeAmpAudio {
   constructor() { this.ctx = null; this.playing = false; }
@@ -75,9 +77,14 @@ export class TubeAmpAudio {
   set({ curves, pickup, vol, live, bypass }) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    if (curves) { this.s1.curve = shaperCurve(curves.s1); this.s2.curve = shaperCurve(curves.s2); }
+    // A free-built amp gives one overall curve (input volts -> output volts);
+    // the second shaper then passes it straight through.
+    const single = curves?.single;
+    if (single) { this.s1.curve = shaperCurve(single, 40); this.s2.curve = LINEAR; }
+    else if (curves) { this.s1.curve = shaperCurve(curves.s1); this.s2.curve = shaperCurve(curves.s2); }
+    if (curves) this.single = !!single;
     this.pre.gain.setTargetAtTime(pickup / GMAX, t, 0.02);
-    this.pot.gain.setTargetAtTime(vol * PNORM / GMAX, t, 0.02);
+    this.pot.gain.setTargetAtTime(this.single ? 1 : vol * PNORM / GMAX, t, 0.02);
     // output level: stage 2 swings up to ~150 V; scale so a clean signal is comfortable
     this.power.gain.setTargetAtTime(bypass ? 0 : live * 1.2, t, 0.05);
     this.dry.gain.setTargetAtTime(bypass ? 0.6 : 0, t, 0.05);

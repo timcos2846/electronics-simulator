@@ -48,6 +48,11 @@ export function makeGhost(item, ok = true) {
   else if (item.type === 'C') o = makeElectrolytic(a, b, fmtC(item.value).replace(' ', ''));
   else if (item.type === 'LED') o = makeLED(a, b);
   else if (item.type === '555') o = makeDIP(item.col, 8, 'NE555');
+  return ghostify(o, ok);
+}
+
+// Makes any object see-through (red-tinted when it can't be placed).
+export function ghostify(o, ok = true) {
   o.traverse((m) => {
     if (m.isLight) m.intensity = 0;
     if (!m.material) return;

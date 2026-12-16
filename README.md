@@ -14,7 +14,7 @@ steady-state part of the waveform is replayed in real time to drive the LED and 
 ## Start menu and sandbox
 
 The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and a tube track
-(the tube sandbox is not built yet). `?go=sandbox-ic`, `?go=learn-ic` or `?go=learn-tube` skips the menu.
+. `?go=sandbox-ic`, `?go=learn-ic` or `?go=learn-tube` skips the menu.
 
 - `src/sandbox/board.js`: the hand-built board (placement rules, undo, board checks, run length).
 - `src/sandbox/editor3d.js`: hover marker, connected-strip highlight, ghost parts, selection box.
@@ -29,3 +29,14 @@ LED, BJT, MOSFET, ICs, triode). Each has the real part beside its symbol, an eve
 demo, the key formula, where it shows up, a two-question check. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.
+
+## Tube sandbox
+
+`?go=sandbox-tube`. A blank turret board: B+ bus, two free rows (A, B), ground bus, input and
+output jacks and the lugs of one 12AX7 socket. Learners place wires, resistors, film caps and
+electrolytics between any points (turrets take many leads).
+
+- `src/tubesandbox/model.js`: points, board, netlists (hot and cold operating points, a 6 V sine
+  for the audio transfer curve, a 10 mV sine for small-signal gain) and teaching checks.
+- `src/tubesandbox/scene.js`: the chassis and parts in 3D.
+- Edits are refused while B+ is above 30 V: switch off and use the discharge tool first.
