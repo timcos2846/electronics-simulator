@@ -48,7 +48,7 @@ export function createBasics({ onMenu, onBench, ask }) {
     main.innerHTML = `
       <p class="bgroup">${esc(t.group)} · ${i + 1} of ${TOPICS.length}</p>
       <h1>${esc(t.title)}</h1>
-      <p class="btag">${esc(t.tagline)} <span class="bunit">Measured in ${esc(t.unit)}</span></p>
+      <p class="btag">${esc(t.tagline)}${t.unit ? ` <span class="bunit">Measured in ${esc(t.unit)}</span>` : ''}</p>
       <div class="bfigs">${figureHTML(t.figure)}</div>
       <section class="bsec"><h2>What it is</h2>${t.what.map((p) => `<p>${p}</p>`).join('')}</section>
       <aside class="banalogy"><b>Picture it</b><p>${t.analogy}</p></aside>

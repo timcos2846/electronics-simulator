@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { hole, holeAt, makeBreadboard } from './scene/breadboard.js';
+import { hole, holeAt, makeBreadboard, makeXray } from './scene/breadboard.js';
 import { buildCircuit3D, makeProbe } from './scene/build.js';
 import { startEngine, run, sample } from './sim/engine.js';
 import { buildNetlist, stripOf } from './circuit/netlist.js';
@@ -63,6 +63,27 @@ const benchMat = new THREE.Mesh(new THREE.PlaneGeometry(260, 180), new THREE.Mes
 benchMat.rotation.x = -Math.PI / 2; benchMat.position.y = -3.4; benchMat.receiveShadow = true;
 const breadboard = makeBreadboard();
 scene.add(benchMat, breadboard);
+// X-ray: see the metal clips inside the breadboard and which holes join.
+const xray = makeXray(breadboard);
+scene.add(xray.group);
+function updateXray() {
+  const b = $('xray'); b.setAttribute('aria-pressed', xray.on); b.textContent = xray.on ? 'X-ray on: tap a hole' : 'X-ray: see inside the board';
+  if (!xray.on) return;
+  const def = isSandbox() ? board.def() : S.lesson?.circuit;
+  const at = isSandbox() && S.tool !== 'meter' && S.hover ? S.hover : S.red;
+  if (!def || !at || S.bench !== 'breadboard') return xray.light();
+  // Follow wires from the clip under the probe: everything reached is the same node.
+  const start = stripOf(...at), seen = new Set([start]), todo = [start];
+  while (todo.length) {
+    const k = todo.pop();
+    for (const w of def.wires) {
+      const a = stripOf(w[0], w[1]), c = stripOf(w[2], w[3]);
+      for (const [x, y] of [[a, c], [c, a]]) if (x === k && !seen.has(y)) { seen.add(y); todo.push(y); }
+    }
+  }
+  seen.delete(start);
+  xray.light([start], [...seen]);
+}
 const redProbe = makeProbe(0xd8352a), blackProbe = makeProbe(0x1a1a1a);
 scene.add(redProbe, blackProbe);
 
@@ -127,6 +148,7 @@ function loadLesson(i) {
   $('volRow').hidden = i === 'tsb';
   if (i === 'tsb') $('sbIntro').after($('amp')); else $('flash').after($('amp'));
   breadboard.visible = S.bench === 'breadboard';
+  $('xray').hidden = S.bench !== 'breadboard'; if (S.bench !== 'breadboard') xray.set(false);
   $('amp').hidden = S.bench !== 'tube';
   $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Tap a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Tap any hole to put the red meter probe there.';
   $('lessonUI').hidden = sb; $('knobsWrap').hidden = sb; $('showvRow').hidden = sb; $('sandboxUI').hidden = !sb;
@@ -338,6 +360,7 @@ function placeProbes() {
   $('pRed').setAttribute('aria-pressed', S.moving === 'red');
   $('pBlack').setAttribute('aria-pressed', S.moving === 'black');
   updateHalos();
+  updateXray();
 }
 // A list of test points, so the probes can be placed without tapping the 3D view.
 function probeSpots() {
@@ -455,7 +478,7 @@ function tapAt(x, y, kind) {
 }
 view.addEventListener('pointerdown', (e) => { if (e.isPrimary) downAt = { x: e.clientX, y: e.clientY, t: performance.now(), kind: e.pointerType }; }, true);
 view.addEventListener('pointerup', (e) => {
-  if (!e.isPrimary || !downAt || e.target.closest?.('#meter')) return;
+  if (!e.isPrimary || !downAt || e.target.closest?.('#meter, #xray')) return;
   if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) <= (TAP_SLOP[e.pointerType] ?? 14)) tapAt(e.clientX, e.clientY, e.pointerType || 'touch');
   downAt = null;
 }, true);
@@ -463,7 +486,7 @@ let touch0 = null;
 view.addEventListener('touchstart', (e) => { touch0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() } : null; }, { capture: true, passive: true });
 view.addEventListener('touchend', (e) => {
   const t = e.changedTouches[0];
-  if (!touch0 || !t || e.target.closest?.('#meter')) return;
+  if (!touch0 || !t || e.target.closest?.('#meter, #xray')) return;
   if (Math.hypot(t.clientX - touch0.x, t.clientY - touch0.y) <= TAP_SLOP.touch && performance.now() - touch0.t < 700) tapAt(t.clientX, t.clientY, 'touch');
   touch0 = null;
 }, { capture: true, passive: true });
@@ -513,7 +536,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (S.tool === 'meter' && isTubeSb()) return;
   const h = isTubeSb() ? pickTurret(e) : holeUnderRay();
   if (String(h) === String(S.hover)) return;
-  S.hover = h; mk.hover(h);
+  S.hover = h; mk.hover(h); updateXray();
   renderer.domElement.style.cursor = h ? 'crosshair' : '';
   updateGhost();
 });
@@ -790,6 +813,7 @@ function afterEdit() {
   saveBoard(); rebuild3D(); renderInspector(); updateGhost(); renderProbeList(); solve();
 }
 
+$('xray').addEventListener('click', () => { xray.set(!xray.on); updateXray(); });
 function renderSandbox() {
   const mode = isTubeSb() ? 'tube' : 'ic';
   const toolHtml = TOOLS[mode].map((t) => `<button data-tool="${t}" aria-pressed="${t === S.tool}">${TOOL_LABEL[t]}</button>`).join('');
@@ -820,6 +844,7 @@ function renderSandbox() {
   $('toolHint').textContent = hint;
   $('undo').disabled = !board.undoStack.length;
   renderInspector();
+  updateXray();
 }
 $('tools').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTool(b.dataset.tool); });
 $('toolOpts').addEventListener('change', (e) => {

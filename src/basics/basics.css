@@ -72,6 +72,37 @@ body.inbasics{overflow:hidden}
   .bmain{padding:16px 14px 40px}
   .bfigs{gap:8px}.bchipw{grid-template-columns:1fr}
 }
+/* How a breadboard works */
+.bbbar{display:flex;flex-direction:column;gap:2px}
+.bbchk{display:flex;align-items:center;gap:8px;font-size:14px!important;color:var(--ink)!important;min-height:36px;cursor:pointer}
+.bbchk input{width:18px;height:18px;accent-color:var(--acc)}
+.bbwrap{background:#0f1916;border-radius:8px;padding:6px;margin:6px 0}
+.bbsvg{display:block;width:100%;height:auto;max-height:480px;user-select:none;-webkit-user-select:none}
+.bbsvg .plastic{fill:#f1efe8;stroke:#c9c5b9;transition:fill-opacity .35s}
+.bbsvg .plastic.xr{fill-opacity:.22}
+.bbsvg .gap{fill:#d9d6cc;transition:fill-opacity .35s}.bbsvg .gap.xr{fill-opacity:.1}
+.bbsvg .clip{fill:#b9c0c8;stroke:#7d868f;stroke-width:1}
+.bbsvg .clip.lit{fill:#ffd23f;stroke:#ffa000}
+.bbsvg .hole{cursor:pointer}
+.bbsvg .hd{fill:#2b2a27;stroke:#2b2a27}
+.bbsvg .hole:hover .hd{stroke:var(--acc);stroke-width:2}
+.bbsvg .hole.on .hd{fill:#ffd23f;stroke:#a86b00;stroke-width:1.5}
+.bbsvg .hole.me .hd{fill:#ff8a2b;stroke:#fff;stroke-width:2}
+.bbsvg .hole.q .hd{stroke:#ff3bd4;stroke-width:3}
+.bbsvg .bbt{font:11px Archivo,sans-serif;fill:#6d6a60;text-anchor:middle;pointer-events:none}
+.bbsvg .rl{font-size:15px;font-weight:800}.bbsvg .rowl,.bbsvg .coll{fill:#8b877c}
+.bbsvg .brk{fill:#d8352a;font-weight:700}
+.bbsvg .halo{paint-order:stroke;stroke:#f1efe8;stroke-width:3px}
+.bbsvg .chiptx{fill:#cfcfcf;font-weight:700;font-size:12px}.bbsvg .pin{fill:#9a9a9a;font-size:9px}.bbsvg .lbl{fill:#4a473f;font-weight:700}
+.bbsvg .parts{pointer-events:none}
+.bbsvg .lead{stroke:#9aa1a7;stroke-width:2.5;fill:none;stroke-linecap:round}
+.bbsvg .wire{stroke:#1a1a1a;stroke-width:3.5;fill:none;stroke-linecap:round}
+.bbsvg .flow{stroke:#ffd23f;stroke-width:3;fill:none;stroke-dasharray:3 9;stroke-linecap:round;animation:bbflow .9s linear infinite;opacity:.95}
+@keyframes bbflow{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){.bbsvg .flow{animation:none}}
+.bbinfo{margin:0;background:#0f1916;border-radius:8px;padding:10px 12px;min-height:4.5em}
+.bbinfo .good,.bbinfo b.good{color:var(--good)}.bbinfo .bad{color:var(--bad)}
+.bbscore{font-size:13px;align-self:center}
 .bdeep{margin:30px auto 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border-top:1px solid var(--line);padding-top:14px}
 .bmore h2{margin-top:18px}
 .btw{overflow-x:auto;margin:4px 0 10px}
