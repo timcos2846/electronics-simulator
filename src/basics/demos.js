@@ -488,7 +488,7 @@ const DEMOS = {
             g.strokeStyle = '#b9c0c4'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 8, cy + 26); g.lineTo(cx - 8, cy + 56); g.moveTo(cx + 8, cy + 26); g.lineTo(cx + 8, cy + 48); g.stroke();
             if (s.burned) { g.fillStyle = 'rgba(160,160,160,.5)'; for (let i = 0; i < 3; i++) { const k = (t / 1500 + i / 3) % 1; g.beginPath(); g.arc(cx + Math.sin(t / 400 + i) * 8, cy - 30 - k * 40, 5 + k * 8, 0, 7); g.fill(); } }
           },
-          state: () => ({ colour: s.c, supplyVolts: Vsl.value, resistorOhms: Rsl.value, ledAmps: s.I, burned: s.burned }),
+          state: () => ({ color: s.c, supplyVolts: Vsl.value, resistorOhms: Rsl.value, ledAmps: s.I, burned: s.burned }),
         };
       },
     };

@@ -1,0 +1,147 @@
+// Plain-English definitions for terms used on the basics pages.
+// The first time a term appears on a page it is underlined; tapping it shows
+// the definition. `match` lists the spellings to look for (default: the term).
+
+export const GLOSSARY = [
+  { term: 'Wall power', match: ['wall power', 'wall-outlet', 'wall outlets', 'wall outlet', 'outlets', 'outlet', 'wall-powered'], def: 'The AC electricity from the outlets in a building: 120 V at 60 Hz in North America, 230 V at 50 Hz in most other countries. Also called line voltage or household power. British books call it "mains".' },
+  { term: 'Line voltage', match: ['line voltage'], def: 'Another name for wall power: the voltage at an outlet, 120 V in North America.' },
+  { term: 'Volt (V)', match: ['volts', 'volt'], def: 'The unit of voltage, the electrical push.' },
+  { term: 'Amp (A)', match: ['amperes', 'amps', 'ampere'], def: 'The unit of current: how much charge flows per second.' },
+  { term: 'Ohm (Ω)', match: ['ohms'], def: 'The unit of resistance.' },
+  { term: 'Watt (W)', match: ['watts'], def: 'The unit of power: how fast energy is being used.' },
+  { term: 'Hertz (Hz)', match: ['hertz'], def: 'Cycles per second. How many times an AC wave repeats each second.' },
+  { term: 'Charge', match: ['electric charge'], def: 'The basic "stuff" of electricity, carried by electrons. Current is charge on the move.' },
+  { term: 'Electron', match: ['electrons', 'electron'], def: 'A tiny particle with negative charge. Electrons moving through wire carry electric current.' },
+  { term: 'Circuit', match: ['circuit'], def: 'A complete path that current can flow around, from the supply, through parts, and back.' },
+  { term: 'Loop', match: ['complete loop'], def: 'A closed path around a circuit. Current only flows if the loop is unbroken.' },
+  { term: 'Load', match: ['load'], def: 'Whatever the circuit is powering: a bulb, LED, speaker or motor. It draws current from the supply.' },
+  { term: 'Ground (GND)', match: ['ground'], def: 'The 0 V reference point that all other voltages are measured from. Usually the − side of the supply. In house wiring it also means the safety wire to the round third pin.' },
+  { term: 'Rail', match: ['rails', 'rail'], def: 'A wire or strip that carries the supply to everything, like the long + and − rows along a breadboard\'s edges.' },
+  { term: 'Breadboard', match: ['breadboard'], def: 'A plastic board full of holes with metal clips underneath, for building circuits without soldering. Holes in the same short row are joined.' },
+  { term: 'Strip', match: ['strip'], def: 'A row of breadboard holes joined by one metal clip underneath. Anything plugged into the same strip is connected.' },
+  { term: 'Schematic', match: ['schematics', 'schematic'], def: 'A circuit diagram that uses standard symbols for each part and lines for wires.' },
+  { term: 'Symbol', match: ['schematic symbol'], def: 'The standard little drawing that stands for a part on a schematic.' },
+  { term: 'Multimeter', match: ['multimeter', 'meter'], def: 'A handheld tester that measures volts, amps and ohms (and often more), using a red and a black probe.' },
+  { term: 'Probe', match: ['probes', 'probe'], def: 'The pointed test leads of a meter. Red goes to the point you are measuring, black usually to ground.' },
+  { term: 'Short circuit', match: ['short circuit'], def: 'An accidental path with almost no resistance, often straight from + to −. Huge current flows, which causes heat, damage or fire.' },
+  { term: 'Open circuit', match: ['fail open', 'open circuit'], def: 'A break in the path, so no current can flow, like a broken wire or a burnt-out part.' },
+  { term: 'Polarity', match: ['polarized', 'polarity'], def: 'Which side is + and which is −. A polarized part must be connected the right way round.' },
+  { term: 'Tolerance', match: ['tolerance'], def: 'How far a part\'s real value may be from its label. A 1 kΩ ±5 % resistor can be anything from 950 to 1,050 Ω.' },
+  { term: 'Datasheet', match: ['datasheet'], def: 'The manufacturer\'s document for a part: pin functions, limits, typical values and example circuits. Search the part number plus "datasheet".' },
+  { term: 'Rating', match: ['power rating', 'voltage rating'], def: 'The most a part is designed to handle, such as 0.25 W or 50 V. Stay below it, with margin.' },
+  { term: 'Dielectric', match: ['dielectric', 'insulator'], def: 'An insulating material that does not let current through, like the layer between a capacitor\'s plates.' },
+  { term: 'Electrolytic capacitor', match: ['electrolytic'], def: 'A capacitor type that packs large values into a small can. It is polarized: the stripe marks the − leg.' },
+  { term: 'Filter capacitor', match: ['filter capacitors', 'filter capacitor', 'filter caps'], def: 'A large capacitor in a power supply that smooths the bumpy DC from a rectifier into steady DC. In tube amps it holds dangerous high voltage.' },
+  { term: 'Coupling capacitor', match: ['coupling capacitors', 'coupling caps', 'coupling'], def: 'A capacitor that passes an audio signal from one stage to the next while blocking the DC between them.' },
+  { term: 'Time constant (τ)', match: ['time constant'], def: 'How long a capacitor or inductor takes to get 63 % of the way to its final value. τ = R × C, or L ÷ R.' },
+  { term: 'Reactance', match: ['reactance'], def: 'How strongly a capacitor or inductor opposes AC. Like resistance, in ohms, but it changes with frequency.' },
+  { term: 'Impedance', match: ['impedance'], def: 'The total opposition to AC: resistance and reactance together, in ohms. Speakers are rated by it, such as 8 Ω.' },
+  { term: 'Ferrite', match: ['ferrite'], def: 'A ceramic magnetic material used for inductor and transformer cores at higher frequencies.' },
+  { term: 'Core', match: ['iron core', 'core'], def: 'The iron or ferrite center a coil is wound around. It concentrates the magnetic field.' },
+  { term: 'Choke', match: ['choke'], def: 'An inductor used to block or smooth changes in current, such as the filter choke in a tube amp\'s power supply.' },
+  { term: 'Back-EMF', match: ['back-emf'], def: 'The voltage an inductor makes that pushes against any change in its current. EMF means electromotive force, an old word for voltage.' },
+  { term: 'Flyback diode', match: ['flyback diode', 'flyback'], def: 'A diode placed across a coil (relay, motor) that gives its current somewhere to go at switch-off, so no damaging spike.' },
+  { term: 'Relay', match: ['relay'], def: 'A switch worked by an electromagnet, so a small current can turn a larger circuit on and off.' },
+  { term: 'Primary / secondary', only: ['transformer', 'acdc', 'inductor'], match: ['primary', 'secondary'], def: 'A transformer\'s input winding (primary) and output winding (secondary).' },
+  { term: 'Winding', match: ['windings', 'winding'], def: 'A coil of wire in a transformer, motor or inductor.' },
+  { term: 'Center tap', match: ['center tap', 'center-tapped'], def: 'An extra connection to the middle of a winding, which splits it into two equal halves.' },
+  { term: 'Isolation', match: ['isolation transformer', 'isolated'], def: 'No direct wire between two circuits. A transformer\'s two sides are joined only by magnetism, which makes it safer to work on.' },
+  { term: 'VA (volt-amps)', match: ['volt-amps'], def: 'How transformers are rated: volts × amps. Roughly the watts it can safely supply.' },
+  { term: 'Semiconductor', match: ['semiconductors', 'semiconductor'], def: 'A material like silicon that conducts only under certain conditions. Diodes, transistors and chips are made from it.' },
+  { term: 'Junction', match: ['junction'], def: 'Where two differently treated layers of silicon meet inside a diode or transistor. Or, in a circuit, a point where wires join.' },
+  { term: 'Forward / reverse biased', match: ['forward biased', 'reverse biased', 'forward voltage drop', 'forward voltage'], def: 'Forward: a diode connected so it conducts (+ on the anode). Reverse: the other way, so it blocks. The forward voltage is the drop across it while conducting.' },
+  { term: 'Rectifier', match: ['rectifier', 'rectify', 'rectified', 'rectifying'], def: 'One or more diodes (or a rectifier tube) that turn AC into bumpy DC by letting current through in only one direction.' },
+  { term: 'Ripple', match: ['ripple'], def: 'The small leftover wobble on DC after rectifying and filtering. Too much ripple is heard as hum.' },
+  { term: 'Regulator', match: ['regulators', 'regulator'], def: 'A circuit or chip that holds a supply at one exact voltage even as the load or input changes, like the 7805 for 5 V.' },
+  { term: 'Inverter', match: ['inverters', 'inverter'], def: 'A circuit that turns DC into AC by switching it back and forth quickly.' },
+  { term: 'Zener diode', match: ['zener'], def: 'A diode built to conduct backwards at one exact voltage. Used as a simple voltage reference.' },
+  { term: 'Schottky diode', match: ['schottky'], def: 'A diode with a low forward drop (about 0.3 V), good for batteries and fast switching.' },
+  { term: 'Germanium', match: ['germanium'], def: 'An older semiconductor material with a lower 0.3 V drop. Found in vintage radios and fuzz pedals.' },
+  { term: 'Gain', match: ['current gain', 'gain'], def: 'How much bigger the output is than the input. A gain of 100 turns a 10 mV signal into 1 V.' },
+  { term: 'Amplifier', match: ['amplifiers', 'amplifier', 'amplification', 'amplifies', 'amplify'], def: 'A circuit that makes a small signal bigger, using a transistor, tube or chip and power from a supply.' },
+  { term: 'Saturation', match: ['saturated', 'saturates', 'saturation'], def: 'A transistor turned fully on, acting as a closed switch. More base current cannot make it conduct any more.' },
+  { term: 'Threshold voltage', match: ['threshold'], def: 'The gate voltage at which a MOSFET just begins to turn on. It is not fully on until well above it.' },
+  { term: 'Logic level', match: ['logic level', 'logic-level'], def: 'The voltages digital chips use for on and off, typically 3.3 V or 5 V. A logic-level MOSFET turns fully on from those.' },
+  { term: 'Microcontroller', match: ['microcontrollers', 'microcontroller', 'arduino'], def: 'A tiny programmable computer on one chip, like the one on an Arduino board. It can read inputs and switch outputs.' },
+  { term: 'PWM', match: ['pwm'], def: 'Pulse-width modulation: switching something fully on and off very fast. The share of time it is on sets the average power, used to dim LEDs and control motors.' },
+  { term: 'Heatsink', match: ['heatsinks', 'heatsink'], def: 'A finned metal block attached to a hot part to spread its heat into the air.' },
+  { term: 'Static', only: ['mosfet', 'ic'], match: ['static'], def: 'Electric charge built up on your body or clothes. Its spark is too small to feel sometimes, but can destroy MOSFETs and chips.' },
+  { term: 'DIP', match: ['dip'], def: 'Dual in-line package: a chip with two straight rows of legs, sized to straddle a breadboard\'s center gap.' },
+  { term: 'Op-amp', match: ['op-amps', 'op-amp'], def: 'Operational amplifier: a general-purpose amplifier chip used for preamps, filters and comparisons.' },
+  { term: 'Decoupling', match: ['decoupling'], def: 'A small capacitor (usually 0.1 µF) placed right at a chip\'s power pins to steady its supply.' },
+  { term: 'Vacuum tube', match: ['vacuum tube'], def: 'A glass bottle with the air removed, in which heated electrodes control a flow of electrons. The first amplifying devices. British books call them valves.' },
+  { term: 'Heater / filament', only: ['tube'], match: ['heaters', 'heater', 'filament'], def: 'The glowing wire inside a tube that heats the cathode so it gives off electrons.' },
+  { term: 'Cathode', match: ['cathode'], def: 'The electrode that current leaves by. In a tube, the heated part that emits electrons. On a diode, the side marked by the band.' },
+  { term: 'Anode / plate', match: ['anode', 'plate'], only: ['tube', 'diode', 'led', 'power'], def: 'The electrode current enters by. In a tube it is the plate, held at high positive voltage to attract electrons.' },
+  { term: 'Grid', only: ['tube'], match: ['grid'], def: 'A wire mesh between a tube\'s cathode and plate. A small voltage on it controls a large plate current.' },
+  { term: 'B+', match: ['b+'], def: 'The high-voltage DC supply in a tube amp that feeds the plates, often 250 to 500 V. Lethal.' },
+  { term: 'Bias', match: ['cathode bias', 'bias'], def: 'The steady idle setting of a tube or transistor, chosen so a signal can swing both up and down without distorting.' },
+  { term: 'Red-plating', match: ['red-plating', 'red-plate'], def: 'A tube plate glowing red because it is dissipating far more power than it is rated for. A sign of a fault or wrong bias.' },
+  { term: 'Preamp', match: ['preamps', 'preamp'], def: 'The first, small-signal stages of an amplifier that boost a weak signal (like a guitar) before the power stage.' },
+  { term: 'Pickup', match: ['pickups', 'pickup'], def: 'The magnetic sensor under guitar strings that turns their vibration into an electrical signal.' },
+  { term: 'Turret board', match: ['turret board', 'turret'], def: 'A board with brass posts that parts are soldered to, used for hand-wired tube amps.' },
+  { term: 'Chassis', match: ['chassis'], def: 'The metal frame or box an amplifier or radio is built on. It is usually connected to ground.' },
+  { term: 'Sine wave', match: ['sine wave'], def: 'The smooth, regular up-and-down curve that AC power and pure tones follow.' },
+  { term: 'Kirchhoff\'s laws', match: ['kirchhoff'], def: 'Two rules: voltage drops around any loop add up to the supply, and current into any junction equals current out.' },
+  { term: 'Voltage divider', match: ['voltage divider'], def: 'Two resistors in series that split a voltage into a smaller one at the point between them.' },
+  { term: 'Potentiometer', match: ['potentiometer', 'pot'], def: 'A resistor with a sliding contact (the wiper), like a volume knob.' },
+];
+
+// Build one regex for each term, longest spellings first so "filter capacitor" wins over "capacitor".
+const ENTRIES = GLOSSARY.flatMap((g, i) => (g.match || [g.term.toLowerCase()]).map((m) => ({ m, i })))
+  .sort((a, b) => b.m.length - a.m.length);
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RE = new RegExp(`(?<![\\w-])(${ENTRIES.map((e) => esc(e.m)).join('|')})(?![\\w+])`, 'gi');
+const BY = new Map(ENTRIES.map((e) => [e.m, e.i]));
+
+// Underline the first use of each term inside `root` (text nodes only).
+export function linkTerms(root, topic) {
+  const seen = new Set(GLOSSARY.map((g, i) => (g.only && !g.only.includes(topic) ? i : -1)).filter((i) => i >= 0));
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement.closest('button,h1,h2,h3,h4,svg,canvas,select,label,figcaption,.bdemoin,.gl,.bunit,.bformula') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.nodeValue; let last = 0, frag = null; RE.lastIndex = 0; let m;
+    while ((m = RE.exec(text))) {
+      const i = BY.get(m[1].toLowerCase());
+      if (i === undefined || seen.has(i)) continue;
+      seen.add(i); frag ??= document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.dataset.g = i; b.textContent = m[1]; b.setAttribute('aria-expanded', 'false');
+      frag.append(b); last = m.index + m[1].length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  }
+  return seen;
+}
+
+// One shared popover for all terms. `container` receives the clicks, `host` holds the popover.
+export function glossaryPopover(container, host) {
+  const pop = document.createElement('div'); pop.className = 'glpop'; pop.hidden = true; pop.setAttribute('role', 'tooltip');
+  host.appendChild(pop);
+  let cur = null;
+  const close = () => { pop.hidden = true; cur?.setAttribute('aria-expanded', 'false'); cur = null; };
+  container.addEventListener('click', (e) => {
+    const b = e.target.closest('.gl');
+    if (!b) { close(); return; }
+    if (cur === b) return close();
+    close(); cur = b; b.setAttribute('aria-expanded', 'true');
+    const g = GLOSSARY[+b.dataset.g];
+    pop.innerHTML = `<b>${g.term}</b><span>${g.def}</span>`;
+    pop.hidden = false;
+    const r = b.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
+    pop.style.width = w + 'px';
+    pop.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+    const below = r.bottom + 8, h = pop.offsetHeight;
+    pop.style.top = (below + h > innerHeight - 8 ? Math.max(8, r.top - h - 8) : below) + 'px';
+  });
+  container.addEventListener('scroll', close, { passive: true });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  return { close };
+}
+
+export function glossaryHTML() {
+  const list = GLOSSARY.map((g, i) => [g, i]).sort(([a], [b]) => a.term.localeCompare(b.term));
+  return `<dl class="gldl">${list.map(([g]) => `<dt>${g.term}</dt><dd>${g.def}</dd>`).join('')}</dl>`;
+}

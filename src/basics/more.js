@@ -100,7 +100,7 @@ export const MORE = {
       'In a home outlet the wire called <em>hot</em> swings up and down around the <em>neutral</em> wire, which stays near ground. The third, round pin is a safety <em>ground</em>.',
     ] },
     { h: 'Frequency in everyday life', table: { head: ['Thing', 'Frequency'], rows: [
-      ['Mains power', '60 Hz (North America), 50 Hz (most other places)'],
+      ['Wall power (from an outlet)', '60 Hz (North America), 50 Hz (most other places)'],
       ['Guitar low E string', 'about 82 Hz'],
       ['The A that orchestras tune to', '440 Hz'],
       ['Range of human hearing', 'about 20 Hz to 20,000 Hz (20 kHz)'],
@@ -145,7 +145,7 @@ export const MORE = {
       ['DC → AC', 'An inverter switches the DC back and forth with transistors', 'Car inverters, solar systems, UPS backup units'],
     ] } },
     { h: 'Safety', p: [
-      'Both can kill. Mains AC at 60 Hz is especially good at making muscles clamp, so a person can be unable to let go. A tube amp has both: AC from the wall and transformer, and high-voltage DC on the B+ and filter capacitors that stays after unplugging.',
+      'Both can kill. Wall-outlet AC at 60 Hz is especially good at making muscles clamp, so a person can be unable to let go. A tube amp has both: AC from the wall and transformer, and high-voltage DC on the B+ and filter capacitors that stays after unplugging.',
     ] },
   ],
 
@@ -250,7 +250,7 @@ export const MORE = {
     { h: 'Ratings to check', table: { head: ['Part', 'Max current', 'Max reverse voltage (PIV)', 'Use'], rows: [
       ['1N4148', '0.2 A', '100 V', 'Small signals, logic, protection'],
       ['1N4001', '1 A', '50 V', 'Low-voltage power'],
-      ['1N4007', '1 A', '1000 V', 'Mains and tube amp power supplies'],
+      ['1N4007', '1 A', '1000 V', 'Wall-powered and tube amp power supplies'],
       ['1N5817 (Schottky)', '1 A', '20 V', 'Low 0.3 V drop: battery protection'],
     ] } },
     { h: 'Rectifiers', list: [
@@ -328,7 +328,7 @@ export const MORE = {
       'NE555P: "NE" is the maker\'s prefix, "555" is the part, and "P" means the plastic DIP package. The core number tells you what it does. The letters around it tell you who made it, the package and the temperature range.',
     ] },
     { h: 'Handling', list: [
-      'Straddle the breadboard\'s centre gap so each pin gets its own strip.',
+      'Straddle the breadboard\'s center gap so each pin gets its own strip.',
       'New chips\' legs splay out a little. Roll them gently on the table to straighten them.',
       'Lever chips out from both ends with a small screwdriver or chip puller, so the legs don\'t bend.',
     ] },
