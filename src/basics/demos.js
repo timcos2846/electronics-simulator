@@ -167,38 +167,41 @@ const DEMOS = {
   },
 
   acdc() {
-    const s = { ac: false, V: 9, R: 30, I: 0, P: 0, load: 'bulb', closed: true, phase: 0, dir: 1 };
+    const s = { mode: 'dc9', V: 9, R: 30, I: 0, P: 0, load: 'bulb', closed: true, phase: 0 };
     const F = slider('Frequency (slowed down to watch)', [0.25, 0.5, 1, 2], 1, (f) => `${f} Hz on screen`);
+    const PK = 120 * Math.SQRT2;
     return {
-      html: `${seg('src', [['dc', '9 V battery (DC)'], ['ac', 'Wall outlet (AC)']], 'dc')}<canvas class="bcv"></canvas><canvas class="bcv short"></canvas><div class="bac" hidden>${F.html}</div><div class="brds"></div>`,
+      html: `${seg('src', [['dc9', '9 V battery (DC)'], ['dc120', '120 V DC'], ['ac', '120 V AC outlet']], 'dc9')}<canvas class="bcv"></canvas><canvas class="bcv"></canvas><div class="blgw"></div><div class="bac" hidden>${F.html}</div><div class="brds"></div>`,
       mount(root) {
         const [cv, cv2] = root.querySelectorAll('.bcv'), out = root.querySelector('.brds');
         const calc = () => {
-          root.querySelector('.bac').hidden = !s.ac;
-          out.innerHTML = s.ac ? readout([['RMS (what the label says)', '120 V'], ['Peak', '≈ 170 V'], ['Real frequency', '60 Hz: 60 reversals each way per second'], ['Direction', 'Keeps reversing', 'warn']])
+          const ac = s.mode === 'ac';
+          root.querySelector('.bac').hidden = !ac;
+          root.querySelector('.blgw').innerHTML = s.mode === 'dc9' ? legend([[ACC, 'voltage over time']]) : legend([[ac ? BLUE : ACC, 'voltage over time'], [MUTE, 'dashed: peak ±170 V and RMS 120 V']]);
+          out.innerHTML = ac ? readout([['RMS (the label)', '120 V'], ['Peak', '120 × 1.414 ≈ 170 V'], ['Peak-to-peak', '≈ 339 V'], ['Real frequency', '60 Hz, period 16.7 ms'], ['Bulb (400 Ω)', '36 W, same as 120 V DC', 'good'], ['Direction', 'Reverses every half cycle', 'warn']])
+            : s.mode === 'dc120' ? readout([['Voltage', '120 V, steady'], ['Bulb (400 Ω)', '120² ÷ 400 = 36 W', 'good'], ['Compare', 'Switch to AC: same brightness']])
             : readout([['Voltage', '9 V, steady'], ['Frequency', '0 Hz: it never reverses'], ['Direction', 'One way, + to −', 'good']]);
         };
-        bindSeg(root, 'src', (v) => { s.ac = v === 'ac'; calc(); });
+        bindSeg(root, 'src', (v) => { s.mode = v; calc(); });
         F.bind(root, calc); calc();
-        let tl = 0;
         return {
           frame(t) {
-            const ts = t / 1000, pk = s.ac ? 170 : 9;
-            const v = s.ac ? pk * Math.sin(2 * Math.PI * F.value * ts) : 9;
-            s.V = s.ac ? v : 9; s.R = s.ac ? 400 : 30;
-            s.I = Math.abs(s.V) / s.R; s.P = s.I * s.I * s.R * (s.ac ? 0.08 : 1);
-            const dt = tl ? Math.min(0.1, ts - tl) : 0; tl = ts;
-            // drive the dots with signed current; drawLoop only moves forward, so step phase ourselves
+            const ts = t / 1000, ac = s.mode === 'ac';
+            const vNow = (x) => (ac ? PK * Math.sin(2 * Math.PI * F.value * x) : s.mode === 'dc120' ? 120 : 9);
+            const v = vNow(ts);
+            s.R = s.mode === 'dc9' ? 30 : 400;
+            const vEff = s.mode === 'dc9' ? 9 : 120; // a filament's heat follows RMS
+            s.I = Math.abs(v) / s.R; s.P = (vEff * vEff / s.R) * (s.mode === 'dc9' ? 1 : 3 / 36);
             const before = s.phase;
             let [g, W, H] = fit(cv);
-            drawLoop(g, W, H, t, { ...s, V: s.ac ? v : 9, meterI: s.ac ? v / s.R : s.I, phase: before });
-            s.phase = (before + (s.ac ? Math.sign(v) * Math.min(3, Math.abs(v) / 60) * 1.2 : 1.6) + 30) % 30;
+            drawLoop(g, W, H, t, { ...s, V: v, meterI: v / s.R, phase: before });
+            s.phase = (before + (ac ? Math.sign(v) * Math.min(3, Math.abs(v) / 60) * 1.2 : 1.6) + 30) % 30;
             [g, W, H] = fit(cv2);
-            const win = 4;
-            const ym = s.ac ? 190 : 12;
-            plot(g, W, H, { x: [ts - win, ts], y: [-ym, ym], xl: 'time (last 4 s)', yt: s.ac ? '+170 V' : '+12 V', yb: s.ac ? '−170 V' : '−12 V', lines: [{ f: (x) => (s.ac ? pk * Math.sin(2 * Math.PI * F.value * x) : 9), color: s.ac ? BLUE : ACC, width: 3 }], dots: [[ts, v, INK]] }, [52, 8, W - 12, H - 24]);
+            const ym = s.mode === 'dc9' ? 12 : 190;
+            const marks = s.mode === 'dc9' ? [] : [{ y: PK, label: 'peak 170 V' }, { y: 120, label: 'RMS 120 V' }, { y: -PK, label: '−170 V' }];
+            plot(g, W, H, { x: [ts - 4, ts], y: [-ym, ym], xl: 'time (last 4 s)', yt: `+${ym} V`, yb: `−${ym} V`, marks, lines: [{ f: vNow, color: ac ? BLUE : ACC, width: 3 }], dots: [[ts, v, INK]] }, [52, 8, W - 12, H - 24]);
           },
-          state: () => ({ source: s.ac ? '120 V AC 60 Hz' : '9 V DC' }),
+          state: () => ({ source: s.mode === 'ac' ? '120 V RMS AC, 170 V peak, 60 Hz' : s.mode === 'dc120' ? '120 V DC' : '9 V DC' }),
         };
       },
     };
@@ -483,7 +486,7 @@ const DEMOS = {
             g.strokeStyle = '#b9c0c4'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 8, cy + 26); g.lineTo(cx - 8, cy + 56); g.moveTo(cx + 8, cy + 26); g.lineTo(cx + 8, cy + 48); g.stroke();
             if (s.burned) { g.fillStyle = 'rgba(160,160,160,.5)'; for (let i = 0; i < 3; i++) { const k = (t / 1500 + i / 3) % 1; g.beginPath(); g.arc(cx + Math.sin(t / 400 + i) * 8, cy - 30 - k * 40, 5 + k * 8, 0, 7); g.fill(); } }
           },
-          state: () => ({ colour: s.c, supplyVolts: Vsl.value, resistorOhms: Rsl.value, ledAmps: s.I, burned: s.burned }),
+          state: () => ({ color: s.c, supplyVolts: Vsl.value, resistorOhms: Rsl.value, ledAmps: s.I, burned: s.burned }),
         };
       },
     };

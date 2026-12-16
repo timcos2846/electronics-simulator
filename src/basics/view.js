@@ -2,6 +2,8 @@
 import { GROUPS, TOPICS } from './content.js';
 import { figureHTML } from './figures.js';
 import { makeDemo } from './demos.js';
+import { MORE } from './more.js';
+import { linkTerms, glossaryPopover, glossaryHTML } from './glossary.js';
 import './basics.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,18 +21,27 @@ export function createBasics({ onMenu, onBench, ask }) {
   const prog = load();
   let cur = 0, demo = null, raf = 0, hist = [];
 
+  const gpop = glossaryPopover(main, root);
   root.querySelector('.bmenu').addEventListener('click', () => { hide(); onMenu(); });
 
   function renderNav() {
     list.innerHTML = GROUPS.map((g) => `<h3>${g}</h3>` + TOPICS.map((t, i) => [t, i]).filter(([t]) => t.group === g)
       .map(([t, i]) => `<button type="button" data-i="${i}" aria-current="${i === cur}">${prog[t.id] ? '<span class="bok" aria-label="done">✓</span>' : '<span class="bdot"></span>'}${esc(t.title)}</button>`).join('')).join('');
+    list.insertAdjacentHTML('beforeend', `<h3>Reference</h3><button type="button" data-i="g" aria-current="${cur === 'g'}"><span class="bdot" style="border:0">≡</span>Glossary A–Z</button>`);
     const n = TOPICS.filter((t) => prog[t.id]).length;
     root.querySelector('.bprog').textContent = `${n} of ${TOPICS.length} checked off`;
   }
-  list.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) open(+b.dataset.i); });
+  list.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) (b.dataset.i === 'g' ? openGlossary() : open(+b.dataset.i)); });
+
+  function openGlossary() {
+    cur = 'g'; cancelAnimationFrame(raf); gpop.close();
+    main.innerHTML = `<p class="bgroup">Reference</p><h1>Glossary</h1><p class="btag">Every technical word used in these pages, in plain English. On any page, tap an underlined word to see its meaning.</p>${glossaryHTML()}`;
+    renderNav(); main.scrollTop = 0;
+    try { history.replaceState(null, '', '#basics-glossary'); } catch { /* sandboxed */ }
+  }
 
   function open(i) {
-    cur = i; hist = [];
+    cur = i; hist = []; gpop.close();
     const t = TOPICS[i], q = t.check;
     cancelAnimationFrame(raf);
     const d = makeDemo(t.demo);
@@ -42,6 +53,8 @@ export function createBasics({ onMenu, onBench, ask }) {
       <section class="bsec"><h2>What it is</h2>${t.what.map((p) => `<p>${p}</p>`).join('')}</section>
       <aside class="banalogy"><b>Picture it</b><p>${t.analogy}</p></aside>
       <section class="bsec bdemo"><h2>Try it</h2><p class="muted">${t.tryText}</p><div class="bdemoin">${d.html}</div></section>
+      ${MORE[t.id] ? '<p class="bdeep">Go deeper</p>' : ''}
+      ${(MORE[t.id] || []).map((m) => `<section class="bsec bmore"><h2>${m.h}</h2>${!m.table || m.pFirst ? (m.p || []).map((x) => `<p>${x}</p>`).join('') : ''}${m.table ? `<div class="btw"><table class="btab"><thead><tr>${m.table.head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${m.table.rows.map((r) => `<tr>${r.map((x, k) => `<td data-l="${m.table.head[k].replace(/<[^>]+>/g, '')}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${m.pFirst ? '' : (m.p || []).map((x) => `<p>${x}</p>`).join('')}` : ''}${m.list ? `<ul>${m.list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</section>`).join('')}
       <section class="bkey"><h2>Key idea</h2><p class="bformula">${t.key.formula}</p><p>${t.key.note}</p></section>
       <section class="bsec"><h2>Where you'll meet it</h2><ul>${t.where.map((w) => `<li>${w}</li>`).join('')}</ul></section>
       <section class="bsec bquiz"><h2>Check yourself</h2>${q.map((c, k) => `<div class="bqq" data-k="${k}"><p>${k + 1}. ${c.q}</p><div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>
@@ -52,6 +65,7 @@ export function createBasics({ onMenu, onBench, ask }) {
           : `<button type="button" class="btn bnext bfinish">Finished the basics. Start lesson 1: Light an LED →</button>`}
         <button type="button" class="btn ghost" data-nav="-1" ${i === 0 ? 'hidden' : ''}>← Back: ${i > 0 ? esc(TOPICS[i - 1].title) : ''}</button>
       </div>`;
+    linkTerms(main, t.id);
     demo = d.mount(main.querySelector('.bdemoin'));
     const tick = (ts) => { demo.frame(ts); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
@@ -91,6 +105,7 @@ export function createBasics({ onMenu, onBench, ask }) {
 
   function show(id) {
     root.hidden = false; document.body.classList.add('inbasics');
+    if (id === 'glossary') return openGlossary();
     const i = Math.max(0, TOPICS.findIndex((t) => t.id === id));
     open(id ? i : Math.max(0, TOPICS.findIndex((t) => !prog[t.id])));
   }

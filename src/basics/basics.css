@@ -72,3 +72,16 @@ body.inbasics{overflow:hidden}
   .bmain{padding:16px 14px 40px}
   .bfigs{gap:8px}.bchipw{grid-template-columns:1fr}
 }
+.bdeep{margin:30px auto 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border-top:1px solid var(--line);padding-top:14px}
+.bmore h2{margin-top:18px}
+.btw{overflow-x:auto;margin:4px 0 10px}
+.btab{width:100%;border-collapse:collapse;font-size:14px}
+.btab th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;border-bottom:1px solid var(--line);padding:6px 8px}
+.btab td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.btab td:first-child{font-weight:600}
+@media (max-width:600px){.btab thead{display:none}.btab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.btab td{border:0;padding:2px 0}.btab td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}.btab td:first-child::before{display:none}}
+.gl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;display:inline}
+.gl[aria-expanded=true]{color:var(--acc)}
+.glpop{position:fixed;z-index:40;background:#1f3530;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px;line-height:1.45}
+.glpop b{display:block;color:var(--acc);margin-bottom:2px}
+.gldl{margin:16px auto 0}.gldl dt{font-weight:800;margin-top:14px}.gldl dd{margin:2px 0 0;color:var(--ink)}
