@@ -37,7 +37,7 @@ export const TOPICS = [
       'In a single loop the same current flows through every part. Current does not get "used up" along the way. What gets used is energy, which the parts turn into light, heat or motion.',
       'By convention current is drawn flowing from + to −. The electrons actually drift the other way. That is a historical accident, and every schematic uses the convention, so we do too. Formulas write current as <em>I</em>.',
     ],
-    analogy: 'Current is the flow rate in a pipe: litres per second going past a point. Voltage is the pressure pushing the water. Pressure without a path gives no flow.',
+    analogy: 'Current is the flow rate in a pipe: gallons per minute going past a point. Voltage is the pressure pushing the water. Pressure without a path gives no flow.',
     figure: 'ammeter',
     demo: { kind: 'loop', vary: ['V', 'switch'], load: 'bulb', show: ['I', 'I2'] },
     tryText: 'Two meters measure the current at opposite sides of the loop. Change the voltage, then open the switch. Both meters always agree.',
@@ -143,7 +143,7 @@ export const TOPICS = [
       'A resistor is a part made to have a set resistance. It is the most common part in electronics.',
       'Jobs it does: limit current (every LED needs one), split a voltage into a smaller one (a <em>voltage divider</em>), set timing together with a capacitor, and bias transistors and tubes to the right working point.',
       'It has no + or − side, so it can go in either way round.',
-      'Its value is printed as coloured bands. A <em>potentiometer</em> (pot) is a resistor with a sliding contact, like a volume knob. Older amps use carbon-composition resistors, which drift higher in value with age, which is why restorers measure them.',
+      'Its value is printed as colored bands. A <em>potentiometer</em> (pot) is a resistor with a sliding contact, like a volume knob. Older amps use carbon-composition resistors, which drift higher in value with age, which is why restorers measure them.',
     ],
     analogy: 'A resistor is a deliberately narrow pipe fitted into the plumbing, chosen to let through just the right flow.',
     figure: 'resistor',
@@ -247,7 +247,7 @@ export const TOPICS = [
     id: 'led', group: 'Semiconductors', title: 'LED', unit: 'milliamps (mA)',
     tagline: 'A diode that glows. Always use a resistor.',
     what: [
-      'A light-emitting diode is a diode that gives off light when forward current flows. The colour comes from the material, and so does the forward voltage: about 2.0 V for red, 2.1 V for yellow, 2.2 V for green and 3.0 V for blue and white.',
+      'A light-emitting diode is a diode that gives off light when forward current flows. The color comes from the material, and so does the forward voltage: about 2.0 V for red, 2.1 V for yellow, 2.2 V for green and 3.0 V for blue and white.',
       'An LED has almost no resistance once it is on, so it <em>must</em> have a resistor in series to set the current. Without one it draws as much as the battery can give and burns out in an instant.',
       'Pick the resistor with Ohm\'s law: <b>R = (V<sub>supply</sub> − V<sub>LED</sub>) ÷ I</b>. A standard 5 mm LED is rated around 20 mA. 5 to 15 mA is plenty bright.',
       'The long leg is the anode (+). The flat edge on the rim and the shorter leg are the cathode (−).',
@@ -255,7 +255,7 @@ export const TOPICS = [
     analogy: 'Like a diode check valve, but the flap glows when water rushes through. Too much rush and it tears off its hinges.',
     figure: 'led',
     demo: { kind: 'led' },
-    tryText: 'Choose a colour and a resistor. Aim for 5 to 20 mA. Then see what happens with a tiny resistor.',
+    tryText: 'Choose a color and a resistor. Aim for 5 to 20 mA. Then see what happens with a tiny resistor.',
     key: { formula: 'R = (V<sub>s</sub> − V<sub>F</sub>) ÷ I', note: 'Example: 9 V, red LED, 10 mA: (9 − 2) ÷ 0.010 = 700 Ω. Use the next standard value up: 680 Ω gives 10.3 mA, 820 Ω gives 8.5 mA. Both are fine.' },
     where: ['Lesson 1 on the breadboard.', 'The 555 blinker output.', 'Power and clip indicators on every pedal and amp.'],
     check: [
@@ -311,7 +311,7 @@ export const TOPICS = [
     tagline: 'A whole circuit on one chip.',
     what: [
       'An integrated circuit (IC, or chip) puts many transistors, resistors and sometimes capacitors on one piece of silicon. A 555 timer has about 25 transistors. A modern processor has billions.',
-      'The common hobby package is the DIP: two rows of legs that straddle the breadboard\'s centre gap. A notch or dot marks <em>pin 1</em>. Looking from above, pins count counter-clockwise from there.',
+      'The common hobby package is the DIP: two rows of legs that straddle the breadboard\'s center gap. A notch or dot marks <em>pin 1</em>. Looking from above, pins count counter-clockwise from there.',
       'Every chip needs power on its supply pins (often labelled V<sub>CC</sub> and GND). A chip that does nothing is most often missing power.',
       'Each part has a <em>datasheet</em>: the maker\'s manual with pin functions, limits and example circuits. Classics to know: the 555 timer, the 74HC00 logic gates, the LM358 op-amp and the LM386 audio amplifier.',
     ],
@@ -323,7 +323,7 @@ export const TOPICS = [
     where: ['The 555 blinker lesson.', 'Logic gates and counters in the Elenco-style kit projects.', 'Op-amp preamps and LM386 practice amps.'],
     check: [
       { q: 'How do you find pin 1 on a DIP chip?', opts: ['The notch or dot, then count counter-clockwise from above', 'It is always the top right pin', 'It is printed on every pin'], a: 0, why: 'Pin 1 is next to the notch or dot. From above, count counter-clockwise.' },
-      { q: 'A chip on your board does nothing at all. First check…', opts: ['Its power and ground pins', 'Its colour', 'Swap it at once'], a: 0, why: 'No power is the most common reason a chip does nothing. Measure V<sub>CC</sub> and ground at the pins.' },
+      { q: 'A chip on your board does nothing at all. First check…', opts: ['Its power and ground pins', 'Its color', 'Swap it at once'], a: 0, why: 'No power is the most common reason a chip does nothing. Measure V<sub>CC</sub> and ground at the pins.' },
     ],
     bench: { go: 'lesson', id: '555', label: 'Make a 555 blink' },
   },
@@ -345,7 +345,7 @@ export const TOPICS = [
     key: { formula: 'Gain μ ≈ 100 (12AX7)', note: 'Safety: B+ in a tube amp is 250 to 500 V and can kill. Filter capacitors hold that voltage after the amp is unplugged. Discharge them and measure before you touch anything.' },
     where: ['The 12AX7 preamp on the tube bench in this app.', 'Output tubes like the EL34 and 6L6 that drive the speaker.', 'Vintage radios, test gear and hi-fi.'],
     check: [
-      { q: 'In a triode, what controls the plate current?', opts: ['The heater colour', 'The grid voltage', 'The glass'], a: 1, why: 'The grid sits between cathode and plate. Making it more negative holds back more electrons.' },
+      { q: 'In a triode, what controls the plate current?', opts: ['The heater color', 'The grid voltage', 'The glass'], a: 1, why: 'The grid sits between cathode and plate. Making it more negative holds back more electrons.' },
       { q: 'An amp was unplugged a minute ago. Is the inside safe to touch?', opts: ['Yes, it is unplugged', 'No, filter capacitors may still hold lethal voltage'], a: 1, why: 'Big filter capacitors can hold hundreds of volts for minutes or longer. Discharge and measure first, every time.' },
     ],
     bench: { go: 'lesson', id: 'tube', label: 'Power up the 12AX7 preamp' },
