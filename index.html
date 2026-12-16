@@ -125,7 +125,7 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
       </section>
       <section class="mcard"><h2>Sandbox</h2><p class="muted">Free building. Place every part and wire yourself.</p>
         <button class="btn" data-go="sandbox-ic">Breadboard and ICs<small>Resistors, capacitors, LEDs, 555, wires</small></button>
-        <button class="btn" disabled>Tubes<small>Coming next: build on a tube chassis</small></button>
+        <button class="btn" data-go="sandbox-tube">Tubes<small>Wire a 12AX7 preamp on a turret board and hear it</small></button>
       </section>
     </div>
   </div>
@@ -148,16 +148,8 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
       <div id="step"></div>
     </div>
     <div id="sandboxUI" hidden>
-      <p class="muted" style="margin:0 0 8px">Build anything on the board. The 9 V battery feeds the top rails. Every part you place is solved by ngspice as you go.</p>
-      <div id="tools" class="tools" role="toolbar" aria-label="Building tools">
-        <button data-tool="wire">Wire</button>
-        <button data-tool="R">Resistor</button>
-        <button data-tool="C">Capacitor</button>
-        <button data-tool="LED">LED</button>
-        <button data-tool="555">555 chip</button>
-        <button data-tool="meter">Meter</button>
-        <button data-tool="select">Select</button>
-      </div>
+      <p id="sbIntro" class="muted" style="margin:0 0 8px"></p>
+      <div id="tools" class="tools" role="toolbar" aria-label="Building tools"></div>
       <div id="toolOpts"></div>
       <p id="toolHint" class="hintbox"></p>
       <div id="inspector" hidden></div>
@@ -166,12 +158,7 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
         <button id="clearb" class="btn ghost">Clear board</button>
       </div>
       <label for="example">Start from an example</label>
-      <select id="example">
-        <option value="">Choose a circuit…</option>
-        <option value="led">LED and resistor</option>
-        <option value="rc">Charging a capacitor</option>
-        <option value="555">555 blinker</option>
-      </select>
+      <select id="example"></select>
       <h2>Board check</h2>
       <ul id="checks"></ul>
       <p id="readout" class="muted"></p>
@@ -185,8 +172,8 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
         <button id="play" class="btn ghost">Play guitar</button>
         <div><label for="pickup" style="margin-top:0">Guitar</label><select id="pickup"><option value="0.15">Single coil, 0.15 V</option><option value="0.4" selected>Humbucker, 0.4 V</option><option value="1.5">Boost pedal, 1.5 V</option></select></div>
       </div>
-      <label for="vol">Volume <b id="volv">5</b></label>
-      <input id="vol" type="range" min="1" max="10" step="1" value="5">
+      <div id="volRow"><label for="vol">Volume <b id="volv">5</b></label>
+      <input id="vol" type="range" min="1" max="10" step="1" value="5"></div>
       <label class="check"><input id="bypass" type="checkbox"> Bypass the amp (hear the dry guitar)</label>
     </div>
     <div id="knobsWrap">
