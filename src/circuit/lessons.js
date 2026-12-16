@@ -233,7 +233,7 @@ LESSONS.push({
       text: 'Switch the amp on and watch the heaters glow as the tube warms up. When it is warm, press Play to hear a guitar through the amp. Try the Volume knob and the pickup choices.',
       check: (s, S) => S.amp.played ? { ok: true, msg: 'You are hearing the guitar through two simulated 12AX7 stages.' } : { ok: false, msg: S.amp.power ? (S.amp.heat < 0.9 ? 'Warming up…' : 'Warm. Press Play.') : 'The amp is off.' } },
     { kind: 'measure', title: 'Measure',
-      todo: 'Check the amp is on (Amp controls, below). Then tap the brass turret labelled V1a plate on the chassis to put the red probe there.',
+      todo: 'Check the amp is on (Amp controls, below). Then tap the turret with the yellow \'Tap here\' ring (V1a plate), or pick V1a plate from the list on the meter.',
       text: 'With the amp on, measure V1a\'s plate turret, marked "V1a plate". The black probe is on the ground lug. On a live amp, keep one hand in your pocket so current can never cross your chest.',
       want: { label: 'V1a plate', min: 180, max: 250 },
       explain: 'Around 216 V. The plate resistor drops the rest of the B+. That drop tells you how much current the tube is drawing.' },
