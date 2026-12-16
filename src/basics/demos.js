@@ -4,6 +4,7 @@
 // the page so the sliders respond as you drag.
 
 import { BANDS, resistorBody } from './figures.js';
+import { breadboardDemo } from './breadboard.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
@@ -139,6 +140,7 @@ function drawLoop(g, W, H, t, s) {
 
 // ---------- the demos ----------
 const DEMOS = {
+  breadboard: breadboardDemo,
   loop(cfg) {
     const s = { V: 6, R: 30, load: cfg.load, closed: true, hasSwitch: cfg.vary.includes('switch'), two: cfg.show.includes('I2'), phase: 0, I: 0, P: 0 };
     const cells = cfg.vary.includes('cells') ? slider('Cells in series', range(1, 8, 1), 3, (n) => `${n} × 1.5 V = ${n * 1.5} V`) : null;
