@@ -1,7 +1,7 @@
 // "How a breadboard works": a top-down breadboard with an X-ray switch that
 // shows the metal spring clips under the plastic. Tap any hole to light up
 // every hole joined to it. Clip layout matches the 3D bench (stripOf in
-// circuit/netlist.js): one 5-hole clip per column on each side of the centre
+// circuit/netlist.js): one 5-hole clip per column on each side of the center
 // gap, and one long clip per power rail.
 
 const COLS = 20;
@@ -150,7 +150,7 @@ export function breadboardDemo() {
         : `<b>${esc(name(s.tap))}.</b> A power rail is one long clip, so every hole along this line is connected. That is why you plug the battery into the rails and feed everything from there.`;
     } else {
       const side = 'abcde'.includes(r) ? ['a', 'e', 'f', 'j'] : ['f', 'j', 'a', 'e'];
-      t = `<b>Hole ${r}${c}.</b> Its metal clip runs down column ${c} from ${side[0]}${c} to ${side[1]}${c}: those 5 holes are all one connection. Holes ${side[2]}${c} to ${side[3]}${c} are on a different clip, across the centre gap. Column ${c - 1 || c + 1} right next door is not connected either.`;
+      t = `<b>Hole ${r}${c}.</b> Its metal clip runs down column ${c} from ${side[0]}${c} to ${side[1]}${c}: those 5 holes are all one connection. Holes ${side[2]}${c} to ${side[3]}${c} are on a different clip, across the center gap. Column ${c - 1 || c + 1} right next door is not connected either.`;
       if (s.scene === 'chip' && c >= 8 && c <= 11 && 'ef'.includes(r)) {
         const pin = r === 'e' ? c - 7 : 16 - c;
         t += ` This is pin ${pin} of the chip. Thanks to the gap, nothing else on the chip shares its clip.`;

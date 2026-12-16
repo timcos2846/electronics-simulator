@@ -388,7 +388,7 @@ export const MORE = {
       'Start at the + rail and follow the path part by part, just like the glowing path in the demo above.',
     ] },
     { h: 'Limits to know', p: [
-      'Breadboards are for low voltage and low current: batteries and 5 to 12 V supplies, up to about 1 A. Never plug mains or tube-amp voltages into one. Clips add a little resistance and capacitance, so very fast or radio circuits can misbehave on a breadboard and are better soldered.',
+      'Breadboards are for low voltage and low current: batteries and 5 to 12 V supplies, up to about 1 A. Never plug wall power or tube-amp voltages into one. Clips add a little resistance and capacitance, so very fast or radio circuits can misbehave on a breadboard and are better soldered.',
     ] },
   ],
 };

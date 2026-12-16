@@ -85,6 +85,14 @@ export const GLOSSARY = [
   { term: 'Kirchhoff\'s laws', match: ['kirchhoff'], def: 'Two rules: voltage drops around any loop add up to the supply, and current into any junction equals current out.' },
   { term: 'Voltage divider', match: ['voltage divider'], def: 'Two resistors in series that split a voltage into a smaller one at the point between them.' },
   { term: 'Potentiometer', match: ['potentiometer', 'pot'], def: 'A resistor with a sliding contact (the wiper), like a volume knob.' },
+  { term: 'Clip (spring clip)', match: ['spring clips', 'spring clip', 'metal clips', 'metal clip'], def: 'The springy metal strip under a row of breadboard holes. It grips the legs pushed into those holes and joins them electrically.' },
+  { term: 'Terminal strip', only: ['breadboard'], match: ['terminal strips', 'terminal strip'], def: 'The middle area of a breadboard: one 5-hole clip per column on each side of the center gap.' },
+  { term: 'Center gap', match: ['center gap'], def: 'The groove down the middle of a breadboard. Holes on opposite sides of it are not connected, so a chip can sit across it.' },
+  { term: 'Jumper wire', match: ['jumper wires', 'jumper wire', 'jumpers', 'jumper'], def: 'A short wire used to join two points on a breadboard, such as a column to a power rail.' },
+  { term: 'Node', only: ['breadboard'], match: ['node'], def: 'Every point joined together by wire or metal, with no part in between. All of it sits at the same voltage.' },
+  { term: 'Solder', match: ['solder'], def: 'A soft metal alloy melted with a hot iron to join wires and part legs permanently.' },
+  { term: 'Continuity', match: ['continuity'], def: 'Whether two points are joined by a conductor. A meter\'s continuity setting beeps when they are.' },
+  { term: 'Straddle', match: ['straddles', 'straddle', 'straddling'], def: 'To sit across something with one side on each half. A chip straddles a breadboard\'s center gap.' },
 ];
 
 // Build one regex for each term, longest spellings first so "filter capacitor" wins over "capacitor".
