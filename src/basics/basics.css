@@ -103,3 +103,11 @@ body.inbasics{overflow:hidden}
 .bbinfo{margin:0;background:#0f1916;border-radius:8px;padding:10px 12px;min-height:4.5em}
 .bbinfo .good,.bbinfo b.good{color:var(--good)}.bbinfo .bad{color:var(--bad)}
 .bbscore{font-size:13px;align-self:center}
+.bdeep{margin:30px auto 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);border-top:1px solid var(--line);padding-top:14px}
+.bmore h2{margin-top:18px}
+.btw{overflow-x:auto;margin:4px 0 10px}
+.btab{width:100%;border-collapse:collapse;font-size:14px}
+.btab th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;border-bottom:1px solid var(--line);padding:6px 8px}
+.btab td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.btab td:first-child{font-weight:600}
+@media (max-width:600px){.btab thead{display:none}.btab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.btab td{border:0;padding:2px 0}.btab td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}.btab td:first-child::before{display:none}}

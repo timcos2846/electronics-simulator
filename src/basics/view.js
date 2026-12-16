@@ -2,6 +2,7 @@
 import { GROUPS, TOPICS } from './content.js';
 import { figureHTML } from './figures.js';
 import { makeDemo } from './demos.js';
+import { MORE } from './more.js';
 import './basics.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,6 +43,8 @@ export function createBasics({ onMenu, onBench, ask }) {
       <section class="bsec"><h2>What it is</h2>${t.what.map((p) => `<p>${p}</p>`).join('')}</section>
       <aside class="banalogy"><b>Picture it</b><p>${t.analogy}</p></aside>
       <section class="bsec bdemo"><h2>Try it</h2><p class="muted">${t.tryText}</p><div class="bdemoin">${d.html}</div></section>
+      ${MORE[t.id] ? '<p class="bdeep">Go deeper</p>' : ''}
+      ${(MORE[t.id] || []).map((m) => `<section class="bsec bmore"><h2>${m.h}</h2>${!m.table || m.pFirst ? (m.p || []).map((x) => `<p>${x}</p>`).join('') : ''}${m.table ? `<div class="btw"><table class="btab"><thead><tr>${m.table.head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${m.table.rows.map((r) => `<tr>${r.map((x, k) => `<td data-l="${m.table.head[k].replace(/<[^>]+>/g, '')}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${m.pFirst ? '' : (m.p || []).map((x) => `<p>${x}</p>`).join('')}` : ''}${m.list ? `<ul>${m.list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</section>`).join('')}
       <section class="bkey"><h2>Key idea</h2><p class="bformula">${t.key.formula}</p><p>${t.key.note}</p></section>
       <section class="bsec"><h2>Where you'll meet it</h2><ul>${t.where.map((w) => `<li>${w}</li>`).join('')}</ul></section>
       <section class="bsec bquiz"><h2>Check yourself</h2>${q.map((c, k) => `<div class="bqq" data-k="${k}"><p>${k + 1}. ${c.q}</p><div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>
