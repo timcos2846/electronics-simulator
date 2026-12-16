@@ -49,7 +49,7 @@ body.inbasics{overflow:hidden}
 .bformula{font-size:clamp(20px,3vw,26px);font-weight:800;margin:4px 0 8px}
 .bkey p{margin:0 0 6px}
 .bqq{margin-bottom:12px}.bqq>p{margin:0 0 6px;font-weight:600}
-.bfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.bfoot{display:flex;flex-direction:column;gap:10px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}.bfoot .btn{width:100%;text-align:center;min-height:52px}.bfoot .bnext{font-size:17px}
 .bsoon{font-size:13px}
 .bsub{margin:16px 0 4px;font-size:15px}
 .bchipw{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:center}

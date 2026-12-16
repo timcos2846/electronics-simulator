@@ -26,6 +26,6 @@ The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and 
 `src/basics/`: the "Start here" entry on the Learn menu. One page per topic (voltage, current,
 E = I × R, series and parallel, power, AC and DC, resistor, capacitor, inductor, transformer, diode,
 LED, BJT, MOSFET, ICs, triode). Each has the real part beside its symbol, an everyday picture, a live
-demo, the key formula, where it shows up, a two-question check and a link to the bench lesson.
+demo, the key formula, where it shows up, a two-question check. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.

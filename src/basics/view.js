@@ -47,9 +47,10 @@ export function createBasics({ onMenu, onBench, ask }) {
       <section class="bsec bquiz"><h2>Check yourself</h2>${q.map((c, k) => `<div class="bqq" data-k="${k}"><p>${k + 1}. ${c.q}</p><div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>
       <section class="bsec bask" hidden><h2>Ask the tutor</h2><form class="baskf"><input placeholder="Ask anything about ${esc(t.title.toLowerCase())}" aria-label="Ask the tutor"><button class="btn">Ask</button></form><p class="bans" aria-live="polite"></p></section>
       <div class="bfoot">
-        <button type="button" class="btn ghost" data-nav="-1" ${i === 0 ? 'disabled' : ''}>← ${i > 0 ? esc(TOPICS[i - 1].title) : 'Back'}</button>
-        ${t.bench ? `<button type="button" class="btn bbench">${esc(t.bench.label)} →</button>` : '<span class="muted bsoon">Coming to the sandbox later</span>'}
-        <button type="button" class="btn ${prog[t.id] ? '' : 'ghost'}" data-nav="1" ${i === TOPICS.length - 1 ? 'disabled' : ''}>${i < TOPICS.length - 1 ? esc(TOPICS[i + 1].title) : 'Done'} →</button>
+        ${i < TOPICS.length - 1
+          ? `<button type="button" class="btn bnext" data-nav="1">Next: ${esc(TOPICS[i + 1].title)} →</button>`
+          : `<button type="button" class="btn bnext bfinish">Finished the basics. Start lesson 1: Light an LED →</button>`}
+        <button type="button" class="btn ghost" data-nav="-1" ${i === 0 ? 'hidden' : ''}>← Back: ${i > 0 ? esc(TOPICS[i - 1].title) : ''}</button>
       </div>`;
     demo = d.mount(main.querySelector('.bdemoin'));
     const tick = (ts) => { demo.frame(ts); raf = requestAnimationFrame(tick); };
@@ -63,10 +64,10 @@ export function createBasics({ onMenu, onBench, ask }) {
       box.querySelectorAll('.opt').forEach((x) => x.classList.remove('right', 'wrong'));
       if (j === c.a) { b.classList.add('right'); fb.className = 'fb good'; fb.innerHTML = 'Right. ' + c.why; right.add(box.dataset.k); }
       else { b.classList.add('wrong'); fb.className = 'fb bad'; fb.textContent = 'Not quite. Have another look at the page, or try the demo, then pick again.'; }
-      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); main.querySelector('[data-nav="1"]').classList.remove('ghost'); }
+      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); }
     }));
     main.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => open(cur + +b.dataset.nav)));
-    main.querySelector('.bbench')?.addEventListener('click', () => { hide(); onBench(t.bench); });
+    main.querySelector('.bfinish')?.addEventListener('click', () => { hide(); onBench({ go: 'lesson', id: 'led' }); });
 
     // tutor
     if (ask) ask.available().then((ok) => {
