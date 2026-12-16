@@ -3,6 +3,7 @@
 import { radioSVG, BLOCKS, PATHS, VIEW } from './schematic.js';
 import { psuSVG, PVIEW, TPS, CHAIN, LINKS, EXTRA_LINKS, FAULTS, newRadio, ohms, healthyOhms, live } from './psu.js';
 import { PARTS, STEPS, BLOCK_INFO, FIND, FIND_NOTE, TABLE, RESISTORS } from './steps.js';
+import { linkTerms, glossaryPopover } from '../basics/glossary.js';
 import './radio.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,6 +40,7 @@ export function createRadio({ onMenu, ask }) {
   const $ = (sel) => root.querySelector(sel);
   const stageEl = $('.rsvg'), card = $('.rcard'), banner = $('.rbanner');
   const prog = load(); prog.done ||= {}; prog.solved ||= 0;
+  const gpop = glossaryPopover(root.querySelector('.rpanel'), root);
 
   // ---------- state ----------
   const S = {
@@ -248,8 +250,8 @@ export function createRadio({ onMenu, ask }) {
       case 'meter': return `<div class="rmeter"><div class="rmh"><b>Multimeter</b><div class="rmodes" role="group" aria-label="Meter range">${(st.meterModes || ['dcv']).map((k) => `<button type="button" data-mode="${k}">${MODE_LABEL[k]}</button>`).join('')}</div></div><div class="rlcd">– – –</div><p class="rwhere"></p><div class="rprobe" role="group" aria-label="Which probe your next tap moves"><span>Next tap moves</span><button type="button" data-probe="red" class="pr">● Red</button><button type="button" data-probe="black" class="pb">● Black</button></div><select class="rtp" aria-label="Or choose a test point for the probe"><option value="">Choose a test point…</option>${Object.entries(TPS).map(([k, p]) => `<option value="${k}">${esc(p.name)}</option>`).join('')}</select><p class="rmwarn" hidden></p><p class="rpaint" aria-live="polite"></p></div>`;
       case 'discharge': return `<button type="button" class="btn ghost wide" data-act="discharge">Discharge the capacitors</button>`;
       case 'switch': return `<div class="rswitch"><span>S1 on/off switch</span><button type="button" class="btn ghost" data-act="switch"></button></div>`;
-      case 'orient': return `<div class="rrow"><button type="button" class="btn ghost" data-act="orient">Flip the plug round</button></div><p class="rnote orientnote"></p>`;
-      case 'power': return `<div class="rpower" role="group" aria-label="Power"><button type="button" class="btn ghost" data-pw="off">Unplugged</button><button type="button" class="btn ghost" data-pw="bulb">Power through dim bulb</button><button type="button" class="btn ghost" data-pw="mains">Straight to the mains</button></div><p class="rnote pwnote"></p>`;
+      case 'orient': return `<div class="rrow"><button type="button" class="btn ghost" data-act="orient">Flip the plug around</button></div><p class="rnote orientnote"></p>`;
+      case 'power': return `<div class="rpower" role="group" aria-label="Power"><button type="button" class="btn ghost" data-pw="off">Unplugged</button><button type="button" class="btn ghost" data-pw="bulb">Power through dim bulb</button><button type="button" class="btn ghost" data-pw="mains">Straight to the wall</button></div><p class="rnote pwnote"></p>`;
       case 'gen': return `<button type="button" class="btn ghost wide" data-act="gen"></button>`;
       case 'find': return `<div class="rfind"></div><p class="fb findfb" aria-live="polite"></p>`;
       case 'table': return `<table class="rtable"><thead><tr><th>Measure</th><th>Expect</th><th>You read</th></tr></thead><tbody></tbody></table>`;
@@ -281,6 +283,7 @@ export function createRadio({ onMenu, ask }) {
         ${i < STEPS.length - 1 ? `<button type="button" class="btn rnext">Next: ${esc(STEPS[i + 1].title)} →</button>` : `<button type="button" class="btn rnext rfinish">Finished the tube radio track. Back to the menu</button>`}
         ${i > 0 ? `<button type="button" class="btn ghost rback">← Back: ${esc(STEPS[i - 1].title)}</button>` : ''}
       </div>`;
+    gpop.close(); linkTerms(card, 'radio');
     wireCard(st);
     mountSheet(st.view.sheet);
     if (sheet === 'radio') applyRadioView(); else decoratePsu();
@@ -370,7 +373,7 @@ export function createRadio({ onMenu, ask }) {
 
   function tutorContext(st) {
     const r = S.radio, ctx = {
-      mode: 'Tube radio restoration track. The student is learning to read a 1950s AM/FM tube radio schematic block by block, then restoring its power supply (plug, fuse in clip holder, voltage selector on the transformer primary, S1 on/off switch on the volume control, power transformer 220 V primary / 200 V HT / 6.3 V heater, selenium bridge, dual 50 µF filter cap C20a/C20b, R20 1.5 kΩ dropping resistor, B+1 250 V, B+2 210 V, B+ load 60 mA). Assume no prior knowledge. Always reinforce safety: unplug, discharge, one hand, never measure ohms on a live circuit, dim-bulb tester before full mains.',
+      mode: 'Tube radio restoration track. The student is learning to read a 1950s AM/FM tube radio schematic block by block, then restoring its power supply (plug, fuse in clip holder, voltage selector on the transformer primary, S1 on/off switch on the volume control, power transformer 220 V primary / 200 V HT / 6.3 V heater, selenium bridge, dual 50 µF filter cap C20a/C20b, R20 1.5 kΩ dropping resistor, B+1 250 V, B+2 210 V, B+ load 60 mA). Assume no prior knowledge. Always reinforce safety: unplug, discharge, one hand, never measure ohms on a live circuit, dim-bulb tester before full line voltage. Use American terms: wall power or line voltage, not mains.',
       step: `${st.title}: ${st.todo.replace(/<[^>]+>/g, '')}`,
     };
     if (st.view.sheet === 'psu') {
@@ -447,7 +450,7 @@ export function createRadio({ onMenu, ask }) {
     const swb = card.querySelector('[data-act=switch]'); if (swb) swb.textContent = r.switchOn ? 'On (click it off)' : 'Off (turn the volume knob to click it on)';
     const gb = card.querySelector('[data-act=gen]'); if (gb) gb.textContent = r.gen ? 'Disconnect the signal generator' : 'Connect the signal generator (10 V~ to the primary)';
     card.querySelectorAll('[data-pw]').forEach((b) => { b.setAttribute('aria-pressed', r.power === b.dataset.pw); b.classList.toggle('ghost', r.power !== b.dataset.pw); b.classList.toggle('lock', b.dataset.pw === 'mains' && !r.bulbOK); });
-    const on = card.querySelector('.orientnote'); if (on) on.textContent = `Plug ${r.orient > 0 ? 'one way round: live on pin 1' : 'the other way round: live on pin 2'}. Switch ${r.switchOn ? 'on' : 'off'}.`;
+    const on = card.querySelector('.orientnote'); if (on) on.textContent = `Plug ${r.orient > 0 ? 'one way around: live on pin 1' : 'the other way around: live on pin 2'}. Switch ${r.switchOn ? 'on' : 'off'}.`;
     if (st.id === 'find') renderFind();
     if (st.id === 'windings') renderTable();
     if (st.id === 'challenge') renderChallenge();
@@ -496,7 +499,7 @@ export function createRadio({ onMenu, ask }) {
       const v = box.querySelector('#rdiag').value, fb = box.querySelector('.diagfb'); if (!v) return;
       c.tries++;
       if (v === c.fault.id) { c.solved = true; S.solved++; prog.solved = S.solved; save(prog); renderChallenge(); checkDone(); }
-      else { fb.className = 'fb bad diagfb'; fb.textContent = c.tries < 2 ? 'Not that one. What did your measurements actually show? Check the mains path first, unplugged.' : 'Not that one either. Compare every reading with what a healthy radio gave you in the earlier steps.'; }
+      else { fb.className = 'fb bad diagfb'; fb.textContent = c.tries < 2 ? 'Not that one. What did your measurements actually show? Check the power path from the plug first, unplugged.' : 'Not that one either. Compare every reading with what a healthy radio gave you in the earlier steps.'; }
     });
   }
   function renderGame() {
@@ -509,11 +512,11 @@ export function createRadio({ onMenu, ask }) {
     box.innerHTML = `<p class="rbig">Which block is lit up?</p><div class="opts">${S.game.opts.map((id) => `<button type="button" class="opt" data-g="${id}">${esc(BLOCKS.find((b) => b.id === id).name)}</button>`).join('')}</div><p class="fb gfb" aria-live="polite"></p><p class="muted">${S.gameRight} of 5 in a row.</p>`;
     box.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
       const fb = box.querySelector('.gfb');
-      if (b.dataset.g === S.game.block) { S.gameRight++; S.game = null; checkDone(); if (S.gameRight < 5) setTimeout(renderGame, 500); b.classList.add('right'); fb.className = 'fb good gfb'; fb.textContent = S.gameRight >= 5 ? 'Five in a row. You know your way round a tube radio.' : 'Right!'; if (S.gameRight >= 5) renderGameDone(); }
+      if (b.dataset.g === S.game.block) { S.gameRight++; S.game = null; checkDone(); if (S.gameRight < 5) setTimeout(renderGame, 500); b.classList.add('right'); fb.className = 'fb good gfb'; fb.textContent = S.gameRight >= 5 ? 'Five in a row. You know your way around a tube radio.' : 'Right!'; if (S.gameRight >= 5) renderGameDone(); }
       else { S.gameRight = 0; b.classList.add('wrong'); fb.className = 'fb bad gfb'; fb.textContent = `No, that's not it. Look at what the block contains: which tubes, which parts? Streak reset.`; }
     }));
   }
-  function renderGameDone() { const box = card.querySelector('.rgame'); if (box) setTimeout(() => { box.innerHTML = '<p class="fb good">Five in a row. You know your way round a tube radio. Next: restore one, power supply first.</p>'; S.game = { block: null, opts: [] }; applyRadioView(); }, 700); }
+  function renderGameDone() { const box = card.querySelector('.rgame'); if (box) setTimeout(() => { box.innerHTML = '<p class="fb good">Five in a row. You know your way around a tube radio. Next: restore one, power supply first.</p>'; S.game = { block: null, opts: [] }; applyRadioView(); }, 700); }
 
   function checkDone() {
     const st = STEPS[S.i];

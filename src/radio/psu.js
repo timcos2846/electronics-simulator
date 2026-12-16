@@ -25,7 +25,7 @@ export const TPS = {
 // Mains loop in order; each link names the drawing segment it paints.
 export const CHAIN = ['PL', 'FH1', 'FC1', 'FC2', 'FH2', 'T0', 'T220', 'SEL', 'SW1', 'SW2', 'PN'];
 export const LINKS = [
-  { id: 'cord1', a: 'PL', b: 'FH1', name: 'mains cord to fuse holder' },
+  { id: 'cord1', a: 'PL', b: 'FH1', name: 'power cord to fuse holder' },
   { id: 'clip1', a: 'FH1', b: 'FC1', name: 'fuse clip 1' },
   { id: 'fuse', a: 'FC1', b: 'FC2', name: 'fuse' },
   { id: 'clip2', a: 'FC2', b: 'FH2', name: 'fuse clip 2' },
@@ -43,7 +43,7 @@ export const EXTRA_LINKS = [
 
 export const FAULTS = [
   { id: 'switch', name: 'Dirty on/off switch contacts', complaint: 'Sometimes it will not come on. Wiggling the volume knob makes it crackle, then it comes back.', fix: 'Spray contact cleaner into the switch on the back of the volume control and work it twenty times. If it still reads high, replace the volume control.', clue: 'Across the closed switch the meter wandered between tens of ohms instead of reading almost zero.' },
-  { id: 'clip', name: 'Corroded fuse clip', complaint: 'It cuts out now and then. Tapping the back panel brings it back.', fix: 'Clean the clip and the fuse caps with a fibreglass pen, then bend the clip for a firm grip. Replace the holder if the clip is loose.', clue: 'The fuse itself read almost zero, but from the holder lug to the fuse cap there were tens of ohms.' },
+  { id: 'clip', name: 'Corroded fuse clip', complaint: 'It cuts out now and then. Tapping the back panel brings it back.', fix: 'Clean the clip and the fuse caps with a fiberglass pen, then bend the clip for a firm grip. Replace the holder if the clip is loose.', clue: 'The fuse itself read almost zero, but from the holder lug to the fuse cap there were tens of ohms.' },
   { id: 'fuse', name: 'Blown fuse', complaint: 'Completely dead. No dial lights at all.', fix: 'A fuse blows for a reason. Before fitting a new one of the same rating, check for a short (filter capacitor, rectifier). Never fit a bigger fuse.', clue: 'Cap to cap across the fuse read OL (open).' },
   { id: 'primary', name: 'Open primary winding', complaint: 'Dead. No dial lights, and the fuse looks fine.', fix: 'The transformer needs rewinding or a replacement with the same voltages. Check first for an internal thermal fuse just under the outer wrapping, which can sometimes be bypassed with a new external fuse.', clue: 'The fuse and switch read fine, but across the primary (0 to 220 tap) it read OL.' },
   { id: 'shortcap', name: 'Shorted filter capacitor', complaint: 'It blew a fuse the first time I tried it.', fix: 'Replace the dual filter capacitor (new 47 µF 450 V parts, mounted under the chassis, can left in place for looks). Check the rectifier too: it may have been damaged.', clue: 'The dim bulb lit up bright, B+ was near zero, and C20a read only a few ohms to chassis.' },
@@ -192,7 +192,7 @@ export function psuSVG(r) {
   const si = r.rect === 'si';
   let s = '';
   // plug and cord
-  s += part('plug', `<rect class="w fillb" x="16" y="250" width="40" height="60" rx="6"/><path class="w" d="M16 266h-10M16 294h-10"/>` + T(36, 335, 'Mains plug', 'c1'), [0, 240, 70, 110]);
+  s += part('plug', `<rect class="w fillb" x="16" y="250" width="40" height="60" rx="6"/><path class="w" d="M16 266h-10M16 294h-10"/>` + T(36, 335, 'Power plug', 'c1'), [0, 240, 70, 110]);
   s += seg('cord1', W('M56 266H70V120H168'));
   // fuse holder: clips, caps, glass body
   s += part('fuse', seg('clip1', W('M168 120H200') + `<path class="w" d="M176 108v-6h18v6M176 132v6h18v-6"/>`) +

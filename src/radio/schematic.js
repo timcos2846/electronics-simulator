@@ -153,7 +153,7 @@ function psu() {
   let s = '';
   const y0 = 760;
   // mains plug, fuse, primary with voltage selector, switch on the volume control
-  s += part('plug', `<path class="w fillb" d="M40 ${y0 - 30}h34v80h-34z"/><path class="w" d="M74 ${y0 - 14}h18M74 ${y0 + 34}h18"/>` + T(57, y0 + 72, 'Mains plug', 'c1'));
+  s += part('plug', `<path class="w fillb" d="M40 ${y0 - 30}h34v80h-34z"/><path class="w" d="M74 ${y0 - 14}h18M74 ${y0 + 34}h18"/>` + T(57, y0 + 72, 'Power plug', 'c1'));
   s += W(`M92 ${y0 - 14}H130`) + part('fuse', FUSE(130, y0 - 14, 200, y0 - 14, 'F1', '0.4 A slow')) + W(`M200 ${y0 - 14}H300V${y0 - 40}H360`);
   s += part('selector', T(300, y0 + 4, '110', 'c1') + T(300, y0 + 24, '125', 'c1') + T(300, y0 + 44, '220', 'c1') + T(300, y0 + 64, '240', 'c1') + `<path class="w" d="M330 ${y0 + 40}l-20 -6"/><circle class="w fillb" cx="330" cy="${y0 + 40}" r="3"/>` + T(250, y0 + 90, 'Voltage selector', 'c1'));
   s += part('switch', SW(92, y0 + 34, 160, y0 + 34, false, 'S1') + W(`M160 ${y0 + 34}H230V${y0 + 40}H330`) + `<path class="c3 w dash" d="M126 ${y0 + 20}V${y0 - 70}H1290V580"/>` + T(126, y0 + 60, 'S1 on volume', 'c1'));

@@ -2,7 +2,7 @@
 //  1. Anatomy of a tube radio: a busy schematic, de-cluttered in stages, then
 //     one block at a time with everything else hidden.
 //  2. Restore a tube radio, power supply first: safety, continuity from the
-//     plug round to the plug, winding checks, a low-voltage transformer test,
+//     plug around to the plug, winding checks, a low-voltage transformer test,
 //     a dim-bulb first power-up, then silicon diodes and E = I × R.
 // Teaching stance (Tim): assume nothing, isolate one block at a time, safety
 // first, power supply first. Each step: why it matters, a "Do this" box, a
@@ -36,25 +36,25 @@ export const STEPS = [
       'With the clutter gone you can see that the radio is built from a handful of blocks. Each block has one job, and the signal passes from one to the next like a relay race.',
       'Once you know the blocks, any tube radio from the 1930s to the 1960s looks familiar. The parts change; the blocks hardly do.',
     ],
-    todo: 'Tap each of the eight coloured blocks to see what it does.',
+    todo: 'Tap each of the eight colored blocks to see what it does.',
     controls: ['blockinfo'], done: (s) => s.visited.size >= 8,
   },
   {
     id: 'signal', part: 'anatomy', title: 'Follow the signal',
     view: { sheet: 'radio', clutter: 3, mode: 'signal' },
     body: [
-      'This radio has three ways in: FM from the dipole aerial, AM from the ferrite rod, and a record player plugged into the PU (pickup) socket. They all come out of the same speaker.',
+      'This radio has three ways in: FM from the dipole antenna, AM from the ferrite rod, and a record player plugged into the PU (pickup) socket. They all come out of the same speaker.',
       'Watch where each path enters and where they join. Knowing the path tells you where to look when one band works and another doesn\'t.',
     ],
     todo: 'Play all three signal paths.',
-    controls: ['paths'], quiz: [q('Which blocks do all three paths share?', ['Only the speaker', 'Audio preamp and power amp (from the volume control onward)', 'Every block, from the aerial onward'], 1, 'All three meet at the volume control. From there on, FM, AM and records use the same audio stages. So if all three are silent, look at the audio end or the power supply first.')],
+    controls: ['paths'], quiz: [q('Which blocks do all three paths share?', ['Only the speaker', 'Audio preamp and power amp (from the volume control onward)', 'Every block, from the antenna onward'], 1, 'All three meet at the volume control. From there on, FM, AM and records use the same audio stages. So if all three are silent, look at the audio end or the power supply first.')],
     done: (s) => s.played.size >= 3,
   },
   {
     id: 'b-psu', part: 'anatomy', title: 'Block 1: the power supply', block: 'psu',
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'psu' },
     body: [
-      'Every other block depends on this one, which is why a restoration starts here. Mains comes in through the plug and fuse to the <em>power transformer</em>, the heavy lump of iron.',
+      'Every other block depends on this one, which is why a restoration starts here. Wall power (line voltage) comes in through the plug and fuse to the <em>power transformer</em>, the heavy lump of iron.',
       'The transformer makes about 200 V AC for the high-voltage supply and 6.3 V AC for the tube heaters. The <em>rectifier</em> turns the 200 V AC into DC, and the <em>filter capacitors</em> and <em>dropping resistor</em> smooth it into steady B+: 250 V and 210 V.',
     ],
     safety: 'B+ of 250 V can kill. The filter capacitors can hold that charge after the plug is pulled. Every tube radio deserves the same respect.',
@@ -68,9 +68,9 @@ export const STEPS = [
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'fm' },
     body: [
       'FM stations broadcast between 88 and 108 MHz, far too high for the rest of the radio to handle directly. The FM tuner, often a separate shielded box, does two jobs with one <em>ECC85</em> double triode.',
-      'The first half <em>amplifies</em> the weak signal from the aerial. The second half <em>oscillates</em> and <em>mixes</em>, shifting whatever station you tune to down to one fixed frequency: <em>10.7 MHz</em>. That is the intermediate frequency, or IF.',
+      'The first half <em>amplifies</em> the weak signal from the antenna. The second half <em>oscillates</em> and <em>mixes</em>, shifting whatever station you tune to down to one fixed frequency: <em>10.7 MHz</em>. That is the intermediate frequency, or IF.',
     ],
-    chips: [['fmant', 'FM aerial input'], ['ecc85', 'ECC85 double triode'], ['fmtank', 'Tuned circuit + gang'], ['fmosc', 'Oscillator coil'], ['ift1', 'First IF transformer']],
+    chips: [['fmant', 'FM antenna input'], ['ecc85', 'ECC85 double triode'], ['fmtank', 'Tuned circuit + gang'], ['fmosc', 'Oscillator coil'], ['ift1', 'First IF transformer']],
     restore: 'FM tuners are delicate. Leave the coils alone: bending a single turn detunes them.',
     todo: 'Tap the parts to find them, then answer the question.',
     controls: ['chips'], quiz: [q('What frequency leaves the FM tuner?', ['The station\'s own frequency', '10.7 MHz, whatever station you tune', '455 kHz'], 1, 'Right. The tuner converts every station to 10.7 MHz, so the next blocks only have to be good at one frequency.')],
@@ -79,10 +79,10 @@ export const STEPS = [
     id: 'b-am', part: 'anatomy', title: 'Block 3: the AM front end', block: 'am',
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'am' },
     body: [
-      'AM (medium and long wave) is picked up by the <em>ferrite rod aerial</em>: a coil wound on a bar of magnetic ceramic inside the cabinet. That is why turning an AM radio changes the reception: the rod is directional.',
-      'The coil and one section of the <em>tuning gang</em> (the variable capacitor turned by the tuning knob) form a tuned circuit. It lets one station through and rejects the rest. The A socket is for a long wire aerial.',
+      'AM (medium and long wave) is picked up by the <em>ferrite rod antenna</em>: a coil wound on a bar of magnetic ceramic inside the cabinet. That is why turning an AM radio changes the reception: the rod is directional.',
+      'The coil and one section of the <em>tuning gang</em> (the variable capacitor turned by the tuning knob) form a tuned circuit. It lets one station through and rejects the rest. The A socket is for a long wire antenna.',
     ],
-    chips: [['ferrite', 'Ferrite rod aerial'], ['amext', 'External aerial socket'], ['amgang', 'Tuning gang section']],
+    chips: [['ferrite', 'Ferrite rod antenna'], ['amext', 'External antenna socket'], ['amgang', 'Tuning gang section']],
     todo: 'Tap the parts to find them, then answer the question.',
     controls: ['chips'], quiz: [q('What picks AM stations out of the air?', ['The coil on the ferrite rod', 'The loudspeaker', 'The rectifier'], 0, 'Yes. The rod concentrates the radio wave\'s magnetic field through the coil, and the tuning gang selects one station.')],
   },
@@ -102,7 +102,7 @@ export const STEPS = [
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'if' },
     body: [
       'Because every station now arrives at the same frequency, this stage can be tuned once at the factory and left alone. The <em>EF89</em> pentode amplifies the IF signal, and the <em>IF transformers</em> (the metal cans) pass only a narrow band around 455 kHz or 10.7 MHz.',
-      'That narrow band is what separates neighbouring stations. The AGC line (automatic gain control) turns the gain down on strong stations so they don\'t blast you.',
+      'That narrow band is what separates neighboring stations. The AGC line (automatic gain control) turns the gain down on strong stations so they don\'t blast you.',
     ],
     restore: 'Never turn the cores in the IF cans "to see what happens". Alignment needs a signal generator and comes last in a restoration, if at all.',
     chips: [['ef89', 'EF89 pentode'], ['ift3', 'IF transformer to the detector']],
@@ -114,7 +114,7 @@ export const STEPS = [
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'det' },
     body: [
       'The detector takes the radio-frequency signal off and leaves the audio. This radio has two: a <em>ratio detector</em> for FM (two diodes working against each other, inside the EABC80) and a single <em>diode</em> for AM.',
-      'The record player input (PU) joins here too, through the wavechange switch, and everything lands on the <em>volume control</em>. Look closely: the mains on/off switch S1 is on the back of the volume control. You will meet it again in the restoration.',
+      'The record player input (PU) joins here too, through the wavechange switch, and everything lands on the <em>volume control</em>. Look closely: the power switch S1 is on the back of the volume control. You will meet it again in the restoration.',
     ],
     chips: [['ratio', 'FM ratio detector diodes'], ['amdet', 'AM detector diode'], ['phono', 'Record player socket'], ['volume', 'Volume control (with S1)']],
     todo: 'Tap the parts to find them, then answer the question.',
@@ -176,23 +176,23 @@ export const STEPS = [
     id: 'liveoff', part: 'restore', title: 'Live, even when switched off', sheet: 'psu',
     view: { sheet: 'psu' },
     body: [
-      'Here is something many beginners never think about. A two-pin plug like this one fits the socket either way round, so you don\'t know which pin is live.',
-      'An open switch stops current, but not voltage. With no current flowing there is no voltage drop (E = I × R, and I is zero), so <em>everything on the live side of the switch sits at the full mains voltage</em>, even with the radio switched off.',
+      'Here is something many beginners never think about. A two-pin plug like this one fits the outlet either way around, so you don\'t know which pin is live.',
+      'An open switch stops current, but not voltage. With no current flowing there is no voltage drop (E = I × R, and I is zero), so <em>everything on the live side of the switch sits at the full line voltage</em>, even with the radio switched off.',
       'For this lesson only, the radio is plugged in. Red shows what is live.',
     ],
-    todo: 'With the switch <b>off</b>, try the plug both ways round. See which parts are live each time.',
-    controls: ['orient', 'switch'], quiz: [q('The radio is switched off but still plugged in. Can the fuse and the transformer primary be live?', ['Yes, depending on which way the plug is in', 'No, it\'s switched off', 'Only if the fuse has blown'], 0, 'Right. One way round, live runs through the fuse and the whole primary right up to the switch. That is why you unplug, every time. Ideally the switch would come first and the fuse after it, but this is how the factory built it.')],
+    todo: 'With the switch <b>off</b>, try the plug both ways around. See which parts are live each time.',
+    controls: ['orient', 'switch'], quiz: [q('The radio is switched off but still plugged in. Can the fuse and the transformer primary be live?', ['Yes, depending on which way the plug is in', 'No, it\'s switched off', 'Only if the fuse has blown'], 0, 'Right. One way around, live runs through the fuse and the whole primary right up to the switch. That is why you unplug, every time. Ideally the switch would come first and the fuse after it, but this is how the factory built it.')],
     done: (s) => s.orientSeen.size >= 2,
   },
   {
-    id: 'continuity', part: 'restore', title: 'Continuity: follow the mains path', sheet: 'psu',
+    id: 'continuity', part: 'restore', title: 'Continuity: follow the power path', sheet: 'psu',
     view: { sheet: 'psu' },
     body: [
-      'Unplugged again. Now check that mains can get all the way round: plug pin 1, cord, fuse clip, fuse, fuse clip, primary winding, voltage selector, switch, and back to plug pin 2.',
+      'Unplugged again. Now check that wall power can get all the way around: plug pin 1, cord, fuse clip, fuse, fuse clip, primary winding, voltage selector, switch, and back to plug pin 2.',
       'Measure one link at a time with the ohmmeter. A good wire, clip, fuse or closed switch reads almost <em>0 Ω</em>. The primary winding reads about <em>33 Ω</em>. OL means open: no path at all. Every good link paints green.',
     ],
     tip: 'Your meter leads themselves read about 0.1 Ω. That\'s normal.',
-    todo: 'Check every link from <b>Plug pin 1</b> round to <b>Plug pin 2</b> until the whole path is green. Hint: one link will read OL until you do something to it.',
+    todo: 'Check every link from <b>Plug pin 1</b> around to <b>Plug pin 2</b> until the whole path is green. Hint: one link will read OL until you do something to it.',
     controls: ['meter', 'switch'], meterModes: ['ohm'],
     done: (s) => ['cord1', 'clip1', 'fuse', 'clip2', 'lead', 'prim', 'sel', 'selw', 'sw', 'cord2'].every((k) => s.paint[k] === 'good'),
   },
@@ -211,7 +211,7 @@ export const STEPS = [
     id: 'gentest', part: 'restore', title: 'A safe transformer test', sheet: 'psu',
     view: { sheet: 'psu' },
     body: [
-      'Instead of plugging the radio into the mains, feed the primary a gentle <em>10 V AC</em> from a signal generator. Every winding then gives a scaled-down copy of its normal voltage, and nothing on the bench is dangerous.',
+      'Instead of plugging the radio into the wall, feed the primary a gentle <em>10 V AC</em> from a signal generator. Every winding then gives a scaled-down copy of its normal voltage, and nothing on the bench is dangerous.',
       'The transformer is rated 220 V in, 200 V out on the HT winding. So 10 V in should give 10 × 200 ÷ 220 out. A winding with shorted turns gives far less, and the transformer hums.',
     ],
     todo: '1. Predict the HT voltage. 2. Connect the generator. 3. Measure AC volts across the HT winding (HT1 to HT2) and the heater winding (heater to chassis).',
@@ -223,14 +223,14 @@ export const STEPS = [
     id: 'dimbulb', part: 'restore', title: 'First power-up: the dim-bulb tester', sheet: 'psu',
     view: { sheet: 'psu' },
     body: [
-      'Time to apply real mains, but gently. A <em>dim-bulb tester</em> puts an ordinary 60 W incandescent bulb in series with the radio. If something inside is shorted, the bulb takes the voltage and lights up bright, instead of your rectifier or transformer going up in smoke.',
+      'Time to plug into real wall power (line voltage), but gently. This set came from Germany, where wall outlets gave 220 V, so the bench runs at 220 V. A North American owner would set the voltage selector to 110 or 125. A <em>dim-bulb tester</em> puts an ordinary 60 W incandescent bulb in series with the radio. If something inside is shorted, the bulb takes the voltage and lights up bright, instead of your rectifier or transformer going up in smoke.',
       'A healthy set makes the bulb flash as the cold heaters and empty capacitors gulp current, then settle to a dim glow. Voltages read low with the bulb in. That\'s expected.',
-      'Then remove the bulb and measure B+ on full mains. The schematic says C20a should be <em>250 V</em>.',
+      'Then remove the bulb and measure B+ on full line voltage. The schematic says C20a should be <em>250 V</em>.',
     ],
     safety: 'Live measurements: clip the black lead to chassis first, then probe with one hand. Never measure ohms with power on.',
-    todo: '1. Switch S1 on and press <b>Power through dim bulb</b>. Wait for the bulb to settle. 2. Press <b>Straight to the mains</b>. 3. Measure DC volts on <b>C20a +</b> (black on chassis) once the tubes have warmed up.',
+    todo: '1. Switch S1 on and press <b>Power through dim bulb</b>. Wait for the bulb to settle. 2. Press <b>Straight to the wall</b>. 3. Measure DC volts on <b>C20a +</b> (black on chassis) once the tubes have warmed up.',
     controls: ['switch', 'power', 'meter'], meterModes: ['dcv', 'acv'],
-    quiz: [q('The transformer gives its normal 200 V AC, but C20a reads about 223 V instead of 250 V. What is the likely cause?', ['The selenium rectifier has aged and drops too much voltage', 'The fuse is the wrong rating', 'The plug is in the wrong way round'], 0, 'Right. Selenium rectifiers lose efficiency with age: more volts are lost across them, so B+ sags. They can also fail with toxic, foul-smelling fumes. Restorers replace them as a matter of course.')],
+    quiz: [q('The transformer gives its normal 200 V AC, but C20a reads about 223 V instead of 250 V. What is the likely cause?', ['The selenium rectifier has aged and drops too much voltage', 'The fuse is the wrong rating', 'The plug is in the wrong way around'], 0, 'Right. Selenium rectifiers lose efficiency with age: more volts are lost across them, so B+ sags. They can also fail with toxic, foul-smelling fumes. Restorers replace them as a matter of course.')],
     done: (s) => s.radio.bulbOK && s.log.some((m) => m.mode === 'dcv' && m.pair === 'C1|GND' && m.power === 'mains' && m.v < 232 && m.v > 215),
   },
   {
@@ -261,7 +261,7 @@ export const STEPS = [
     view: { sheet: 'psu' },
     body: [
       'Radios are arriving from customers, each with one hidden power supply fault. Read the complaint, then use everything you have practised: continuity, winding checks, the generator test, the dim bulb, and B+ measurements.',
-      'Unplugged checks first. Power up through the dim bulb before going straight to the mains.',
+      'Unplugged checks first. Power up through the dim bulb before plugging straight into the wall.',
     ],
     todo: 'Find the fault and name it. Solve three radios to finish the module.',
     controls: ['challenge', 'switch', 'power', 'gen', 'discharge', 'meter'], meterModes: ['ohm', 'acv', 'dcv'],
@@ -270,23 +270,23 @@ export const STEPS = [
 ];
 
 export const BLOCK_INFO = {
-  psu: 'Turns mains into the voltages the tubes need: about 250 V DC (B+) for the plates and 6.3 V AC for the heaters.',
+  psu: 'Turns wall power into the voltages the tubes need: about 250 V DC (B+) for the plates and 6.3 V AC for the heaters.',
   fm: 'Amplifies FM stations (88–108 MHz) and converts them to 10.7 MHz.',
   am: 'Picks up AM stations with the ferrite rod and selects one with the tuning gang.',
   mix: 'Mixes the AM station with a local oscillator to make 455 kHz. On FM, it amplifies the 10.7 MHz IF.',
-  if: 'Amplifies the IF signal and rejects neighbouring stations.',
+  if: 'Amplifies the IF signal and rejects neighboring stations.',
   det: 'Recovers the audio from the IF signal: a ratio detector for FM, a diode for AM. The record player joins here.',
   audio: 'Amplifies the small audio signal; the tone control trims the treble.',
   out: 'The EL84 makes a few watts of audio; the output transformer drives the speaker.',
 };
 
 export const FIND = [
-  ['plug', 'the mains plug'], ['fuse', 'the fuse'], ['selector', 'the voltage selector'], ['switch', 'the on/off switch'],
+  ['plug', 'the power plug'], ['fuse', 'the fuse'], ['selector', 'the voltage selector'], ['switch', 'the on/off switch'],
   ['ptrans', 'the power transformer'], ['rect', 'the rectifier'], ['caps', 'the filter capacitors'], ['rdrop', 'the dropping resistor'],
 ];
 export const FIND_NOTE = {
-  plug: 'Two pins, no earth. It fits either way round.', fuse: 'A glass fuse in a pair of spring clips. Dirty clips are a classic fault.',
-  selector: 'Picks a tap on the primary to suit 110, 125, 220 or 240 V mains. This set is on 220.', switch: 'On the back of the volume control: it clicks as you turn the knob up from zero.',
+  plug: 'Two pins, no earth. It fits either way around.', fuse: 'A glass fuse in a pair of spring clips. Dirty clips are a classic fault.',
+  selector: 'Picks a tap on the primary to suit 110, 125, 220 or 240 V wall power. This set is on 220, for its home country, Germany.', switch: 'On the back of the volume control: it clicks as you turn the knob up from zero.',
   ptrans: 'The heaviest part in the radio: a primary winding and two secondaries on an iron core.', rect: 'A selenium bridge: a stack of square metal plates. It ages badly.',
   caps: 'Two 50 µF capacitors in one can. They smooth the DC and hold a charge.', rdrop: 'R20, 1.5 kΩ 2 W. It drops B+1 (250 V) to B+2 (210 V) for the earlier stages.',
 };
