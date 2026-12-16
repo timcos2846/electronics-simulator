@@ -262,16 +262,59 @@ const nodeOf = (at) => S.node(...at);
 const posOf = (at) => (S.bench === 'tube' ? S.built.tpPosition(at[0]) : hole(...at));
 
 // ---------- meter ----------
+// On phones the meter moves out of the 3D view into the panel, so it never
+// covers the turrets and holes you need to tap.
+const phone = matchMedia('(max-width:820px)');
+function placeMeter() {
+  const m = $('meter');
+  if (phone.matches) { if (m.parentElement !== $('aside')) $('tabs').after(m); }
+  else if (m.parentElement !== view) view.append(m);
+}
+phone.addEventListener('change', placeMeter); placeMeter();
 function placeProbes() {
   for (const [p, at] of [[redProbe, S.red], [blackProbe, S.black]]) {
     p.visible = !!at;
     p.scale.setScalar(S.bench === 'tube' ? 1.7 : 1);
     if (at) p.position.copy(posOf(at)).setY(S.bench === 'tube' ? posOf(at).y - 0.6 : 0);
   }
+  renderProbeList();
   $('pRed').setAttribute('aria-pressed', S.moving === 'red');
   $('pBlack').setAttribute('aria-pressed', S.moving === 'black');
   updateHalos();
 }
+// A list of test points, so the probes can be placed without tapping the 3D view.
+function probeSpots() {
+  if (S.bench === 'tube') return Object.keys(TEST_POINTS).map((n) => ({ at: [n], name: n === 'ground' ? 'Ground lug' : `${n} turret` }));
+  const def = isSandbox() ? board.def() : S.lesson?.circuit;
+  if (!def?.parts) return [];
+  const strips = new Map();
+  const add = (h, who) => {
+    const k = stripOf(...h);
+    if (!strips.has(k)) strips.set(k, { at: h, who: new Set() });
+    if (who) strips.get(k).who.add(who);
+  };
+  add(def.battery.plus, 'battery +'); add(def.battery.minus, 'battery −');
+  def.wires.forEach((w) => { add([w[0], w[1]]); add([w[2], w[3]]); });
+  for (const p of def.parts) {
+    if (p.type === '555') Object.entries(dipPins(p.col)).forEach(([pin, h]) => add(h, `${p.ref} pin ${pin}`));
+    else p.pins.forEach((h, i) => add(h, p.type === 'LED' ? `${p.ref} ${i ? '−' : '+'} leg` : p.type === 'C' ? `${p.ref} ${i ? '−' : '+'}` : p.ref));
+  }
+  return [...strips.values()].map(({ at, who }) => {
+    const [row, col] = at, rail = /top|bot/.test(row);
+    const name = rail ? holeName(at).replace(/^./, (c) => c.toUpperCase()) : `Column ${col} ${'abcde'.includes(row) ? 'a–e' : 'f–j'}`;
+    return { at, name: who.size ? `${name}: ${[...who].join(', ')}` : name, sort: rail ? -1 : col };
+  }).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+}
+function renderProbeList() {
+  const sel = $('mpick'), spots = probeSpots();
+  S.spots = spots;
+  const which = S.moving === 'red' ? 'red' : 'black';
+  const cur = which === 'red' ? S.red : S.black;
+  const curKey = cur && (S.bench === 'tube' ? cur[0] : stripOf(...cur));
+  const html = `<option value="">Or pick a spot for the ${which} probe…</option>` + spots.map((sp, i) => `<option value="${i}" ${curKey && curKey === (S.bench === 'tube' ? sp.at[0] : stripOf(...sp.at)) ? 'selected' : ''}>${esc(sp.name)}</option>`).join('');
+  if (sel.innerHTML !== html) sel.innerHTML = html;
+}
+$('mpick').addEventListener('change', (e) => { const sp = S.spots?.[+e.target.value]; if (sp) setProbe(sp.at); });
 // What the meter says, for every mode.
 function showMeter(v) {
   const lcd = $('mread'), where = $('mwhere');
@@ -280,8 +323,8 @@ function showMeter(v) {
   lcd.textContent = v === null ? (S.red ? '– – –' : 'no probe') : (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)) + ' V';
   let msg, prompt = false;
   if (isSandbox() && S.tool !== 'meter') { msg = 'Choose the Meter tool, then tap a hole'; prompt = true; }
-  else if (S.moving === 'black') { msg = `Tap ${spot} to move the black probe`; prompt = true; }
-  else if (!S.red) { msg = `Tap ${spot} to place the red probe`; prompt = true; }
+  else if (S.moving === 'black') { msg = `Tap ${spot}, or pick from the list, to move the black probe`; prompt = true; }
+  else if (!S.red) { msg = `Tap ${spot}, or pick from the list, to place the red probe`; prompt = true; }
   else msg = `Red on ${holeName(S.red)}, black on ${holeName(S.black)}${S.bench === 'tube' && S.amp.bnow < 1 ? '. The amp is off.' : ''}`;
   if (where.textContent !== msg) { where.textContent = msg; where.classList.toggle('prompt', prompt); }
 }
@@ -336,10 +379,35 @@ function meterReading(t) {
   return nodeV(nodeOf(S.red), t) - nodeV(nodeOf(S.black), t);
 }
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2();
-let downAt = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (e.pointerType === 'mouse' ? 6 : 14)) return;
+// Tap detection. Phones differ in which events they deliver to a WebGL canvas
+// inside an embedded page, so listen for pointer, touch and click events on the
+// whole view and act on whichever arrives first for each tap.
+let downAt = null, lastTap = { t: 0, x: 0, y: 0 };
+const TAP_SLOP = { mouse: 6, pen: 14, touch: 16 };
+function tapAt(x, y, kind) {
+  const now = performance.now();
+  // The same tap reported a second way (touch, pointer and click all fire).
+  if (now - lastTap.t < 450 && Math.hypot(x - lastTap.x, y - lastTap.y) < 24) return;
+  lastTap = { t: now, x, y };
+  onTap({ clientX: x, clientY: y, pointerType: kind });
+}
+view.addEventListener('pointerdown', (e) => { if (e.isPrimary) downAt = { x: e.clientX, y: e.clientY, t: performance.now(), kind: e.pointerType }; }, true);
+view.addEventListener('pointerup', (e) => {
+  if (!e.isPrimary || !downAt || e.target.closest?.('#meter')) return;
+  if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) <= (TAP_SLOP[e.pointerType] ?? 14)) tapAt(e.clientX, e.clientY, e.pointerType || 'touch');
+  downAt = null;
+}, true);
+let touch0 = null;
+view.addEventListener('touchstart', (e) => { touch0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() } : null; }, { capture: true, passive: true });
+view.addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0];
+  if (!touch0 || !t || e.target.closest?.('#meter')) return;
+  if (Math.hypot(t.clientX - touch0.x, t.clientY - touch0.y) <= TAP_SLOP.touch && performance.now() - touch0.t < 700) tapAt(t.clientX, t.clientY, 'touch');
+  touch0 = null;
+}, { capture: true, passive: true });
+view.addEventListener('click', (e) => { if (e.target === renderer.domElement) tapAt(e.clientX, e.clientY, 'mouse'); }, true);
+
+function onTap(e) {
   aim(e);
   if (isSandbox() && S.tool !== 'meter') return sandboxClick(e);
   let h = null;
@@ -351,12 +419,14 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     const ho = p && holeAt(p);
     if (ho) h = [ho.row, ho.col];
   }
-  if (!h) return;
+  if (h) setProbe(h);
+}
+function setProbe(h) {
   if (S.moving === 'red') S.red = h; else { S.black = h; S.moving = 'red'; }
   S.meterSwing = null;
   placeProbes();
   logMeasurement();
-});
+}
 function aim(e) {
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -633,7 +703,7 @@ function place(it) {
   return true;
 }
 function afterEdit() {
-  saveBoard(); rebuild3D(); renderInspector(); updateGhost(); solve();
+  saveBoard(); rebuild3D(); renderInspector(); updateGhost(); renderProbeList(); solve();
 }
 
 function renderSandbox() {
