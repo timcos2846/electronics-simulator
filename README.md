@@ -35,7 +35,7 @@ Text lives in `content.js`; demos in `demos.js` use the textbook equations (and 
 `src/circuits/`: the track after "Meet the parts". 26 circuits in 8 groups, from one lamp loop to a
 whole phone: dividers and sensors, power supplies, switches, timers, amplifiers, logic, memory, ADC.
 Each page has the job it does, a schematic, a step-by-step walk through the circuit, a live demo, a
-deeper section, the key formula and a two-question check. The last page leads into the 555 lesson.
+deeper section, the key formula and a short check. The last page leads into the 555 lesson.
 
 - `content.js`: the text. `schematics.js`: SVG schematics (built on `../radio/draw.js`).
   `demos.js`: demos from textbook equations, not ngspice, so sliders respond instantly.

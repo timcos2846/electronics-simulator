@@ -33,8 +33,10 @@ export const TOPICS = [
     key: { formula: 'R = (V<sub>supply</sub> − V<sub>LED</sub>) ÷ I', note: 'Every loop needs something that limits the current. If the load does not do it, you must add something that does.' },
     where: ['The power light on nearly everything.', 'The heater string in old "All American Five" tube radios: five tubes in one loop, chosen so their heaters add up to about 120 V and limit the current together.', 'LED light bulbs, which use a circuit that holds the current steady instead of a resistor, because a resistor would waste too much power.'],
     check: [
+      { lv: 'remember', q: 'What is the resistor in series with an LED called?', opts: ['A current-limiting resistor', 'A voltage divider', 'A filament'], a: 0, why: 'It sets how much current the loop can carry, so the LED gets enough to glow and not enough to burn.' },
       { lv: 'understand', q: 'Why does an LED need a resistor when a lamp doesn\'t?', opts: ['LEDs need less voltage than any battery gives', 'Once an LED conducts, it does almost nothing to limit its own current', 'The resistor makes the LED brighter'], a: 1, why: 'The lamp\'s filament is its own resistor. The LED has very little resistance once it is on.' },
       { lv: 'apply', q: 'A 5 V supply, a 2 V LED, and you want about 10 mA. Which resistor?', opts: ['30 Ω', '300 Ω', '3 kΩ'], a: 1, why: '(5 − 2) ÷ 0.010 = 300 Ω. A 330 Ω resistor is the nearest common value above it.' },
+      { lv: 'analyze', q: 'A 9 V battery, a resistor marked 470 Ω and a red LED are in one loop. The LED barely glows. You measure 9 V at the battery, 1.8 V across the LED, 7.2 V across the resistor and 0.15 mA in the loop. What is wrong?', opts: ['The battery is weak', 'The LED is in backwards', 'The resistor is really about 47 kΩ'], a: 2, why: 'The battery reads a full 9 V, so it is not weak. Current is flowing and the LED has its normal 1.8 V, so it is the right way around. That leaves the resistor: 7.2 V ÷ 0.00015 A = 48,000 Ω, about a hundred times what the marking says.' },
     ],
   }),
   page('divider', 'First circuits', 'Voltage divider', 'volts out', 'Two resistors that make any smaller voltage you like.', {
@@ -60,8 +62,10 @@ export const TOPICS = [
     key: { formula: 'V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2)', note: 'The output depends on the ratio, not the values. The values decide how much current is wasted and how easily a load drags the output down.' },
     where: ['Volume and tone knobs: a potentiometer is a divider with a movable middle.', 'Bias networks that set a transistor\'s resting point.', 'Inside the 555: three equal resistors divide the supply into thirds.'],
     check: [
+      { lv: 'remember', q: 'Where do you take the output of a voltage divider?', opts: ['Across the battery', 'From the point between the two resistors', 'From the top of R1'], a: 1, why: 'The two resistors share the supply voltage, and the point between them sits at the divided voltage.' },
       { lv: 'apply', q: 'R1 = 3 kΩ on top, R2 = 1 kΩ on the bottom, 12 V supply. The output is…', opts: ['3 V', '4 V', '9 V'], a: 0, why: '12 × 1 ÷ (3 + 1) = 3 V. R2 is a quarter of the total, so it gets a quarter of the voltage.' },
       { lv: 'understand', q: 'You connect a motor to a divider\'s output and the voltage collapses. Why?', opts: ['Motors need AC', 'The motor\'s low resistance is in parallel with R2, so it changes the ratio', 'The battery is weak'], a: 1, why: 'The load becomes part of the divider. A motor has only a few ohms, so the bottom half almost vanishes.' },
+      { lv: 'analyze', q: 'A divider has two 10 kΩ resistors across 9 V, with nothing connected to its output. The output should be 4.5 V, but it reads 9 V. Which fault fits?', opts: ['R1 has broken inside, so no current can pass through it', 'R2 has broken inside, so no current can pass through it', 'Both resistors are 20 kΩ instead of 10 kΩ'], a: 1, why: 'With R2 broken, no current flows. No current through R1 means no voltage drop across it, so the output sits at the full 9 V. If R1 were broken, the output would be cut off from the battery and read 0 V. Two equal resistors of any value would still give 4.5 V.' },
     ],
   }),
   page('sensor', 'First circuits', 'Sensor circuits', 'volts per change', 'Turn light, heat or position into a voltage.', {
@@ -87,8 +91,10 @@ export const TOPICS = [
     key: { formula: 'Sensor + fixed resistor = voltage you can read', note: 'Pick a fixed resistor close to the sensor\'s value at the point you care about. That gives the biggest voltage change.' },
     where: ['Night lights and streetlights.', 'Digital thermometers, car engine temperature senders and 3D printer heads (thermistors).', 'Joysticks and throttle pedals (potentiometers).'],
     check: [
+      { lv: 'remember', q: 'More light falls on an LDR. Its resistance…', opts: ['Goes up', 'Stays the same', 'Goes down'], a: 2, why: 'An LDR falls from hundreds of kilohms in the dark to a few hundred ohms in bright light.' },
       { lv: 'understand', q: 'An LDR is the top half of a divider. The room gets darker. The output…', opts: ['Rises', 'Falls', 'Stays put'], a: 1, why: 'In the dark the LDR\'s resistance climbs, so it takes a bigger share of the voltage and leaves less at the output.' },
       { lv: 'apply', q: 'Your thermistor is 10 kΩ at room temperature, and that is what you want to measure. The best fixed resistor is about…', opts: ['100 Ω', '10 kΩ', '1 MΩ'], a: 1, why: 'Equal halves give the biggest change in voltage for each degree.' },
+      { lv: 'analyze', q: 'A light sensor has an LDR on top and a 10 kΩ resistor below, on 5 V. The output reads 0 V in the dark and still 0 V in bright light. You take the LDR out and test it: its resistance changes with light as it should. Which fault fits?', opts: ['The legs of the 10 kΩ resistor are touching, so current bypasses it', 'The 10 kΩ resistor has broken inside, so no current can pass through it', 'The LDR is worn out'], a: 0, why: 'The LDR passed its own test. With the 10 kΩ resistor bypassed, the output is joined straight to ground, so it reads 0 V whatever the light does. If that resistor had broken instead, nothing would pull the output down and it would sit near 5 V.' },
     ],
   }),
 
