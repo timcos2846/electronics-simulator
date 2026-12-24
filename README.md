@@ -1,10 +1,17 @@
-# Electronics simulator: step 1 prototype
+# Electronics simulator
 
-A browser 3D breadboard running a 555 blinker on ngspice (compiled to WebAssembly via
-`eecircuit-engine`), plus a 12AX7 tube stage solved by the same engine.
+An electronics teacher in the browser, from tubes to silicon. It has reading tracks with live demos,
+3D bench lessons with hidden faults to find, free-build sandboxes, and practice questions. The
+benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
+
+| Menu | What is there |
+| --- | --- |
+| Learn, breadboard and ICs | Meet the parts (17 pages), How circuits work (26 circuits), LED, RC and 555 bench lessons |
+| Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
+| Sandbox | A solderless breadboard, and a turret board for tube circuits |
 
 - `npm install`, then `npm run dev` to work on it, `npm run build` for `dist/`.
-- `src/sim/models.js`: LED, Koren 12AX7 and behavioural NE555 models (plain ngspice syntax).
+- `src/sim/models.js`: LED, Koren 12AX7 and behavioral NE555 models (plain ngspice syntax).
 - `src/sim/circuits.js`: netlist builders. `src/sim/engine.js`: engine wrapper.
 - `src/scene/breadboard.js`: Three.js board and parts. `src/main.js`: wiring, playback, UI.
 
@@ -13,8 +20,8 @@ steady-state part of the waveform is replayed in real time to drive the LED and 
 
 ## Start menu and sandbox
 
-The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and a tube track
-. `?go=sandbox-ic`, `?go=learn-ic` or `?go=learn-tube` skips the menu.
+The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and a tube track.
+`?go=sandbox-ic`, `?go=learn-ic` or `?go=learn-tube` skips the menu.
 
 - `src/sandbox/board.js`: the hand-built board (placement rules, undo, board checks, run length).
 - `src/sandbox/editor3d.js`: hover marker, connected-strip highlight, ghost parts, selection box.
@@ -25,8 +32,8 @@ The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and 
 
 `src/basics/`: the "Start here" entry on the Learn menu. One page per topic (voltage, current,
 E = I × R, series and parallel, power, AC and DC, resistor, capacitor, inductor, transformer, diode,
-LED, BJT, MOSFET, ICs, triode). Each has the real part beside its symbol, an everyday picture, a live
-demo, the key formula, where it shows up, a two-question check. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
+LED, BJT, MOSFET, ICs, triode, and how a breadboard works). Each has the real part beside its symbol, an everyday picture, a live
+demo, the key formula, where it shows up, a short check and a practice set. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.
 
@@ -42,6 +49,15 @@ deeper section, the key formula and a short check. The last page leads into the 
 - `src/basics/view.js` exports `createReader`, the page reader both tracks share.
 - `#circuits-<id>` or `?go=circuits&topic=<id>` opens a page.
 
+## Tube radios
+
+`src/radio/`: anatomy of an AM/FM tube radio, one block at a time, then restoring its power supply:
+safety, hot-chassis sets, continuity, winding checks, a dim-bulb power-up and nine faults to find.
+
+- `steps.js`: the text and steps. `schematic.js`, `psu.js`: the drawings, the meter model and the
+  faults. `view.js`: the panel, the meter and the safety blocks (no ohms on a live or charged radio).
+- `#radio-<step>` or `?go=radio&step=<step>` opens a step.
+
 ## Tube sandbox
 
 `?go=sandbox-tube`. A blank turret board: B+ bus, two free rows (A, B), ground bus, input and
@@ -51,7 +67,7 @@ electrolytics between any points (turrets take many leads).
 - `src/tubesandbox/model.js`: points, board, netlists (hot and cold operating points, a 6 V sine
   for the audio transfer curve, a 10 mV sine for small-signal gain) and teaching checks.
 - `src/tubesandbox/scene.js`: the chassis and parts in 3D.
-- Edits are refused while B+ is above 30 V: switch off and use the discharge tool first.
+- Edits are refused until B+ is below 1 V: switch off, unplug and use the discharge tool first.
 
 ## Lesson design
 

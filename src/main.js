@@ -130,10 +130,11 @@ const saveBoard = () => { try { localStorage.setItem(isTubeSb() ? 'bench.tubesan
 // Same marker calls for both sandboxes: holes on the breadboard, turrets on the chassis.
 const mk = { hover: (h) => (isTubeSb() ? tmarkers.hover(h) : markers.hover(h)), anchor: (h) => (isTubeSb() ? tmarkers.anchor(h) : markers.anchor(h)) };
 const spotLabel = (h) => (isTubeSb() ? pointLabel(h) : holeLabel(h));
-// High voltage: nothing on the chassis may be touched while B+ is live.
+// High voltage: nothing on the chassis may be touched until B+ is as good as gone.
+const SAFE_V = 1;
 function tubeLocked() {
-  if (!isTubeSb() || (!S.amp.power && S.amp.bnow <= 30)) return false;
-  flash(`Stop. B+ is at ${S.amp.bnow.toFixed(0)} V. ${S.amp.power ? 'Switch the amp off, then' : 'It is still charged:'} clip on the discharge tool and wait until B+ reads under 30 V before you touch the chassis.`, 'bad');
+  if (!isTubeSb() || (!S.amp.power && S.amp.bnow < SAFE_V)) return false;
+  flash(`Stop. B+ is at ${S.amp.bnow.toFixed(0)} V. ${S.amp.power ? 'Switch the amp off and unplug it, then' : 'It is still charged:'} clip on the discharge tool and wait until B+ reads 0 V before you touch the chassis.`, 'bad');
   return true;
 }
 
@@ -584,9 +585,9 @@ function renderKnobs() {
 }
 $('knobs').addEventListener('change', (e) => {
   const ref = e.target.dataset.ref; if (!ref) return;
-  if (S.bench === 'tube' && (S.amp.power || S.amp.bnow > 30)) {
+  if (S.bench === 'tube' && (S.amp.power || S.amp.bnow >= SAFE_V)) {
     e.target.value = S.values[ref];
-    flash(`Stop. B+ is at ${S.amp.bnow.toFixed(0)} V. ${S.amp.power ? 'Switch the amp off, then' : 'Still charged:'} clip on the discharge tool and wait until B+ reads under 30 V before you touch the chassis.`, 'bad');
+    flash(`Stop. B+ is at ${S.amp.bnow.toFixed(0)} V. ${S.amp.power ? 'Switch the amp off and unplug it, then' : 'Still charged:'} clip on the discharge tool and wait until B+ reads 0 V before you touch the chassis.`, 'bad');
     return;
   }
   flash('');
@@ -765,12 +766,12 @@ function checkMeasure(v) {
 // ---------- sandbox building ----------
 const TOOL_HINT = {
   wire: 'Click the hole for one end, then the hole for the other end. The green strip shows holes that are already joined inside the board, so a wire is only needed between strips.',
-  R: 'Click a hole for each leg. Resistors work either way round. Put the legs in different strips, or the resistor is bypassed.',
-  C: 'Click the hole for the + leg first, then the − leg (the striped side). Electrolytic capacitors only go one way round.',
+  R: 'Click a hole for each leg. Resistors work either way around. Put the legs in different strips, or the resistor is bypassed.',
+  C: 'Click the hole for the + leg first, then the − leg (the striped side). Electrolytic capacitors only go in one way.',
   LED: 'Click the hole for the long leg first (+, anode), then the short leg (−, cathode). Always put a resistor in series.',
-  555: 'Tap any hole in the column where pin 1 should go. The chip straddles the centre gap: pins 1 to 4 along row e, pins 8 to 5 along row f.',
+  555: 'Tap any hole in the column where pin 1 should go. The chip straddles the center gap: pins 1 to 4 along row e, pins 8 to 5 along row f.',
   meter: 'Tap any hole to move the red probe. To move the black probe, tap Black on the meter first. The scope shows the red probe over time.',
-  select: 'Click a part or wire to change its value, flip it round or remove it. Delete removes the selected part.',
+  select: 'Click a part or wire to change its value, flip it or remove it. Delete removes the selected part.',
 };
 const NAME = { wire: 'wire', R: 'resistor', C: 'capacitor', LED: 'LED', 555: '555 timer', film: 'film capacitor', elyt: 'electrolytic capacitor' };
 const TOOLS = { ic: ['wire', 'R', 'C', 'LED', '555', 'meter', 'select'], tube: ['wire', 'R', 'film', 'elyt', 'meter', 'select'] };
@@ -781,7 +782,7 @@ const TUBE_HINT = {
   film: 'Film capacitors pass the signal and block DC. Use one between a plate and the next grid or the output: 22 nF is classic.',
   elyt: 'Tap the + end first, then −. A 22 µF electrolytic across the cathode resistor (+ on the cathode side) raises the gain.',
   meter: 'Tap any turret or socket lug to move the red probe. The black probe starts on ground. Switch the amp on to read live voltages.',
-  select: 'Tap a part or wire to change its value, flip it round or remove it. The amp must be off and discharged first.',
+  select: 'Tap a part or wire to change its value, flip it or remove it. The amp must be unplugged and discharged first.',
 };
 const fmtCap = (c) => (c < 1e-6 ? +(c * 1e9).toFixed(1) + ' nF' : +(c * 1e6).toFixed(2) + ' µF');
 const autoColor = (a, b) => ([a, b].some((h) => h[0].endsWith('-')) ? 'black' : [a, b].some((h) => h[0].endsWith('+')) ? 'red' : 'yellow');
@@ -861,7 +862,7 @@ function renderSandbox() {
   const mode = isTubeSb() ? 'tube' : 'ic';
   const toolHtml = TOOLS[mode].map((t) => `<button data-tool="${t}" aria-pressed="${t === S.tool}">${TOOL_LABEL[t]}</button>`).join('');
   if ($('tools').dataset.mode !== mode) { $('tools').innerHTML = toolHtml; $('tools').dataset.mode = mode; renderExamples(); }
-  $('sbIntro').textContent = isTubeSb() ? `Wire your own tube circuit on the turret board. B+ is ${S.values.bplus} V: switch on to hear it, and switch off and discharge before you change anything.` : 'Build anything on the board. The 9 V battery feeds the top rails. Every part you place is solved by ngspice as you go.';
+  $('sbIntro').textContent = isTubeSb() ? `Wire your own tube circuit on the turret board. B+ is ${S.values.bplus} V: switch on to hear it. Switch off, unplug and discharge before you change anything.` : 'Build anything on the board. The 9 V battery feeds the top rails. Every part you place is solved by ngspice as you go.';
   for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.tool === S.tool);
   document.body.classList.toggle('meteroff', S.tool !== 'meter');
   const sel = (id, label, opts, cur, fmt) => `<label for="${id}">${label}</label><select id="${id}">${opts.map((o) => `<option value="${o}" ${o === cur ? 'selected' : ''}>${esc(fmt(o))}</option>`).join('')}</select>`;
@@ -870,7 +871,7 @@ function renderSandbox() {
     $('toolOpts').innerHTML = t === 'R' ? sel('optTR', 'Value for new resistors', TR_VALUES, S.opts.TR, fmtR)
       : t === 'film' ? sel('optF', 'Value for new film caps', FILM_VALUES, S.opts.film, fmtCap)
       : t === 'elyt' ? sel('optE', 'Value for new electrolytics', ELYT_VALUES, S.opts.elyt, fmtCap)
-      : t === 'wire' ? sel('optTW', 'Wire colour', ['auto', ...Object.keys(TWIRE)], S.opts.tcolor, (c) => (c === 'auto' ? 'Automatic (red to B+, black to ground)' : c[0].toUpperCase() + c.slice(1))) : '';
+      : t === 'wire' ? sel('optTW', 'Wire color', ['auto', ...Object.keys(TWIRE)], S.opts.tcolor, (c) => (c === 'auto' ? 'Automatic (red to B+, black to ground)' : c[0].toUpperCase() + c.slice(1))) : '';
     let hint = TUBE_HINT[t];
     if (S.pending) hint = `First lead on ${pointLabel(S.pending)}. Now tap where the other ${t === 'elyt' ? 'lead (−)' : t === 'wire' ? 'end' : 'lead'} goes. Tap the same turret again or press Esc to cancel.`;
     $('toolHint').textContent = hint;
@@ -881,7 +882,7 @@ function renderSandbox() {
   }
   $('toolOpts').innerHTML = t === 'R' ? sel('optR', 'Value for new resistors', R_VALUES, S.opts.R, fmtR)
     : t === 'C' ? sel('optC', 'Value for new capacitors', C_VALUES, S.opts.C, (c) => +(c * 1e6).toFixed(2) + ' µF')
-    : t === 'wire' ? sel('optW', 'Wire colour', ['auto', ...Object.keys(WIRE_COLORS)], S.opts.color, (c) => (c === 'auto' ? 'Automatic (red to +, black to −)' : c[0].toUpperCase() + c.slice(1))) : '';
+    : t === 'wire' ? sel('optW', 'Wire color', ['auto', ...Object.keys(WIRE_COLORS)], S.opts.color, (c) => (c === 'auto' ? 'Automatic (red to +, black to −)' : c[0].toUpperCase() + c.slice(1))) : '';
   let hint = TOOL_HINT[t];
   if (S.pending) hint = `First lead in ${holeLabel(S.pending)}. Now click the hole for the other ${t === 'LED' ? 'leg (short leg, −)' : t === 'C' ? 'leg (−, striped side)' : t === 'wire' ? 'end' : 'leg'}. Click the same hole again or press Esc to cancel.`;
   $('toolHint').textContent = hint;
@@ -914,7 +915,7 @@ function renderInspector() {
       const va = nodeV(S.node(it.pins[0])), vb = nodeV(S.node(it.pins[1]));
       h += `<p style="margin:8px 0 0">Voltage across it now: <b>${(va - vb).toFixed(1)} V</b>${it.type === 'R' ? `, current ${(((va - vb) / it.value) * 1000).toFixed(2)} mA` : ''}</p>`;
     }
-    h += `<div class="row" style="margin-top:10px">${pol ? '<button class="btn ghost" data-act="flip">Flip round</button>' : ''}<button class="btn ghost" data-act="remove">Remove</button></div>`;
+    h += `<div class="row" style="margin-top:10px">${pol ? '<button class="btn ghost" data-act="flip">Flip</button>' : ''}<button class="btn ghost" data-act="remove">Remove</button></div>`;
     $('inspector').innerHTML = h;
     return;
   }
@@ -925,7 +926,7 @@ function renderInspector() {
   if (it.type === 'C') h += `<label for="insV">Value</label><select id="insV">${C_VALUES.map((o) => `<option value="${o}" ${o === it.value ? 'selected' : ''}>${+(o * 1e6).toFixed(2)} µF</option>`).join('')}</select>`;
   const live = S.result && it.type === 'LED' && ledCurrent(S.result, it.ref);
   if (live) h += `<p style="margin:8px 0 0">Current now: <b id="insI">–</b></p>`;
-  h += `<div class="row" style="margin-top:10px">${it.type === 'LED' || it.type === 'C' ? '<button class="btn ghost" data-act="flip">Flip round</button>' : ''}${burned ? '<button class="btn" data-act="replace">Replace</button>' : ''}<button class="btn ghost" data-act="remove">Remove</button></div>`;
+  h += `<div class="row" style="margin-top:10px">${it.type === 'LED' || it.type === 'C' ? '<button class="btn ghost" data-act="flip">Flip</button>' : ''}${burned ? '<button class="btn" data-act="replace">Replace</button>' : ''}<button class="btn ghost" data-act="remove">Remove</button></div>`;
   $('inspector').innerHTML = h;
 }
 $('inspector').addEventListener('change', (e) => {
@@ -952,7 +953,7 @@ $('example').addEventListener('change', (e) => {
   if (isTubeSb()) {
     const x = TUBE_EXAMPLES[e.target.value]; e.target.value = ''; if (!x || tubeLocked()) return;
     tboard.load(x.items); S.selected = null; selection.show(null);
-    flash(`Loaded ${x.title.toLowerCase()}. Switch on and press Play to hear it, then switch off, discharge and change it however you like. Undo brings back your own board.`, 'good');
+    flash(`Loaded ${x.title.toLowerCase()}. Switch on and press Play to hear it, then switch off, unplug, discharge and change it however you like. Undo brings back your own board.`, 'good');
     afterEdit(); renderSandbox(); return;
   }
   const L = LESSONS.find((l) => l.id === e.target.value); e.target.value = ''; if (!L) return;
@@ -1008,7 +1009,7 @@ function sandboxContext() {
   const def = board.def();
   return {
     mode: 'Free-build sandbox. The student placed every part and wire themselves. Help them get their own circuit working; explain, do not rebuild it for them.',
-    supply: '9 V battery: + to the top + rail (red), − to the top − rail (blue). Bottom rails are separate unless wired. Each column has two 5-hole strips, a-e and f-j, split by the centre gap.',
+    supply: '9 V battery: + to the top + rail (red), − to the top − rail (blue). Bottom rails are separate unless wired. Each column has two 5-hole strips, a-e and f-j, split by the center gap.',
     parts: board.items.map((it) => it.type === '555' ? `${it.ref}: NE555, pin 1 at e${it.col} (pins 1-4 along row e, 8-5 along row f)` : `${it.ref}: ${it.type === 'wire' ? 'wire' : it.type === 'R' ? fmtR(it.value) + ' resistor' : it.type === 'C' ? +(it.value * 1e6).toFixed(2) + ' µF electrolytic (+ leg first)' : 'red LED (anode first)'} from ${holeLabel(it.pins[0])} to ${holeLabel(it.pins[1])}${S.values[it.ref + '.burned'] ? ' (burned out)' : ''}`),
     spiceNetlist: sandboxNetlist(def, S.values).netlist.split('\n').filter((l) => !l.startsWith('.subckt') && !/^[BRS]\w* .*(gnd|ctl|q|oi)/.test(l)).slice(0, 60).join('\n'),
     boardChecks: S.checks.map((c) => c.text),
@@ -1019,7 +1020,7 @@ function sandboxContext() {
 }
 function tubeSandboxContext() {
   return {
-    mode: 'Free-build tube sandbox on a turret board. The student wired every part themselves. Help them get their own amp working and explain why; do not rebuild it for them. Always reinforce high-voltage habits: switch off, discharge, measure before touching.',
+    mode: 'Free-build tube sandbox on a turret board. The student wired every part themselves. Help them get their own amp working and explain why; do not rebuild it for them. Always reinforce high-voltage habits: switch off, unplug, discharge, measure B+ near 0 V before touching.',
     supply: `B+ bus ${S.values.bplus} V (lethal in real life), ground bus, input jack IN (guitar), output jack OUT (1 MΩ load). One 12AX7: two triodes V1a and V1b; their plate, grid and cathode lugs are wiring points.`,
     amp: `Amp is ${S.amp.power ? 'ON' : 'OFF'}, warmth ${(S.amp.heat * 100).toFixed(0)}%, B+ now ${S.amp.bnow.toFixed(0)} V`,
     parts: tboard.items.map((it) => `${it.ref}: ${it.type === 'wire' ? 'wire' : it.type === 'R' ? fmtR(it.value) + ' resistor' : fmtCap(it.value) + ' ' + typeName(it.type)} from ${pointLabel(it.pins[0])} to ${pointLabel(it.pins[1])}`),
@@ -1034,7 +1035,7 @@ function tutorContext() {
   if (isTubeSb()) return tubeSandboxContext();
   if (isSandbox()) return sandboxContext();
   const L = S.lesson, st = L.steps[S.si];
-  const parts = S.bench === 'tube' ? [`Two-stage 12AX7 preamp: B+ ${S.values.bplus} V, plate resistors 100 kΩ, V1a cathode resistor ${fmtR(S.values.rk1)} bypassed by 22 µF, V1b cathode 1.5 kΩ bypassed, 22 nF coupling caps, 1 MΩ volume pot at ${Math.round(S.amp.vol * 10)}/10`, `Amp is ${S.amp.power ? 'ON' : 'OFF'}, tube warmth ${(S.amp.heat * 100).toFixed(0)}%, B+ now ${S.amp.bnow.toFixed(0)} V`] : L.circuit.parts.map((p) => p.type === '555' ? 'U1: NE555 timer' : `${p.ref}: ${p.type === 'R' ? fmtR(S.values[p.ref]) + ' resistor' : p.type === 'C' ? (S.values[p.ref] * 1e6).toFixed(1) + ' µF capacitor (as labelled)' : 'red LED'}${S.values[p.ref + '.burned'] ? ' (burned out)' : ''}`);
+  const parts = S.bench === 'tube' ? [`Two-stage 12AX7 preamp: B+ ${S.values.bplus} V, plate resistors 100 kΩ, V1a cathode resistor ${fmtR(S.values.rk1)} bypassed by 22 µF, V1b cathode 1.5 kΩ bypassed, 22 nF coupling caps, 1 MΩ volume pot at ${Math.round(S.amp.vol * 10)}/10`, `Amp is ${S.amp.power ? 'ON' : 'OFF'}, tube warmth ${(S.amp.heat * 100).toFixed(0)}%, B+ now ${S.amp.bnow.toFixed(0)} V`] : L.circuit.parts.map((p) => p.type === '555' ? 'U1: NE555 timer' : `${p.ref}: ${p.type === 'R' ? fmtR(S.values[p.ref]) + ' resistor' : p.type === 'C' ? (S.values[p.ref] * 1e6).toFixed(1) + ' µF capacitor (as labeled)' : 'red LED'}${S.values[p.ref + '.burned'] ? ' (burned out)' : ''}`);
   const ctx = {
     lesson: L.title, step: `${KIND_LABEL[st.kind] || st.title}: ${st.text}`, supply: S.bench === 'tube' ? `${S.values.bplus} V B+ (lethal)` : `${S.values.vcc} V battery`, parts,
     liveStats: S.bench === 'tube' ? 'use the student measurements' : Object.fromEntries(Object.entries(S.stats).map(([k, v]) => [k, Number.isFinite(v) ? +v.toFixed(3) : 'n/a'])),
@@ -1074,7 +1075,7 @@ const audioParams = () => ({ pickup: S.amp.pickup, vol: S.amp.vol, bypass: S.amp
 function setPower(on) {
   S.amp.power = on;
   if (on) S.amp.discharging = false;
-  $('power').textContent = on ? 'Switch off' : 'Switch on';
+  $('power').textContent = on ? 'Switch off and unplug' : 'Plug in and switch on';
   $('power').classList.toggle('on', on);
   $('discharge').disabled = on;
   S.built?.parts.setPower?.(on);
@@ -1103,7 +1104,7 @@ function stepAmp() {
   if (audio.playing && A.power && A.heat > 0.9 && !A.bypass) { if (!A.played) { A.played = true; evaluateGoal(); } }
   audio.set(audioParams());
   $('bnow').textContent = `B+ ${A.bnow.toFixed(0)} V`;
-  $('bnow').className = A.bnow > 30 ? 'danger' : 'safe';
+  $('bnow').className = A.bnow >= SAFE_V ? 'danger' : 'safe';
   if (S.lesson.steps[S.si].kind === 'goal') evaluateGoal();
 }
 

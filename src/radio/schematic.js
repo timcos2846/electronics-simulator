@@ -63,7 +63,7 @@ function am() {
   s += W('M240 390H290') + W('M240 450H290') + dot(240, 450) + G(240, 450) + dot(240, 420) + dot(240, 430);
   s += W('M240 420V420') ;
   s += W('M290 390H360V360H470');
-  s += T(40, 560, 'MW 520–1620 kHz   LW 150–350 kHz', 'c1', 'start') + T(40, 580, 'Wavechange switch S2 shown in the FM position', 'c3', 'start', 12);
+  s += T(40, 560, 'MW 520–1620 kHz   LW 150–350 kHz', 'c1', 'start') + T(40, 580, 'Band switch S2 shown in the FM position', 'c3', 'start', 12);
   return s;
 }
 
