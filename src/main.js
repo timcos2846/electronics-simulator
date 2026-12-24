@@ -16,6 +16,7 @@ import { Board, isHole, holeLabel, R_VALUES, C_VALUES, WIRE_COLORS, sandboxNetli
 import { makeMarkers, makeGhost, makeSelection, disposeTree } from './sandbox/editor3d.js';
 import { dipPins } from './circuit/netlist.js';
 import { createBasics } from './basics/view.js';
+import { createRadio } from './radio/view.js';
 import { ghostify } from './sandbox/editor3d.js';
 import { TubeBoard, POINTS, pointLabel, typeName, R_VALUES as TR_VALUES, FILM_VALUES, ELYT_VALUES, WIRE_COLORS as TWIRE, tubeSandboxNetlist, tubeChecks, transferCurve, smallGain, EXAMPLES as TUBE_EXAMPLES } from './tubesandbox/model.js';
 import { buildTubeSandbox, buildItem as buildTubeItem, makeTurretMarkers } from './tubesandbox/scene.js';
@@ -1133,9 +1134,11 @@ const basics = createBasics({
   },
   ask: { available: tutorAvailable, ask: askTutor },
 });
+const radio = createRadio({ onMenu: () => showMenu(true), ask: { available: tutorAvailable, ask: askTutor } });
 $('menu').addEventListener('click', async (e) => {
   const go = e.target.closest('button[data-go]')?.dataset.go; if (!go) return;
   showMenu(false);
+  if (go === 'radio') return radio.show(new URLSearchParams(location.search).get('step') || location.hash.match(/^#radio-([a-z0-9-]+)/)?.[1]);
   if (go === 'basics') return basics.show(new URLSearchParams(location.search).get('topic') || location.hash.match(/^#basics-([a-z0-9]+)/)?.[1]);
   const target = go === 'sandbox-ic' ? 'sb' : go === 'sandbox-tube' ? 'tsb' : LESSONS.findIndex((l) => (l.bench === 'tube') === (go === 'learn-tube'));
   try { await engineP; loadLesson(target); } catch { /* status already shows the error */ }
@@ -1144,7 +1147,7 @@ $('menu').addEventListener('click', async (e) => {
   S.lesson = LESSONS[0]; renderTabs();
   $('status').textContent = 'Loading the circuit solver (about 2.5 MB)…';
   engineP = startEngine();
-  const want = new URLSearchParams(location.search).get('go') || (location.hash.startsWith('#basics') ? 'basics' : null);
+  const want = new URLSearchParams(location.search).get('go') || (location.hash.startsWith('#basics') ? 'basics' : location.hash.startsWith('#radio') ? 'radio' : null);
   if (want) $('menu').querySelector(`[data-go="${want}"]`)?.click();
   else showMenu(true);
   try {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electronics bench prototype</title>
-<meta name="claude:search" content="A 3D electronics workbench with guided lessons. It starts with the basics (voltage, current, Ohm's law, and what a resistor, capacitor, inductor, transformer, diode, LED, transistor, MOSFET, chip and vacuum tube each do, with live demos). Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
+<meta name="claude:search" content="A 3D electronics workbench with guided lessons. It starts with the basics (voltage, current, Ohm's law, and what a resistor, capacitor, inductor, transformer, diode, LED, transistor, MOSFET, chip and vacuum tube each do, with live demos). Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A tube radio track reads a 1950s AM/FM radio schematic one block at a time, then restores its power supply: continuity checks, winding tests, a dim-bulb power-up and swapping a selenium rectifier for silicon diodes. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -125,6 +125,7 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
         <button class="btn" data-go="basics">Start here: meet the parts<small>Voltage, current, E = I × R, resistors, capacitors, inductors, transformers, diodes, transistors, chips, tubes, and how a breadboard works inside</small></button>
         <button class="btn" data-go="learn-ic">Breadboard and ICs<small>LEDs, capacitors, the 555 timer</small></button>
         <button class="btn" data-go="learn-tube">Tubes<small>12AX7 preamp, high-voltage safety, live audio</small></button>
+        <button class="btn" data-go="radio">Tube radios: anatomy and restoration<small>Read an AM/FM tube radio block by block, then restore its power supply</small></button>
       </section>
       <section class="mcard"><h2>Sandbox</h2><p class="muted">Free building. Place every part and wire yourself.</p>
         <button class="btn" data-go="sandbox-ic">Breadboard and ICs<small>Resistors, capacitors, LEDs, 555, wires</small></button>
