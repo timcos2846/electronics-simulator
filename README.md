@@ -52,3 +52,8 @@ electrolytics between any points (turrets take many leads).
   for the audio transfer curve, a 10 mV sine for small-signal gain) and teaching checks.
 - `src/tubesandbox/scene.js`: the chassis and parts in 3D.
 - Edits are refused while B+ is above 30 V: switch off and use the discharge tool first.
+
+## Lesson design
+
+Lessons follow the revised Bloom's taxonomy. `docs/lesson-process.md` has the process, and
+`npm run bloom` maps every question to a level and fails on new gaps.

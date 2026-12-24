@@ -33,8 +33,8 @@ export const TOPICS = [
     key: { formula: 'R = (V<sub>supply</sub> − V<sub>LED</sub>) ÷ I', note: 'Every loop needs something that limits the current. If the load does not do it, you must add something that does.' },
     where: ['The power light on nearly everything.', 'The heater string in old "All American Five" tube radios: five tubes in one loop, chosen so their heaters add up to about 120 V and limit the current together.', 'LED light bulbs, which use a circuit that holds the current steady instead of a resistor, because a resistor would waste too much power.'],
     check: [
-      { q: 'Why does an LED need a resistor when a lamp doesn\'t?', opts: ['LEDs need less voltage than any battery gives', 'Once an LED conducts, it does almost nothing to limit its own current', 'The resistor makes the LED brighter'], a: 1, why: 'The lamp\'s filament is its own resistor. The LED has very little resistance once it is on.' },
-      { q: 'A 5 V supply, a 2 V LED, and you want about 10 mA. Which resistor?', opts: ['30 Ω', '300 Ω', '3 kΩ'], a: 1, why: '(5 − 2) ÷ 0.010 = 300 Ω. A 330 Ω resistor is the nearest common value above it.' },
+      { lv: 'understand', q: 'Why does an LED need a resistor when a lamp doesn\'t?', opts: ['LEDs need less voltage than any battery gives', 'Once an LED conducts, it does almost nothing to limit its own current', 'The resistor makes the LED brighter'], a: 1, why: 'The lamp\'s filament is its own resistor. The LED has very little resistance once it is on.' },
+      { lv: 'apply', q: 'A 5 V supply, a 2 V LED, and you want about 10 mA. Which resistor?', opts: ['30 Ω', '300 Ω', '3 kΩ'], a: 1, why: '(5 − 2) ÷ 0.010 = 300 Ω. A 330 Ω resistor is the nearest common value above it.' },
     ],
   }),
   page('divider', 'First circuits', 'Voltage divider', 'volts out', 'Two resistors that make any smaller voltage you like.', {
@@ -60,8 +60,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2)', note: 'The output depends on the ratio, not the values. The values decide how much current is wasted and how easily a load drags the output down.' },
     where: ['Volume and tone knobs: a potentiometer is a divider with a movable middle.', 'Bias networks that set a transistor\'s resting point.', 'Inside the 555: three equal resistors divide the supply into thirds.'],
     check: [
-      { q: 'R1 = 3 kΩ on top, R2 = 1 kΩ on the bottom, 12 V supply. The output is…', opts: ['3 V', '4 V', '9 V'], a: 0, why: '12 × 1 ÷ (3 + 1) = 3 V. R2 is a quarter of the total, so it gets a quarter of the voltage.' },
-      { q: 'You connect a motor to a divider\'s output and the voltage collapses. Why?', opts: ['Motors need AC', 'The motor\'s low resistance is in parallel with R2, so it changes the ratio', 'The battery is weak'], a: 1, why: 'The load becomes part of the divider. A motor has only a few ohms, so the bottom half almost vanishes.' },
+      { lv: 'apply', q: 'R1 = 3 kΩ on top, R2 = 1 kΩ on the bottom, 12 V supply. The output is…', opts: ['3 V', '4 V', '9 V'], a: 0, why: '12 × 1 ÷ (3 + 1) = 3 V. R2 is a quarter of the total, so it gets a quarter of the voltage.' },
+      { lv: 'understand', q: 'You connect a motor to a divider\'s output and the voltage collapses. Why?', opts: ['Motors need AC', 'The motor\'s low resistance is in parallel with R2, so it changes the ratio', 'The battery is weak'], a: 1, why: 'The load becomes part of the divider. A motor has only a few ohms, so the bottom half almost vanishes.' },
     ],
   }),
   page('sensor', 'First circuits', 'Sensor circuits', 'volts per change', 'Turn light, heat or position into a voltage.', {
@@ -87,8 +87,8 @@ export const TOPICS = [
     key: { formula: 'Sensor + fixed resistor = voltage you can read', note: 'Pick a fixed resistor close to the sensor\'s value at the point you care about. That gives the biggest voltage change.' },
     where: ['Night lights and streetlights.', 'Digital thermometers, car engine temperature senders and 3D printer heads (thermistors).', 'Joysticks and throttle pedals (potentiometers).'],
     check: [
-      { q: 'An LDR is the top half of a divider. The room gets darker. The output…', opts: ['Rises', 'Falls', 'Stays put'], a: 1, why: 'In the dark the LDR\'s resistance climbs, so it takes a bigger share of the voltage and leaves less at the output.' },
-      { q: 'Your thermistor is 10 kΩ at room temperature, and that is what you want to measure. The best fixed resistor is about…', opts: ['100 Ω', '10 kΩ', '1 MΩ'], a: 1, why: 'Equal halves give the biggest change in voltage for each degree.' },
+      { lv: 'understand', q: 'An LDR is the top half of a divider. The room gets darker. The output…', opts: ['Rises', 'Falls', 'Stays put'], a: 1, why: 'In the dark the LDR\'s resistance climbs, so it takes a bigger share of the voltage and leaves less at the output.' },
+      { lv: 'apply', q: 'Your thermistor is 10 kΩ at room temperature, and that is what you want to measure. The best fixed resistor is about…', opts: ['100 Ω', '10 kΩ', '1 MΩ'], a: 1, why: 'Equal halves give the biggest change in voltage for each degree.' },
     ],
   }),
 
@@ -117,8 +117,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>out peak</sub> = 1.414 × V<sub>RMS</sub> − 1.4 V', note: 'For a silicon bridge. The output is always positive but still bumpy: it rises and falls 120 times a second on 60 Hz power.' },
     where: ['Every wall-powered device, from phone chargers to amplifiers.', 'The alternator in a car: three-phase AC through six diodes.', 'A crystal radio, where one diode recovers the sound from the radio wave.'],
     check: [
-      { q: 'How many diodes in a bridge conduct at any one moment?', opts: ['One', 'Two', 'All four'], a: 1, why: 'One brings current to the load and one takes it back. The other two block until the source reverses.' },
-      { q: 'A bridge rectifier runs on 60 Hz power. How many bumps per second come out?', opts: ['30', '60', '120'], a: 2, why: 'Each cycle has two halves and the bridge uses both, so 2 × 60 = 120.' },
+      { lv: 'understand', q: 'How many diodes in a bridge conduct at any one moment?', opts: ['One', 'Two', 'All four'], a: 1, why: 'One brings current to the load and one takes it back. The other two block until the source reverses.' },
+      { lv: 'apply', q: 'A bridge rectifier runs on 60 Hz power. How many bumps per second come out?', opts: ['30', '60', '120'], a: 2, why: 'Each cycle has two halves and the bridge uses both, so 2 × 60 = 120.' },
     ],
   }),
   page('smoothing', 'AC to DC', 'Smoothing with a capacitor', 'volts of ripple', 'A reservoir that fills on the bumps and feeds the gaps.', {
@@ -145,8 +145,8 @@ export const TOPICS = [
     key: { formula: 'ripple ≈ I ÷ (f × C)', note: 'I is the load current in amps, f is bumps per second (120 for a bridge on 60 Hz power) and C is in farads. Double the capacitor to halve the ripple.' },
     where: ['The large cans inside any amplifier or old radio.', 'Beside every chip, as a small 0.1 µF capacitor that does the same job for very fast changes.', 'Camera flashes, where a capacitor fills slowly and empties in a flash.'],
     check: [
-      { q: 'You double the load current and change nothing else. The ripple…', opts: ['Halves', 'Stays the same', 'Roughly doubles'], a: 2, why: 'The capacitor empties twice as fast between bumps, so it sags about twice as far.' },
-      { q: 'Between the peaks, where does the load\'s current come from?', opts: ['The capacitor', 'The diodes', 'The wall'], a: 0, why: 'The diodes are switched off between peaks. The capacitor feeds the load alone.' },
+      { lv: 'understand', q: 'You double the load current and change nothing else. The ripple…', opts: ['Halves', 'Stays the same', 'Roughly doubles'], a: 2, why: 'The capacitor empties twice as fast between bumps, so it sags about twice as far.' },
+      { lv: 'understand', q: 'Between the peaks, where does the load\'s current come from?', opts: ['The capacitor', 'The diodes', 'The wall'], a: 0, why: 'The diodes are switched off between peaks. The capacitor feeds the load alone.' },
     ],
   }),
   page('regulator', 'AC to DC', 'Linear regulator', 'volts, held steady', 'Holds the output at one exact voltage and burns off the extra.', {
@@ -174,8 +174,8 @@ export const TOPICS = [
     key: { formula: 'heat = (V<sub>in</sub> − V<sub>out</sub>) × I', note: 'Efficiency is simply V<sub>out</sub> ÷ V<sub>in</sub>. The closer the input is to the output, the cooler it runs, down to the dropout limit.' },
     where: ['Hobby circuits and Arduino boards powered from a wall adapter.', 'The final clean-up stage after a switching supply.', 'Guitar pedals and audio preamps, where low noise matters.'],
     check: [
-      { q: 'A linear regulator takes 9 V in, gives 5 V out, and the load draws 0.5 A. How much heat does it make?', opts: ['2 W', '2.5 W', '4.5 W'], a: 0, why: '(9 − 5) × 0.5 = 2 W. That is enough to need a heat sink.' },
-      { q: 'You feed a 7805 with 6 V. The output will be…', opts: ['5 V, as always', 'Below 5 V', '6 V'], a: 1, why: 'It needs about 2 V of headroom. With 6 V in it manages only about 4 V.' },
+      { lv: 'apply', q: 'A linear regulator takes 9 V in, gives 5 V out, and the load draws 0.5 A. How much heat does it make?', opts: ['2 W', '2.5 W', '4.5 W'], a: 0, why: '(9 − 5) × 0.5 = 2 W. That is enough to need a heat sink.' },
+      { lv: 'understand', q: 'You feed a 7805 with 6 V. The output will be…', opts: ['5 V, as always', 'Below 5 V', '6 V'], a: 1, why: 'It needs about 2 V of headroom. With 6 V in it manages only about 4 V.' },
     ],
   }),
 
@@ -204,8 +204,8 @@ export const TOPICS = [
     key: { formula: 'Coil load → flyback diode, always', note: 'Band (cathode) toward the + supply, so that it blocks normally and conducts only when the coil kicks.' },
     where: ['Relays, solenoids, motors, door locks and fuel injectors.', 'Any Arduino or Raspberry Pi project that drives something bigger than an LED.', 'Car ignition, where the spike is not a problem but the whole point.'],
     check: [
-      { q: 'What does the flyback diode do while the relay is switched on?', opts: ['Nothing: it blocks', 'Carries half the current', 'Lowers the coil voltage'], a: 0, why: 'It faces backwards to the supply, so it only conducts at the moment the coil kicks.' },
-      { q: 'Why can a tiny chip pin control a MOSFET carrying amps?', opts: ['The pin supplies the amps in short bursts', 'The gate is insulated and needs voltage, not steady current', 'MOSFETs make their own power'], a: 1, why: 'The load\'s current comes from the supply. The pin only has to charge the gate.' },
+      { lv: 'understand', q: 'What does the flyback diode do while the relay is switched on?', opts: ['Nothing: it blocks', 'Carries half the current', 'Lowers the coil voltage'], a: 0, why: 'It faces backwards to the supply, so it only conducts at the moment the coil kicks.' },
+      { lv: 'understand', q: 'Why can a tiny chip pin control a MOSFET carrying amps?', opts: ['The pin supplies the amps in short bursts', 'The gate is insulated and needs voltage, not steady current', 'MOSFETs make their own power'], a: 1, why: 'The load\'s current comes from the supply. The pin only has to charge the gate.' },
     ],
   }),
   page('pwm', 'Switching', 'PWM: dimming by blinking', 'duty cycle (%)', 'Switch fully on and off so fast that only the average matters.', {
@@ -232,8 +232,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>average</sub> = duty cycle × V<sub>supply</sub>', note: 'The switch is always fully on or fully off, so it stays cool. The load, or your eye, does the averaging.' },
     where: ['LED bulbs, phone screens and car dashboard lights.', 'Fan and motor speed controls, electric bikes and drones.', 'Class D audio amplifiers: PWM so fast that the speaker only follows the average, which is the music.'],
     check: [
-      { q: 'Why does a PWM switch waste so little power?', opts: ['It uses a low voltage', 'It is always either fully on or fully off', 'It recycles heat'], a: 1, why: 'Fully on means almost no voltage across it. Fully off means no current. Either way there is almost no heat.' },
-      { q: 'A 12 V supply is switched at 25 % duty cycle. The average voltage is…', opts: ['3 V', '9 V', '12 V'], a: 0, why: '0.25 × 12 = 3 V.' },
+      { lv: 'understand', q: 'Why does a PWM switch waste so little power?', opts: ['It uses a low voltage', 'It is always either fully on or fully off', 'It recycles heat'], a: 1, why: 'Fully on means almost no voltage across it. Fully off means no current. Either way there is almost no heat.' },
+      { lv: 'apply', q: 'A 12 V supply is switched at 25 % duty cycle. The average voltage is…', opts: ['3 V', '9 V', '12 V'], a: 0, why: '0.25 × 12 = 3 V.' },
     ],
   }),
   page('hbridge', 'Switching', 'H-bridge: forward and reverse', null, 'Four switches that can run a motor either way.', {
@@ -261,8 +261,8 @@ export const TOPICS = [
     key: { formula: 'Diagonal pairs only', note: 'One top and one bottom switch, on opposite sides. Two on the same side short out the supply.' },
     where: ['Robots, power windows, car seats and toy cars.', 'The buzzer in your phone.', 'Inverters and Class D audio amplifiers.'],
     check: [
-      { q: 'Which pair makes the motor run?', opts: ['Q1 and Q3', 'Q1 and Q4', 'Q1 and Q2'], a: 1, why: 'Top left and bottom right send current across the motor. Q1 with Q3 is a short circuit, and Q1 with Q2 only brakes.' },
-      { q: 'What is dead time for?', opts: ['Letting the motor cool', 'Making sure one switch is off before its partner on the same side turns on', 'Saving battery'], a: 1, why: 'Without the pause, both could be on for an instant and short the supply.' },
+      { lv: 'apply', q: 'Which pair makes the motor run?', opts: ['Q1 and Q3', 'Q1 and Q4', 'Q1 and Q2'], a: 1, why: 'Top left and bottom right send current across the motor. Q1 with Q3 is a short circuit, and Q1 with Q2 only brakes.' },
+      { lv: 'understand', q: 'What is dead time for?', opts: ['Letting the motor cool', 'Making sure one switch is off before its partner on the same side turns on', 'Saving battery'], a: 1, why: 'Without the pause, both could be on for an instant and short the supply.' },
     ],
   }),
   page('buck', 'Switching', 'Buck converter', 'volts out, about 90 % efficient', 'Steps voltage down without burning the difference.', {
@@ -290,8 +290,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>out</sub> = duty cycle × V<sub>in</sub>', note: 'True as long as the coil never runs empty. Nothing in the path is meant to burn power, which is why it stays cool.' },
     where: ['Beside every processor, turning battery voltage into about 1 V.', 'USB car chargers.', 'Cheap blue hobby modules based on the LM2596, which switches at 150 kHz.'],
     check: [
-      { q: 'While the switch is open, what keeps current flowing to the load?', opts: ['The battery', 'The energy stored in the inductor', 'The diode\'s own charge'], a: 1, why: 'The coil\'s magnetic field collapses and pushes current on around the loop through the diode.' },
-      { q: 'You need 3.3 V from 12 V. The duty cycle is about…', opts: ['28 %', '50 %', '72 %'], a: 0, why: '3.3 ÷ 12 = 0.275, or about 28 %.' },
+      { lv: 'understand', q: 'While the switch is open, what keeps current flowing to the load?', opts: ['The battery', 'The energy stored in the inductor', 'The diode\'s own charge'], a: 1, why: 'The coil\'s magnetic field collapses and pushes current on around the loop through the diode.' },
+      { lv: 'apply', q: 'You need 3.3 V from 12 V. The duty cycle is about…', opts: ['28 %', '50 %', '72 %'], a: 0, why: '3.3 ÷ 12 = 0.275, or about 28 %.' },
     ],
   }),
   page('charger', 'Switching', 'Inside a phone charger', null, 'Rectify, chop, transform, smooth, check.', {
@@ -319,8 +319,8 @@ export const TOPICS = [
     key: { formula: 'Higher frequency → smaller transformer', note: 'Each cycle carries less energy, so the core has less to store. That is the reason chargers shrank.' },
     where: ['Phone, tablet and laptop chargers.', 'TV sets, computer power supplies and LED bulbs.', 'Old TV sets, where a "flyback" transformer made over 20,000 V for the picture tube.'],
     check: [
-      { q: 'Why can the charger\'s transformer be so small?', opts: ['It runs at tens of thousands of cycles per second', 'It uses thinner wire', 'It only makes DC'], a: 0, why: 'Each cycle moves only a sliver of energy, so a tiny core is enough.' },
-      { q: 'How does the output side tell the wall side to adjust, without a wire between them?', opts: ['Radio', 'Light, through an optocoupler', 'It doesn\'t'], a: 1, why: 'An LED on one side shines on a light-sensitive transistor on the other.' },
+      { lv: 'understand', q: 'Why can the charger\'s transformer be so small?', opts: ['It runs at tens of thousands of cycles per second', 'It uses thinner wire', 'It only makes DC'], a: 0, why: 'Each cycle moves only a sliver of energy, so a tiny core is enough.' },
+      { lv: 'remember', q: 'How does the output side tell the wall side to adjust, without a wire between them?', opts: ['Radio', 'Light, through an optocoupler', 'It doesn\'t'], a: 1, why: 'An LED on one side shines on a light-sensitive transistor on the other.' },
     ],
   }),
 
@@ -349,8 +349,8 @@ export const TOPICS = [
     key: { formula: 'τ = R × C', note: '1 MΩ × 1 µF = 1 second. The supply voltage does not matter as long as the trip point is a fixed share of it.' },
     where: ['The delay before a car\'s dome light goes out.', 'Windshield wipers with an interval setting.', 'The reset circuit that holds a chip still until its supply has settled.'],
     check: [
-      { q: 'You double both R and C. The delay becomes…', opts: ['Twice as long', 'Four times as long', 'The same'], a: 1, why: 'τ is R × C, so doubling both multiplies it by 2 × 2 = 4.' },
-      { q: 'What turns an RC curve into a timer?', opts: ['A bigger battery', 'Something that reacts when the voltage reaches a set level', 'A second resistor'], a: 1, why: 'The curve only becomes a time once you decide which voltage counts as "now".' },
+      { lv: 'apply', q: 'You double both R and C. The delay becomes…', opts: ['Twice as long', 'Four times as long', 'The same'], a: 1, why: 'τ is R × C, so doubling both multiplies it by 2 × 2 = 4.' },
+      { lv: 'understand', q: 'What turns an RC curve into a timer?', opts: ['A bigger battery', 'Something that reacts when the voltage reaches a set level', 'A second resistor'], a: 1, why: 'The curve only becomes a time once you decide which voltage counts as "now".' },
     ],
   }),
   page('timer', 'Keeping time', 'The 555 timer', 'hertz', 'Fill, empty, repeat: the most famous timer chip.', {
@@ -377,8 +377,8 @@ export const TOPICS = [
     key: { formula: 'f = 1.44 ÷ ((Ra + 2Rb) × C)', note: 'The two trip points are fixed shares of the supply, so the speed hardly changes as the battery runs down.' },
     where: ['Flashers, toy sirens and metronomes.', 'Electronic kits, including many of the projects in beginner sets.', 'The blinker you build on the breadboard at the end of this track.'],
     check: [
-      { q: 'Between which two voltages does the capacitor swing on a 9 V supply?', opts: ['0 V and 9 V', '3 V and 6 V', '4 V and 5 V'], a: 1, why: 'One third and two thirds of the supply: 3 V and 6 V.' },
-      { q: 'You want the flasher to run at half the speed. You could…', opts: ['Double C', 'Halve C', 'Double the supply voltage'], a: 0, why: 'Twice the capacitance takes twice as long to fill and drain. The supply voltage has almost no effect.' },
+      { lv: 'remember', q: 'Between which two voltages does the capacitor swing on a 9 V supply?', opts: ['0 V and 9 V', '3 V and 6 V', '4 V and 5 V'], a: 1, why: 'One third and two thirds of the supply: 3 V and 6 V.' },
+      { lv: 'apply', q: 'You want the flasher to run at half the speed. You could…', opts: ['Double C', 'Halve C', 'Double the supply voltage'], a: 0, why: 'Twice the capacitance takes twice as long to fill and drain. The supply voltage has almost no effect.' },
     ],
   }),
   page('crystal', 'Keeping time', 'Crystals and frequency dividers', 'hertz', 'A sliver of quartz that keeps time to seconds a month.', {
@@ -405,8 +405,8 @@ export const TOPICS = [
     key: { formula: '32,768 ÷ 2<sup>15</sup> = 1', note: 'Start fast and precise, then divide. Dividing keeps the accuracy: if the crystal is off by 20 parts per million, so is the second.' },
     where: ['Watches, clocks and the clock inside your computer.', 'Every radio, phone and Wi-Fi device, which must hold their channel precisely.', 'Arduino boards: the small silver can marked 16.000 is the crystal.'],
     check: [
-      { q: 'How many ÷2 stages take 32,768 Hz down to 1 Hz?', opts: ['8', '15', '32,768'], a: 1, why: '2 multiplied by itself 15 times is 32,768.' },
-      { q: 'Why use a crystal instead of a 555 in a watch?', opts: ['It is brighter', 'Its frequency hardly changes with temperature or age', 'It needs no battery'], a: 1, why: 'Resistors and capacitors drift by percents. A crystal drifts by millionths.' },
+      { lv: 'apply', q: 'How many ÷2 stages take 32,768 Hz down to 1 Hz?', opts: ['8', '15', '32,768'], a: 1, why: '2 multiplied by itself 15 times is 32,768.' },
+      { lv: 'understand', q: 'Why use a crystal instead of a 555 in a watch?', opts: ['It is brighter', 'Its frequency hardly changes with temperature or age', 'It needs no battery'], a: 1, why: 'Resistors and capacitors drift by percents. A crystal drifts by millionths.' },
     ],
   }),
 
@@ -437,8 +437,8 @@ export const TOPICS = [
     key: { formula: 'gain ≈ −Rc ÷ Re', note: 'The minus sign means upside down. With Re in place, the gain is set by resistors instead of by the transistor.' },
     where: ['The first stage behind a microphone or guitar pickup.', 'Pocket transistor radios.', 'The same circuit with a tube: the 12AX7 stage on the tube bench.'],
     check: [
-      { q: 'Where does the extra power in the output come from?', opts: ['The input signal', 'The power supply', 'The capacitors'], a: 1, why: 'The transistor only steers. The energy comes from the supply.' },
-      { q: 'Rc = 10 kΩ and Re = 2 kΩ. The gain is about…', opts: ['× 5, upside down', '× 20', '× 0.2'], a: 0, why: '10 ÷ 2 = 5, and this circuit inverts.' },
+      { lv: 'understand', q: 'Where does the extra power in the output come from?', opts: ['The input signal', 'The power supply', 'The capacitors'], a: 1, why: 'The transistor only steers. The energy comes from the supply.' },
+      { lv: 'apply', q: 'Rc = 10 kΩ and Re = 2 kΩ. The gain is about…', opts: ['× 5, upside down', '× 20', '× 0.2'], a: 0, why: '10 ÷ 2 = 5, and this circuit inverts.' },
     ],
   }),
   page('feedback', 'Amplifying and comparing', 'Negative feedback', 'closed-loop gain', 'Give up some gain to get gain you can trust.', {
@@ -466,8 +466,8 @@ export const TOPICS = [
     key: { formula: 'gain = A ÷ (1 + A × B) ≈ 1 ÷ B', note: 'As long as A is huge, only B matters. And B can be two resistors that hardly change at all.' },
     where: ['Nearly every amplifier made since the 1930s.', 'Voltage regulators, buck converters and chargers.', 'Cruise control, thermostats and your own body temperature.'],
     check: [
-      { q: 'A is about 200,000 and B is 1/20. The gain with feedback is close to…', opts: ['200,000', '10,000', '20'], a: 2, why: '1 ÷ B = 20. The huge raw gain only makes that promise more exact.' },
-      { q: 'The amplifier warms up and its raw gain falls by 30 %. With strong feedback, the final gain…', opts: ['Falls by 30 %', 'Hardly changes', 'Rises'], a: 1, why: 'The final gain is set by the feedback resistors, not by the raw gain.' },
+      { lv: 'apply', q: 'A is about 200,000 and B is 1/20. The gain with feedback is close to…', opts: ['200,000', '10,000', '20'], a: 2, why: '1 ÷ B = 20. The huge raw gain only makes that promise more exact.' },
+      { lv: 'understand', q: 'The amplifier warms up and its raw gain falls by 30 %. With strong feedback, the final gain…', opts: ['Falls by 30 %', 'Hardly changes', 'Rises'], a: 1, why: 'The final gain is set by the feedback resistors, not by the raw gain.' },
     ],
   }),
   page('opamp', 'Amplifying and comparing', 'Op-amp circuits', 'gain', 'An amplifier chip that lets two resistors set the gain.', {
@@ -495,8 +495,8 @@ export const TOPICS = [
     key: { formula: 'inverting: gain = −Rf ÷ Rin', note: 'Non-inverting: gain = 1 + Rf ÷ Rin. In both cases two resistors decide, and the chip supplies the muscle.' },
     where: ['Guitar pedals, mixers and hi-fi preamps.', 'Scales, thermometers and medical monitors, where sensor signals are tiny.', 'Active filters and tone controls.'],
     check: [
-      { q: 'Inverting amplifier, Rin = 10 kΩ, Rf = 220 kΩ. The gain is…', opts: ['−22', '+23', '−0.045'], a: 0, why: '−220 ÷ 10 = −22.' },
-      { q: 'What is a virtual ground?', opts: ['A second ground wire', 'A point the op-amp holds at 0 V without a connection to ground', 'A broken connection'], a: 1, why: 'Feedback keeps the − input equal to the + input. If + is grounded, − sits at 0 V as well.' },
+      { lv: 'apply', q: 'Inverting amplifier, Rin = 10 kΩ, Rf = 220 kΩ. The gain is…', opts: ['−22', '+23', '−0.045'], a: 0, why: '−220 ÷ 10 = −22.' },
+      { lv: 'remember', q: 'What is a virtual ground?', opts: ['A second ground wire', 'A point the op-amp holds at 0 V without a connection to ground', 'A broken connection'], a: 1, why: 'Feedback keeps the − input equal to the + input. If + is grounded, − sits at 0 V as well.' },
     ],
   }),
   page('comparator', 'Amplifying and comparing', 'Comparator', 'high or low', 'Answers one question: which input is bigger?', {
@@ -522,8 +522,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>+</sub> > V<sub>−</sub> → high, otherwise low', note: 'No feedback, or positive feedback, makes a decision. Negative feedback makes an amplifier.' },
     where: ['Thermostats, battery protectors and smoke alarms.', 'Inside the 555: two comparators watch the capacitor.', 'Inside every analog-to-digital converter.'],
     check: [
-      { q: 'The + input is at 2.51 V and the − input at 2.50 V. The output is…', opts: ['About 0.01 V', 'High', 'Low'], a: 1, why: '+ is bigger, if only slightly, and the huge gain does the rest.' },
-      { q: 'What problem does hysteresis solve?', opts: ['Slow heating', 'Rapid on-off chatter near the set point', 'High power use'], a: 1, why: 'With two trip points, small noise can no longer flip the output back and forth.' },
+      { lv: 'apply', q: 'The + input is at 2.51 V and the − input at 2.50 V. The output is…', opts: ['About 0.01 V', 'High', 'Low'], a: 1, why: '+ is bigger, if only slightly, and the huge gain does the rest.' },
+      { lv: 'understand', q: 'What problem does hysteresis solve?', opts: ['Slow heating', 'Rapid on-off chatter near the set point', 'High power use'], a: 1, why: 'With two trip points, small noise can no longer flip the output back and forth.' },
     ],
   }),
 
@@ -552,8 +552,8 @@ export const TOPICS = [
     key: { formula: 'out = NOT in', note: 'One switch to +, one to ground, and never both at once. That is why a chip at rest uses almost no power.' },
     where: ['Inside every digital chip ever made with CMOS.', 'Cleaning up a slow or weak signal.', 'In a loop with itself: that makes oscillators and memory, as you will see shortly.'],
     check: [
-      { q: 'The input is 0. Which transistor is on?', opts: ['The P type on top', 'The N type on the bottom', 'Both'], a: 0, why: 'A P type turns on with a low gate, and it connects the output to the supply: a 1.' },
-      { q: 'When does a CMOS inverter use the most power?', opts: ['When it holds a 1', 'When it is changing', 'When it holds a 0'], a: 1, why: 'Holding still, one transistor is always off. Current flows during the change.' },
+      { lv: 'understand', q: 'The input is 0. Which transistor is on?', opts: ['The P type on top', 'The N type on the bottom', 'Both'], a: 0, why: 'A P type turns on with a low gate, and it connects the output to the supply: a 1.' },
+      { lv: 'understand', q: 'When does a CMOS inverter use the most power?', opts: ['When it holds a 1', 'When it is changing', 'When it holds a 0'], a: 1, why: 'Holding still, one transistor is always off. Current flows during the change.' },
     ],
   }),
   page('gates', 'Digital logic', 'Logic gates and the universal NAND', '0 or 1', 'Small circuits that make decisions, all built from one kind.', {
@@ -580,8 +580,8 @@ export const TOPICS = [
     key: { formula: 'NAND = 0 only when both inputs are 1', note: 'From that one rule you can build NOT, AND, OR, XOR and everything else in a computer.' },
     where: ['Every processor, phone, washing machine and traffic light.', 'Safety interlocks: run only if the guard is closed AND the button is held.', 'Minecraft redstone and other games, where players build the same gates.'],
     check: [
-      { q: 'A = 1 and B = 1. A NAND gate gives…', opts: ['0', '1', 'Neither'], a: 0, why: 'AND would give 1, and NAND is the opposite.' },
-      { q: 'How do you make a NOT gate from one NAND?', opts: ['You can\'t', 'Join its two inputs together', 'Turn it around'], a: 1, why: 'With both inputs equal, 1 and 1 give 0, and 0 and 0 give 1. That is NOT.' },
+      { lv: 'remember', q: 'A = 1 and B = 1. A NAND gate gives…', opts: ['0', '1', 'Neither'], a: 0, why: 'AND would give 1, and NAND is the opposite.' },
+      { lv: 'apply', q: 'How do you make a NOT gate from one NAND?', opts: ['You can\'t', 'Join its two inputs together', 'Turn it around'], a: 1, why: 'With both inputs equal, 1 and 1 give 0, and 0 and 0 give 1. That is NOT.' },
     ],
   }),
   page('adder', 'Digital logic', 'Adders: how circuits do math', 'binary', 'Two gates can add 1 + 1. Chain them and you can add anything.', {
@@ -609,8 +609,8 @@ export const TOPICS = [
     key: { formula: 'sum = A XOR B &nbsp; carry = A AND B', note: 'Arithmetic is just logic. Once you can add, you can subtract, multiply and compare.' },
     where: ['The ALU of every processor.', 'Graphics chips, which hold thousands of adders working side by side.', 'The 74HC283: a complete 4-bit adder on one chip.'],
     check: [
-      { q: '1 + 1 in a half adder gives…', opts: ['Sum 1, carry 0', 'Sum 0, carry 1', 'Sum 1, carry 1'], a: 1, why: 'In binary, 1 + 1 = 10: write 0 and carry 1.' },
-      { q: 'What does a full adder have that a half adder lacks?', opts: ['A memory', 'An input for the carry from the right', 'A clock'], a: 1, why: 'Without a carry input it could only handle the rightmost column.' },
+      { lv: 'apply', q: '1 + 1 in a half adder gives…', opts: ['Sum 1, carry 0', 'Sum 0, carry 1', 'Sum 1, carry 1'], a: 1, why: 'In binary, 1 + 1 = 10: write 0 and carry 1.' },
+      { lv: 'remember', q: 'What does a full adder have that a half adder lacks?', opts: ['A memory', 'An input for the carry from the right', 'A clock'], a: 1, why: 'Without a carry input it could only handle the rightmost column.' },
     ],
   }),
 
@@ -640,8 +640,8 @@ export const TOPICS = [
     key: { formula: 'even = remembers &nbsp; odd = oscillates', note: 'Go around the loop once. If the signal agrees with itself, it locks. If it contradicts itself, it never stops.' },
     where: ['Two-inverter loops: every bit of fast memory in a processor.', 'Ring oscillators: speed and temperature sensors inside chips, and the fast oscillator in many clock circuits.', 'The classic two-transistor LED flasher.'],
     check: [
-      { q: 'A ring has seven inverters. It will…', opts: ['Remember a bit', 'Oscillate', 'Do nothing'], a: 1, why: 'Seven is odd, so the signal always comes back as its opposite.' },
-      { q: 'What makes the two-inverter loop a memory?', opts: ['It has two stable states and stays in whichever one it is in', 'It stores charge in a capacitor', 'It has a clock'], a: 0, why: 'Each inverter holds the other in place, for as long as the power is on.' },
+      { lv: 'apply', q: 'A ring has seven inverters. It will…', opts: ['Remember a bit', 'Oscillate', 'Do nothing'], a: 1, why: 'Seven is odd, so the signal always comes back as its opposite.' },
+      { lv: 'understand', q: 'What makes the two-inverter loop a memory?', opts: ['It has two stable states and stays in whichever one it is in', 'It stores charge in a capacitor', 'It has a clock'], a: 0, why: 'Each inverter holds the other in place, for as long as the power is on.' },
     ],
   }),
   page('sram', 'Memory', 'The memory cell (SRAM)', '1 bit', 'Two inverters and two doors: six transistors that hold one bit.', {
@@ -668,8 +668,8 @@ export const TOPICS = [
     key: { formula: '2 inverters + 2 doors = 6 transistors = 1 bit', note: 'The loop holds the bit. The doors let you read or replace it. It lasts only as long as the power.' },
     where: ['Cache memory in every processor.', 'The working memory of small microcontrollers. An Arduino Uno has 2 kilobytes.', 'Old game cartridges, where a coin cell kept an SRAM chip alive to save your progress.'],
     check: [
-      { q: 'The word line is 0 and you change the bit line. The stored bit…', opts: ['Changes too', 'Stays the same', 'Is erased'], a: 1, why: 'The doors are closed, so the bit line is not connected to the cell.' },
-      { q: 'You cut the power to an SRAM chip. Its contents…', opts: ['Are saved', 'Are lost', 'Fade over a few days'], a: 1, why: 'The loop only holds while the inverters have power.' },
+      { lv: 'understand', q: 'The word line is 0 and you change the bit line. The stored bit…', opts: ['Changes too', 'Stays the same', 'Is erased'], a: 1, why: 'The doors are closed, so the bit line is not connected to the cell.' },
+      { lv: 'remember', q: 'You cut the power to an SRAM chip. Its contents…', opts: ['Are saved', 'Are lost', 'Fade over a few days'], a: 1, why: 'The loop only holds while the inverters have power.' },
     ],
   }),
   page('flipflop', 'Memory', 'Flip-flops', '1 bit per clock tick', 'A memory that only listens at the tick of a clock.', {
@@ -697,8 +697,8 @@ export const TOPICS = [
     key: { formula: 'On the rising edge: Q copies D', note: 'At every other moment, Q holds. That is what lets billions of transistors move in step.' },
     where: ['The registers and pipelines of every processor.', 'Counters and frequency dividers in clocks and radios.', 'A push-on, push-off button: each press flips the stored bit.'],
     check: [
-      { q: 'D changes from 0 to 1 while the clock sits high. Q…', opts: ['Changes at once', 'Holds until the next rising edge', 'Goes to half voltage'], a: 1, why: 'It only looks at D at the instant the clock rises.' },
-      { q: 'A flip-flop with Q̄ wired back to D is given 1,000 Hz. Q runs at…', opts: ['500 Hz', '1,000 Hz', '2,000 Hz'], a: 0, why: 'It flips once per tick, and a full cycle needs two flips.' },
+      { lv: 'apply', q: 'D changes from 0 to 1 while the clock sits high. Q…', opts: ['Changes at once', 'Holds until the next rising edge', 'Goes to half voltage'], a: 1, why: 'It only looks at D at the instant the clock rises.' },
+      { lv: 'apply', q: 'A flip-flop with Q̄ wired back to D is given 1,000 Hz. Q runs at…', opts: ['500 Hz', '1,000 Hz', '2,000 Hz'], a: 0, why: 'It flips once per tick, and a full cycle needs two flips.' },
     ],
   }),
 
@@ -728,8 +728,8 @@ export const TOPICS = [
     key: { formula: 'step = range ÷ 2<sup>bits</sup>', note: 'Every extra bit halves the step and costs just one more question.' },
     where: ['Microphone inputs, digital scales, thermometers and multimeters.', 'The analog pins of an Arduino.', 'Digital cameras, which convert millions of tiny voltages for every picture.'],
     check: [
-      { q: 'How many questions does a 10-bit converter of this kind ask?', opts: ['10', '100', '1,024'], a: 0, why: 'One question per bit. Halving ten times is enough to sort out 1,024 steps.' },
-      { q: 'A signal of 1 V, with a 5 V range. The first bit is…', opts: ['1', '0', 'Not possible to say'], a: 1, why: 'The first guess is 2.5 V. The signal is below it, so the bit is 0.' },
+      { lv: 'remember', q: 'How many questions does a 10-bit converter of this kind ask?', opts: ['10', '100', '1,024'], a: 0, why: 'One question per bit. Halving ten times is enough to sort out 1,024 steps.' },
+      { lv: 'apply', q: 'A signal of 1 V, with a 5 V range. The first bit is…', opts: ['1', '0', 'Not possible to say'], a: 1, why: 'The first guess is 2.5 V. The signal is below it, so the bit is 0.' },
     ],
   }),
   page('device', 'Everything together', 'The whole phone', null, 'Every circuit you have met, working in one device.', {
@@ -757,8 +757,8 @@ export const TOPICS = [
     key: { formula: 'Few parts → a couple of dozen circuits → everything', note: 'When a schematic looks overwhelming, look for one block you recognize and start there.' },
     where: ['Everything with a battery or a plug.'],
     check: [
-      { q: 'A wire runs from a circuit\'s output back to its input and the signal comes back upside down, instantly. The circuit is most likely…', opts: ['An amplifier kept steady by negative feedback', 'A memory', 'A rectifier'], a: 0, why: 'Feedback that pushes back steadies. Feedback that agrees remembers. Feedback that contradicts after a delay oscillates.' },
-      { q: 'You open an unfamiliar schematic. What do you look for first?', opts: ['The biggest chip', 'The power supply', 'The LEDs'], a: 1, why: 'Nothing works without power, and tracing it shows you how the blocks are divided.' },
+      { lv: 'analyze', q: 'A wire runs from a circuit\'s output back to its input and the signal comes back upside down, instantly. The circuit is most likely…', opts: ['An amplifier kept steady by negative feedback', 'A memory', 'A rectifier'], a: 0, why: 'Feedback that pushes back steadies. Feedback that agrees remembers. Feedback that contradicts after a delay oscillates.' },
+      { lv: 'remember', q: 'You open an unfamiliar schematic. What do you look for first?', opts: ['The biggest chip', 'The power supply', 'The LEDs'], a: 1, why: 'Nothing works without power, and tracing it shows you how the blocks are divided.' },
     ],
   }),
 ];
