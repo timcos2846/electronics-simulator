@@ -30,6 +30,18 @@ demo, the key formula, where it shows up, a two-question check. The footer alway
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.
 
+## How circuits work (the building blocks)
+
+`src/circuits/`: the track after "Meet the parts". 26 circuits in 8 groups, from one lamp loop to a
+whole phone: dividers and sensors, power supplies, switches, timers, amplifiers, logic, memory, ADC.
+Each page has the job it does, a schematic, a step-by-step walk through the circuit, a live demo, a
+deeper section, the key formula and a two-question check. The last page leads into the 555 lesson.
+
+- `content.js`: the text. `schematics.js`: SVG schematics (built on `../radio/draw.js`).
+  `demos.js`: demos from textbook equations, not ngspice, so sliders respond instantly.
+- `src/basics/view.js` exports `createReader`, the page reader both tracks share.
+- `#circuits-<id>` or `?go=circuits&topic=<id>` opens a page.
+
 ## Tube sandbox
 
 `?go=sandbox-tube`. A blank turret board: B+ bus, two free rows (A, B), ground bus, input and

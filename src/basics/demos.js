@@ -648,4 +648,6 @@ const DEMOS = {
   },
 };
 
+// Shared with the "How circuits work" demos.
+export { slider, range, decades, seg, bindSeg, readout, fit, plot, legend, INK, MUTE, LINE, ACC, GOOD, BAD, BLUE };
 export function makeDemo(cfg) { return DEMOS[cfg.kind](cfg); }
