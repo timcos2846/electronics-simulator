@@ -166,6 +166,7 @@ export function createRadio({ onMenu, ask }) {
     if (m.mode === 'ohm') {
       if (r.power !== 'off') return { text: 'STOP', v: null, warn: 'The radio is powered. Never measure resistance on a live circuit: unplug it first.' };
       if (r.gen) return { text: 'STOP', v: null, warn: 'Disconnect the signal generator before measuring resistance.' };
+      if (!r.discharged && r.residual >= 1) return { text: 'STOP', v: null, warn: 'The filter capacitors are still charged. Measuring resistance now gives a false reading and can wreck the meter. Discharge them, then check for 0 V on DC volts.' };
       const R = ohms(r, m.red, m.black), shown = Number.isFinite(R) ? R + 0.1 : R;
       return { text: fmtOhm(shown), v: R };
     }
@@ -258,9 +259,9 @@ export function createRadio({ onMenu, ask }) {
       case 'find': return `<div class="rfind"></div><p class="fb findfb" aria-live="polite"></p>`;
       case 'table': return `<table class="rtable"><thead><tr><th>Measure</th><th>Expect</th><th>You read</th></tr></thead><tbody></tbody></table>`;
       case 'number': return `<div class="rnum"><p>${esc(st.number.q)}</p><div class="numrow"><input type="number" inputmode="decimal" step="any" aria-label="Your answer"><span>${esc(st.number.unit)}</span><button type="button" class="btn" data-act="num">Check</button></div><p class="fb numfb"></p></div>`;
-      case 'fit': return `<button type="button" class="btn wide" data-act="fit">Fit silicon diodes (4 × 1N4007)</button><p class="rnote fitnote"></p>`;
+      case 'fit': return `<button type="button" class="btn wide" data-act="fit">Install silicon diodes (4 × 1N4007)</button><p class="rnote fitnote"></p>`;
       case 'calc': return `<div class="rcalc">${[['dv', 'How many volts too high? (261 − 250)', 'V'], ['r', 'R = E ÷ I = 11 V ÷ 0.06 A', 'Ω'], ['p', 'P = V × I = 11 V × 0.06 A', 'W']].map(([k, l, u]) => `<div class="rnum" data-k="${k}"><p>${l}</p><div class="numrow"><input type="number" inputmode="decimal" step="any" aria-label="${esc(l)}"><span>${u}</span><button type="button" class="btn" data-calc="${k}">Check</button></div><p class="fb"></p></div>`).join('')}</div>`;
-      case 'pickr': return `<p class="rsub">Choose the resistor to fit</p><div class="rchips">${RESISTORS.map((x, i) => `<button type="button" class="rchip" data-res="${i}">${esc(x.label)}</button>`).join('')}</div><p class="fb pickfb" aria-live="polite"></p>`;
+      case 'pickr': return `<p class="rsub">Choose the resistor to install</p><div class="rchips">${RESISTORS.map((x, i) => `<button type="button" class="rchip" data-res="${i}">${esc(x.label)}</button>`).join('')}</div><p class="fb pickfb" aria-live="polite"></p>`;
       case 'practice': return '<section class="bprac"></section>';
       case 'challenge': return `<div class="rchal"></div>`;
       default: return '';
@@ -380,7 +381,7 @@ export function createRadio({ onMenu, ask }) {
 
   function tutorContext(st) {
     const r = S.radio, ctx = {
-      mode: 'Tube radio restoration track. The student is learning to read a 1950s AM/FM tube radio schematic block by block, then restoring its power supply (plug, fuse in clip holder, voltage selector on the transformer primary, S1 on/off switch on the volume control, power transformer 220 V primary / 200 V HT / 6.3 V heater, selenium bridge, dual 50 µF filter cap C20a/C20b, R20 1.5 kΩ dropping resistor, B+1 250 V, B+2 210 V, B+ load 60 mA). Assume no prior knowledge. Always reinforce safety: unplug, discharge, one hand, never measure ohms on a live circuit, dim-bulb tester before full line voltage. Use American terms: wall power or line voltage, not mains.',
+      mode: 'Tube radio restoration track. The student is learning to read a 1950s AM/FM tube radio schematic block by block, then restoring its power supply (plug, fuse in clip holder, voltage selector on the transformer primary, S1 on/off switch on the volume control, power transformer 220 V primary / 200 V high-voltage winding / 6.3 V heater, selenium bridge, dual 50 µF filter cap C20a/C20b, R20 1.5 kΩ dropping resistor, B+1 250 V, B+2 210 V, B+ load 60 mA). Assume no prior knowledge. Always reinforce safety: unplug, discharge, one hand, never measure ohms on a live circuit, dim-bulb tester before full line voltage. If the student has a radio with no power transformer, warn that its chassis can be live and that it needs an isolation transformer. Use American terms: wall power or line voltage, not mains.',
       step: `${st.title}: ${st.todo.replace(/<[^>]+>/g, '')}`,
     };
     if (st.view.sheet === 'psu') {
@@ -407,6 +408,7 @@ export function createRadio({ onMenu, ask }) {
     if (a === 'orient') { r.orient = -r.orient; if (!r.switchOn) S.orientSeen.add(r.orient); decoratePsu(); renderAll(); checkDone(); }
     if (a === 'gen') {
       if (r.power !== 'off') { flashBanner('Unplug the radio before connecting the generator.'); return; }
+      if (!r.gen && !r.discharged && r.residual >= 1) { flashBanner('Discharge the capacitors before you clip anything onto the radio.'); return; }
       r.gen = !r.gen; if (r.gen) { r.discharged = r.discharged || r.residual < 1; } redrawPsu(); renderAll(); logReading();
     }
     if (a === 'num') {
@@ -418,7 +420,7 @@ export function createRadio({ onMenu, ask }) {
     }
     if (a === 'fit') {
       if (r.power !== 'off' || !r.discharged) { note('.fitnote', r.power !== 'off' ? 'Switch off and unplug first.' : 'Discharge the capacitors before you put a soldering iron near them.'); return; }
-      r.rect = 'si'; redrawPsu(); note('.fitnote', 'Four 1N4007 diodes fitted in a bridge, the selenium stack disconnected. Now power up and measure C20a.'); renderAll();
+      r.rect = 'si'; redrawPsu(); note('.fitnote', 'Four 1N4007 diodes installed as a bridge, the selenium stack disconnected. Now power up and measure C20a.'); renderAll();
     }
   }
   function pickRes(x) {
@@ -426,7 +428,7 @@ export function createRadio({ onMenu, ask }) {
     if (r.power !== 'off' || !r.discharged) { fb.className = 'fb bad pickfb'; fb.textContent = r.power !== 'off' ? 'Unplug the radio before you solder.' : 'Discharge the capacitors first.'; return; }
     if (x.w < 1) { fb.className = 'fb bad pickfb'; fb.textContent = 'That one would cook. P = 11 V × 0.06 A ≈ 0.66 W, more than its ½ W rating. Choose one rated at least double the power.'; return; }
     r.rnew = x.r; r.rnewW = x.w; redrawPsu();
-    fb.className = 'fb pickfb'; fb.textContent = `${x.label} fitted between the rectifier and C20a. Now power up and measure C20a.`;
+    fb.className = 'fb pickfb'; fb.textContent = `${x.label} installed between the rectifier and C20a. Now power up and measure C20a.`;
     card.querySelectorAll('[data-res]').forEach((b) => b.classList.toggle('on', RESISTORS[+b.dataset.res] === x));
     renderAll();
   }
@@ -453,7 +455,7 @@ export function createRadio({ onMenu, ask }) {
   // ---------- render bits ----------
   function renderAll() {
     const st = STEPS[S.i], r = S.radio;
-    const cn = card.querySelector('.clutnote'); if (cn) cn.textContent = ['Everything is showing.', 'Hidden: notes and voltage marks.', 'Hidden: part numbers and values too.', 'Hidden: the wavechange switch. Now you can see the circuit itself.'][S.clutter];
+    const cn = card.querySelector('.clutnote'); if (cn) cn.textContent = ['Everything is showing.', 'Hidden: notes and voltage marks.', 'Hidden: part numbers and values too.', 'Hidden: the band switch. Now you can see the circuit itself.'][S.clutter];
     card.querySelectorAll('[data-path]').forEach((b) => b.classList.toggle('on', S.played.has(b.dataset.path)));
     const swb = card.querySelector('[data-act=switch]'); if (swb) swb.textContent = r.switchOn ? 'On (click it off)' : 'Off (turn the volume knob to click it on)';
     const gb = card.querySelector('[data-act=gen]'); if (gb) gb.textContent = r.gen ? 'Disconnect the signal generator' : 'Connect the signal generator (10 V~ to the primary)';

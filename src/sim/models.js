@@ -6,10 +6,11 @@ export const LED_MODEL = `.model LED_RED D(is=1e-19 n=1.9 rs=6 bv=5 cjo=40p)`;
 
 // 12AX7 / ECC83 triode, Norman Koren's published model.
 // mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 (plus inter-electrode capacitances).
+// Koren's plate current is (E1^ex / kg1) * (1 + sgn(E1)), so it is 2 * E1^ex / kg1 while the tube conducts.
 export const TRIODE_12AX7 = `.subckt 12AX7 P G K
 B1 e1 0 V=V(P,K)/600*ln(1+exp(600*(1/100+V(G,K)/sqrt(300+V(P,K)*V(P,K)))))
 Re1 e1 0 1G
-Bp P K I=pwr(max(V(e1),0),1.4)/1060
+Bp P K I=2*pwr(max(V(e1),0),1.4)/1060
 * grid conduction when the grid goes positive
 Bg G K I=V(G,K) > 0 ? pwr(V(G,K),1.5)/1000 : 0
 Cgk G K 1.6p
@@ -18,7 +19,7 @@ Cpk P K 0.46p
 Rgk G K 1e10
 .ends`;
 
-// NE555 behavioural model, good enough for astable/monostable lessons.
+// NE555 behavioral model, good enough for astable/monostable lessons.
 // The threshold/trigger comparators and the SR latch are folded into a
 // hysteretic switch referenced to VCC: it closes at 2/3 VCC and opens at 1/3 VCC.
 // Pins: GND TRIG OUT RESET CTRL THR DIS VCC (same order as the real chip).
@@ -36,7 +37,7 @@ Rout oi out 10
 Rctrl1 vcc ctrl 5k
 Rctrl2 ctrl gnd 10k
 Rtrig trig gnd 1e9
-* a floating reset pin drifts low and holds the chip off
+* a real floating reset pin is undefined; pulling it low makes a loose reset wire always stop the chip here
 Rrst reset gnd 1Meg
 Rsupply vcc gnd 3k
 .model SW555 sw vt=${vt} vh=${vh} ron=15 roff=1e9

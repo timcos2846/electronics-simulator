@@ -282,7 +282,7 @@ const DEMOS = {
   },
 
   colors() {
-    const names = ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Grey', 'White'];
+    const names = ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Gray', 'White'];
     const mult = [[1, 'Black ×1'], [10, 'Brown ×10'], [100, 'Red ×100'], [1e3, 'Orange ×1k'], [1e4, 'Yellow ×10k'], [1e5, 'Green ×100k'], [1e6, 'Blue ×1M'], [0.1, 'Gold ×0.1']];
     const st = { a: 1, b: 0, m: 2, tol: 'gold' };
     const sel = (k, opts) => `<label>${k === 'a' ? 'Band 1 (first digit)' : k === 'b' ? 'Band 2 (second digit)' : k === 'm' ? 'Band 3 (multiplier)' : 'Band 4 (tolerance)'}<select data-k="${k}">${opts}</select></label>`;
@@ -360,7 +360,7 @@ const DEMOS = {
     const s = { diode: false, t0: performance.now() };
     const V = 9, ROFF = 10000; // ROFF stands in for the air gap the spike arcs across
     return {
-      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'current through the coil'], [BAD, 'voltage across the switch']])}<div class="bbtns"><button type="button" class="btn" data-a="run">Close, then open the switch</button></div><label class="check"><input type="checkbox" class="bdio"> Fit a flyback diode across the coil</label>${Ls.html}${Rs.html}<div class="brds"></div>`,
+      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'current through the coil'], [BAD, 'voltage across the switch']])}<div class="bbtns"><button type="button" class="btn" data-a="run">Close, then open the switch</button></div><label class="check"><input type="checkbox" class="bdio"> Add a flyback diode across the coil</label>${Ls.html}${Rs.html}<div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds');
         const restart = () => { s.t0 = performance.now(); };
@@ -472,7 +472,7 @@ const DEMOS = {
     const Vsl = slider('Supply', range(3, 12, 0.5), 12, (v) => fmt(v, 'V'));
     const s = { c: 'red', burned: false, I: 0 };
     return {
-      html: `${seg('col', Object.keys(COL).map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'red')}<canvas class="bcv"></canvas>${Vsl.html}${Rsl.html}<button type="button" class="btn ghost bnew" hidden>Fit a new LED</button><div class="brds"></div>`,
+      html: `${seg('col', Object.keys(COL).map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'red')}<canvas class="bcv"></canvas>${Vsl.html}${Rsl.html}<button type="button" class="btn ghost bnew" hidden>Put in a new LED</button><div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds'), nw = root.querySelector('.bnew');
         const calc = () => {

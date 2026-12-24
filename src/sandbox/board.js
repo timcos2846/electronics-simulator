@@ -134,7 +134,7 @@ export function boardChecks(def, node, result, values) {
       const pin = dipPins(p.col), n = (k) => node(...pin[k]);
       if (n(8) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 8 (VCC) is not connected to +. The chip has no power.` });
       if (n(1) !== minus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 1 (GND) is not connected to −. The chip has no return path.` });
-      if (n(4) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 4 (RESET) is not tied to +. While it is low or floating, the chip stays off.` });
+      if (n(4) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 4 (RESET) is not tied to +. Low, it holds the chip off. Loose, a real chip may stop or reset at random.` });
       if (n(2) !== n(6) && n(8) === plus) out.push({ level: 'info', ref: p.ref, text: `${p.ref} pins 2 and 6 are on different nets. For a blinker, join them to the timing capacitor.` });
       continue;
     }

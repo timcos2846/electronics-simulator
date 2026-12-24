@@ -21,7 +21,7 @@ export const MORE = {
       'Set the meter to DC volts (V with a straight line, or V⎓).',
       'Black probe on ground (−). Red probe on the point you want.',
       'The meter goes across the part, in parallel. You never have to break the circuit to measure voltage.',
-      'A negative reading just means the probes are the other way round.',
+      'A negative reading just means the probes are the other way around.',
     ] },
     { h: 'Common mix-ups', list: [
       '"Voltage flows through the circuit." No: current flows. Voltage is the push, measured across something.',
@@ -51,7 +51,7 @@ export const MORE = {
   ohm: [
     { h: 'Three worked examples', table: { head: ['Question', 'Working', 'Answer'], rows: [
       ['12 V across 2.2 kΩ. Current?', 'I = E ÷ R = 12 ÷ 2200', '0.0055 A = 5.5 mA'],
-      ['LED needs 7 V dropped at 10 mA. Resistor?', 'R = E ÷ I = 7 ÷ 0.010', '700 Ω → use 680 Ω'],
+      ['LED needs 7 V dropped at 10 mA. Resistor?', 'R = E ÷ I = 7 ÷ 0.010', '700 Ω → 680 Ω is the nearest'],
       ['20 mA through 470 Ω. Voltage across it?', 'E = I × R = 0.020 × 470', '9.4 V'],
     ] } },
     { h: 'Unit prefixes', table: { head: ['Prefix', 'Means', 'Example'], rows: [
@@ -92,7 +92,7 @@ export const MORE = {
       ['Polarity', 'Which side is + and which is −. DC has a fixed polarity. AC keeps swapping.'],
     ] } },
     { h: 'DC: one direction, steady', p: [
-      'Draw DC voltage against time and you get a flat line. The + and − terminals never swap, so polarity matters: fit an electrolytic capacitor, an LED or a chip backwards on DC and it will not work, or it will be damaged.',
+      'Draw DC voltage against time and you get a flat line. The + and − terminals never swap, so polarity matters: put an electrolytic capacitor, an LED or a chip backwards on DC and it will not work, or it will be damaged.',
       'DC comes from batteries, solar panels, USB ports, and the power supplies inside equipment.',
     ] },
     { h: 'AC: back and forth', p: [
@@ -112,7 +112,7 @@ export const MORE = {
       'AC voltage never holds still, so which number goes on the label? The plain average is no use: over one cycle the positive half and the negative half cancel, so the average of a sine wave is zero. But an AC heater obviously gets hot, so zero cannot be the right answer.',
       'What we really want to know is how much work the AC does. A resistor heats up the same whichever way current flows through it, so the question becomes: <b>what steady DC voltage would heat the same resistor just as much?</b> That DC voltage is the RMS value.',
       'The name is the recipe: take the voltage at every moment and <b>square</b> it (which makes every value positive, just as heating does), take the <b>mean</b> (average) of those squares over a cycle, then take the square <b>root</b> to get back to volts. Root, mean, square, worked backwards.',
-      'For a sine wave the answer always comes out as peak × 0.707 (that is, peak ÷ √2). So the other way round, peak = RMS × 1.414.',
+      'For a sine wave the answer always comes out as peak × 0.707 (that is, peak ÷ √2). So the other way around, peak = RMS × 1.414.',
     ], table: { head: ['Supply', 'RMS (the label)', 'Peak', 'Peak-to-peak'], rows: [
       ['North American outlet', '120 V', '170 V', '339 V'],
       ['European / UK / Australian outlet', '230 V', '325 V', '650 V'],
@@ -327,7 +327,7 @@ export const MORE = {
       '"Logic level" parts, like the IRLZ44N, turn fully on at 4.5 to 5 V. Standard parts want 10 V.',
     ] },
     { h: 'The gate is a capacitor', p: [
-      'Because the gate is insulated it stores charge. Left unconnected it can float on, half on, or off at random. Fit a pull-down resistor (around 10 kΩ) from gate to source so it stays off by default, and often a small series resistor (about 100 Ω) from the driving pin.',
+      'Because the gate is insulated it stores charge. Left unconnected it can float on, half on, or off at random. Add a pull-down resistor (around 10 kΩ) from gate to source so it stays off by default, and often a small series resistor (about 100 Ω) from the driving pin.',
     ] },
     { h: 'Good to know', list: [
       'Every power MOSFET has a built-in diode from source to drain, the body diode. It conducts if the drain goes below the source.',
