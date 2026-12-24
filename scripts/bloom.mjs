@@ -5,7 +5,7 @@
 //   - an item has no level, or a misspelled one
 //   - a "Meet the parts" / "How circuits work" page has no Understand or no Apply question
 //   - a unit misses one of the four foundation levels (Remember to Analyze)
-//   - a page has a thin practice set: fewer than 4 questions at any foundation level,
+//   - a page or bench lesson has a thin practice set: fewer than 4 questions at any foundation level,
 //     or all of a level's questions coming from the same angle
 //   - a practice question has a bad angle, repeated options, or no hint or explanation
 //   - a typed answer's explanation does not contain the answer
@@ -39,20 +39,29 @@ function checkPractice(q, where) {
   if (!numbers.some((x) => Math.abs(x - q.ans) <= q.ans * 0.01)) bad(`the explanation never states the answer, ${q.ans}`);
 }
 
+// Add a practice set to a page or lesson, and note a gap if it is thin.
+function addPractice(to, practice, id, gapId) {
+  practice.forEach((q, i) => { checkPractice(q, `${id}, practice ${i + 1}`); to.items.push({ lv: q.lv, where: `${id}, practice ${i + 1}` }); });
+  if (UNIT_LEVELS.some((lv) => { const a = practice.filter((q) => q.lv === lv); return a.length < DEPTH || new Set(a.map((q) => q.ang)).size < MIN_ANGLES; })) gaps.push(`depth ${gapId}`);
+}
+
 for (const [track, mod, key] of [['Meet the parts', basics, 'basics'], ['How circuits work', circuits, 'circuits']]) {
   for (const group of mod.GROUPS) {
     const u = unit(track, group);
     for (const t of mod.TOPICS.filter((x) => x.group === group)) {
       const items = t.check.map((c, i) => ({ lv: c.lv, where: `${t.id}, question ${i + 1}` }));
       const practice = PRACTICE[key][t.id] || [];
-      practice.forEach((q, i) => { checkPractice(q, `${t.id}, practice ${i + 1}`); items.push({ lv: q.lv, where: `${t.id}, practice ${i + 1}` }); });
-      if (UNIT_LEVELS.some((lv) => { const a = practice.filter((q) => q.lv === lv); return a.length < DEPTH || new Set(a.map((q) => q.ang)).size < MIN_ANGLES; })) gaps.push(`depth ${track}/${t.id}`);
+      addPractice({ items }, practice, t.id, `${track}/${t.id}`);
       u.items.push(...items);
       u.pages.push({ id: `${track}/${t.id}`, items });
     }
   }
 }
-for (const l of LESSONS) unit('Bench lessons', l.title).items.push(...l.steps.map((s) => ({ lv: s.lv, where: `${l.id}, ${s.title}` })));
+for (const l of LESSONS) {
+  const u = unit('Bench lessons', l.title);
+  u.items.push(...l.steps.filter((s) => s.kind !== 'practice').map((s) => ({ lv: s.lv, where: `${l.id}, ${s.title}` })));
+  addPractice(u, PRACTICE.bench[l.id] || [], l.id, `Bench lessons/${l.id}`);
+}
 for (const p of PARTS) unit('Tube radios', p.title).items.push(...STEPS.filter((s) => s.part === p.id).map((s) => ({ lv: s.lv, where: s.id })));
 
 for (const u of units) {

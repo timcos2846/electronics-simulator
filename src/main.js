@@ -8,6 +8,8 @@ import { startEngine, run, sample } from './sim/engine.js';
 import { buildNetlist, stripOf } from './circuit/netlist.js';
 import { LESSONS, defaults, fmtR } from './circuit/lessons.js';
 import { askTutor, tutorAvailable, HINTS } from './ui/tutor.js';
+import { PRACTICE } from './practice/index.js';
+import { mountPractice } from './practice/view.js';
 import { drawScope } from './ui/scope.js';
 import { buildTubeBench } from './scene/tubebench.js';
 import { tubeNetlist, curvesFrom, TEST_POINTS } from './circuit/tube.js';
@@ -95,7 +97,7 @@ const S = {
   built: null, labelEls: {}, result: null, node: null, stats: {}, clock0: 0, loop: null,
   red: null, black: ['top-', 2], moving: 'red', meterSwing: null,
   amp: { power: false, heat: 0, bnow: 0, discharging: false, played: false, pickup: 0.4, vol: 0.5, bypass: false },
-  done: {}, tutorHist: [], measurements: [], stepState: {},
+  done: {}, own: {}, tutorHist: [], measurements: [], stepState: {},
   track: 'ic', tool: 'wire', pending: null, selected: null, checks: [], hover: null,
   opts: { R: 470, C: 10e-6, color: 'auto', TR: 100e3, film: 22e-9, elyt: 22e-6, tcolor: 'auto' },
 };
@@ -556,7 +558,7 @@ function logMeasurement() {
 }
 
 // ---------- step UI ----------
-const KIND_LABEL = { choice: 'Predict', goal: 'Try it', measure: 'Measure', number: 'Explain', fault: 'Fix it' };
+const KIND_LABEL = { choice: 'Predict', goal: 'Try it', measure: 'Measure', number: 'Work it out', explain: 'Explain', fault: 'Fix it', practice: 'Practice' };
 function renderTabs() {
   const home = '<button class="home" data-i="menu">☰ Menu</button>';
   if (isSandbox()) { $('tabs').innerHTML = home + `<button role="tab" aria-selected="true" data-i="${S.li}">Sandbox: ${isTubeSb() ? 'tubes' : 'breadboard and ICs'}</button>`; return; }
@@ -614,8 +616,12 @@ function renderStep() {
   if (st.kind === 'choice') body += `<div class="opts">${st.options.map((o, i) => `<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
   if (st.kind === 'number') body += `<form id="numf" class="numrow"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${esc(st.unit)}</span><button class="btn">Check</button></form>`;
   if (st.kind === 'fault') body += `<p class="muted">Suspects:</p><div class="opts">${st.suspects.map((o) => `<button class="opt" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  if (st.kind === 'explain') body += `<form id="ownf"><textarea id="own" rows="4" aria-label="Your explanation" placeholder="Because…"></textarea><button class="btn">Compare my answer</button></form><div id="points"></div>`;
+  if (st.kind === 'practice') body += '<section class="bprac" id="benchPractice"></section>';
   body += `<p id="fb" class="fb"></p><div class="nav"><button id="prev" class="btn ghost" ${S.si === 0 ? 'disabled' : ''}>Back</button><button id="next" class="btn ${S.done[key] ? 'ready' : 'ghost'}">${S.si === L.steps.length - 1 ? (nextInTrack() >= 0 ? 'Next lesson' : 'Back to menu') : 'Next'}</button></div>`;
   $('step').innerHTML = body;
+  if (st.kind === 'practice') mountBenchPractice(L.id, key);
+  if (st.kind === 'explain' && S.own[key]) { $('own').value = S.own[key]; if (S.done[key]) showPoints(st); }
   // entering / leaving fault mode
   const wantFault = st.kind === 'fault';
   if (wantFault && !S.fault) {
@@ -641,8 +647,34 @@ function todoFor(st) {
     goal: 'Change the parts in the Parts bin below until the message under this box turns green. Then tap Next.',
     measure: `Tap ${spot} to put the red probe there and read the meter. When the reading is right, the message turns green.`,
     number: 'Work it out, type your answer in the box and tap Check.',
+    explain: 'Write one or two sentences. Then tap Compare my answer and check it against the main points.',
+    practice: 'Answer one question at a time. Miss one and it comes back later.',
     fault: `Tap ${tube ? 'turrets' : 'holes'} to measure voltages and compare them with a healthy circuit. When you know what is wrong, tap that part in the Suspects list.`,
   }[st.kind];
+}
+// Explain: the learner writes first, and only then sees the points a full answer has.
+function showPoints(st) {
+  $('points').innerHTML = `<p>A full explanation has these points. Tick each one that yours made.</p>${st.points.map((p) => `<label class="point"><input type="checkbox"><span>${esc(p)}</span></label>`).join('')}`;
+}
+function scorePoints(st) {
+  const n = $('points').querySelectorAll('input:checked').length;
+  markDone(n === st.points.length ? 'You covered it all. That is a full explanation.' : !n ? 'Saved. Now tick the points your answer made.' : `${n} of ${st.points.length} ticked. Add what is missing to your answer, in your own words.`);
+}
+// Practice at the end of a bench lesson. Progress is kept in this browser, by lesson.
+const benchSolid = (() => { try { return JSON.parse(localStorage.getItem('bench.lessons.practice') || '{}'); } catch { return {}; } })();
+function mountBenchPractice(id, key) {
+  const qs = PRACTICE.bench[id], done = benchSolid[id] ??= {};
+  const mark = () => {
+    if (!qs.every((q) => done[q.q])) return;
+    S.done[key] = true;
+    $('pills').children[S.si]?.classList.add('done');
+    $('next').classList.replace('ghost', 'ready');
+  };
+  mountPractice($('benchPractice'), qs, done, () => {
+    try { localStorage.setItem('bench.lessons.practice', JSON.stringify(benchSolid)); } catch { /* storage blocked */ }
+    mark();
+  });
+  mark();
 }
 // Next lesson in the same track (tubes or breadboard), or -1 at the end.
 function nextInTrack() {
@@ -699,9 +731,18 @@ $('pills').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-step]'); if (!b) return;
   S.si = +b.dataset.step; renderStep();
 });
+$('step').addEventListener('change', (e) => { if (e.target.closest('.point')) scorePoints(S.lesson.steps[S.si]); });
 $('step').addEventListener('submit', (e) => {
   e.preventDefault();
   const st = S.lesson.steps[S.si];
+  if (e.target.id === 'ownf') {
+    const text = $('own').value.trim();
+    if (text.split(/\s+/).length < 5) return markDone('Write at least a short sentence first. It does not have to be perfect.', false);
+    S.own[`${S.lesson.id}:${S.si}`] = text;
+    showPoints(st); scorePoints(st);
+    return;
+  }
+  if (e.target.id !== 'numf') return; // practice has its own forms
   const v = parseFloat($('num').value.replace(',', '.'));
   if (!Number.isFinite(v)) return markDone('Type a number.', false);
   const ok = Math.abs(v - st.answer) <= Math.abs(st.answer) * st.tol + 1e-9;
@@ -1002,6 +1043,8 @@ function tutorContext() {
   };
   if (st.kind === 'choice') ctx.correctOptionForYourEyesOnly = st.options[st.answer];
   if (st.kind === 'number') ctx.correctAnswerForYourEyesOnly = `${st.answer} ${st.unit}`;
+  if (st.kind === 'explain') { ctx.studentExplanation = $('own')?.value || 'nothing written yet'; ctx.pointsForYourEyesOnly = st.points; }
+  if (st.kind === 'practice') ctx.practiceQuestion = $('step').querySelector('.prq')?.textContent;
   if (S.fault) ctx.hiddenFaultNeverReveal = `${S.fault.part}: ${S.fault.explain}`;
   return ctx;
 }

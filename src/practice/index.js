@@ -7,5 +7,6 @@ import firstCircuits from './first-circuits.js';
 import power from './power.js';
 import timingAmps from './timing-amps.js';
 import logic from './logic.js';
+import bench from './bench.js';
 
-export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power, ...timingAmps, ...logic } };
+export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power, ...timingAmps, ...logic }, bench };

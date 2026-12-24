@@ -1,5 +1,7 @@
 // Lesson content. Every lesson follows the same arc:
-// predict -> build/try -> measure -> explain -> fix a broken one.
+// predict -> build/try -> measure -> work it out -> explain -> fix a broken one -> practice.
+// An 'explain' step asks for the learner's own words, then shows `points` to compare with.
+// The practice questions live in src/practice/bench.js, by lesson id.
 // Circuits are described as parts placed in breadboard holes; the netlist is
 // generated from that wiring, so faults are real changes to the circuit.
 
@@ -110,10 +112,13 @@ export const LESSONS = [
         text: 'Use the meter. The black probe is already on the − rail. Tap the hole where the LED\'s long leg (+) sits, in column 16, and read the voltage across the LED.',
         want: { label: 'LED +', min: 1.6, max: 2.4 },
         explain: 'About 2 V. That is the LED\'s forward voltage. It stays nearly the same whatever resistor you use, which is why the resistor takes up the rest of the 9 V.' },
-      { kind: 'number', lv: 'apply', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Ohm\'s law: current = voltage ÷ resistance. With a 9 V battery, a 2 V LED and a 1 kΩ resistor, how many milliamps flow?',
         answer: 7, tol: 0.1, unit: 'mA',
         explain: '(9 − 2) V ÷ 1000 Ω = 0.007 A = 7 mA.' },
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'The LED is the part that lights up, but the resistor decides how much current flows. In your own words, why?',
+        points: ['The LED keeps about 2 V across itself, whatever current flows.', 'The resistor takes the rest of the 9 V, about 7 V.', 'A smaller resistor with the same 7 V across it lets more current through.'] },
       { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'Someone else built this circuit and the LED will not light. Use the meter to follow the voltage from the + rail through the circuit. Where does it disappear? Then pick the faulty part.',
         faults: [
@@ -149,10 +154,13 @@ export const LESSONS = [
         todo: 'Change Resistor R1 in the Parts bin below and watch the scope. When the time constant reads about 1 s, tap Next.',
         text: 'The time for the capacitor to reach 63% of the battery voltage is called one time constant, R × C. Choose R1 so the time constant is about 1 second. C1 is 10 µF.',
         check: (s) => s.tau > 0.8 && s.tau < 1.2 ? { ok: true, msg: `Time constant ${s.tau.toFixed(2)} s.` } : { ok: false, msg: `Time constant is ${Number.isFinite(s.tau) ? s.tau.toFixed(2) + ' s' : 'not reached yet'}.` } },
-      { kind: 'number', lv: 'apply', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Time constant = R × C. What is it, in seconds, for 220 kΩ and 10 µF?',
         answer: 2.2, tol: 0.05, unit: 's',
         explain: '220,000 Ω × 0.00001 F = 2.2 s. After five time constants (11 s) the capacitor is about 99% full.' },
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'A larger resistor makes the capacitor charge more slowly, but it still ends up at the full 9 V. In your own words, why are both of those true?',
+        points: ['The resistor limits the current, so a larger one lets less charge in each second.', 'As the capacitor fills, the current shrinks toward zero.', 'With no current, the resistor drops no voltage, so the capacitor gets all 9 V.'] },
       { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'This board uses R1 = 100 kΩ and a capacitor marked 10 µF, so the capacitor should take about 1 s to reach 63% of 9 V. Press Replay and watch the scope, then use the meter. Something is not behaving like the labels say.',
         setValues: { R1: 100e3 },
@@ -188,10 +196,13 @@ export const LESSONS = [
         text: 'Put the red probe on the capacitor\'s + leg, column 28, and watch the reading swing. Wait until you have seen both its lowest and highest values.',
         want: { label: 'capacitor', swingMin: 2.6, swingMax: 6.4 },
         explain: 'It swings between 3 V and 6 V, one third and two thirds of 9 V. Those are the 555\'s two switching points.' },
-      { kind: 'number', lv: 'apply', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Period ≈ 0.693 × (Ra + 2·Rb) × C. With Ra = 1 kΩ, Rb = 68 kΩ and C = 10 µF, what is the period in seconds?',
         answer: 0.95, tol: 0.06, unit: 's',
         explain: '0.693 × (1,000 + 136,000) × 0.00001 ≈ 0.95 s.' },
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'Nobody presses a button, yet the LED keeps blinking. In your own words, what keeps the cycle going?',
+        points: ['C1 charges through Ra and Rb until it reaches two thirds of the supply.', 'The chip notices, switches its output, and drains C1 through Rb.', 'At one third it switches back, so the end of each half starts the next one.'] },
       { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'This blinker has stopped blinking. Use the meter on the chip\'s pins and the parts around it. Pin 1 is at the bottom left of the chip, beside the notch.',
         faults: [
@@ -204,6 +215,9 @@ export const LESSONS = [
     ],
   },
 ];
+
+// Every lesson ends with its practice set.
+const PRACTICE_STEP = { kind: 'practice', title: 'Practice', text: 'You have built it, measured it and fixed it. These questions come at the same ideas from other directions.' };
 
 export function defaults(lesson) {
   if (lesson.defaults) return { ...lesson.defaults };
@@ -237,10 +251,13 @@ LESSONS.push({
       text: 'With the amp on, measure V1a\'s plate turret, marked "V1a plate". The black probe is on the ground lug. On a live amp, keep one hand in your pocket so current can never cross your chest.',
       want: { label: 'V1a plate', min: 180, max: 250 },
       explain: 'Around 216 V. The plate resistor drops the rest of the B+. That drop tells you how much current the tube is drawing.' },
-    { kind: 'number', lv: 'apply', title: 'Explain',
+    { kind: 'number', lv: 'apply', title: 'Work it out',
       text: 'B+ is 300 V and V1a\'s plate sits at 216 V. How many milliamps flow through the 100 kΩ plate resistor?',
       answer: 0.84, tol: 0.08, unit: 'mA',
       explain: '(300 − 216) V ÷ 100,000 Ω = 0.00084 A = 0.84 mA. Preamp tubes run on less than a milliamp.' },
+    { kind: 'explain', lv: 'understand', title: 'Explain',
+      text: 'B+ is 300 V, but the plate reads only 216 V. In your own words, why is it lower, and which way would it move if the tube drew more current?',
+      points: ['The plate gets its voltage through the plate resistor.', 'The tube’s current flows through that resistor, which drops 84 V on the way.', 'More current would mean a bigger drop, so the plate voltage would fall.'] },
     { kind: 'goal', lv: 'apply', title: 'Work safely',
       todo: 'In Amp controls, tap Switch off, then Clip on discharge tool. When B+ reads under 30 V, set V1a cathode resistor to 820 Ω in the Parts bin.',
       text: 'Change V1a\'s cathode resistor to 820 Ω to bias it hotter. The parts bin stays locked while the chassis is live. Switch off, clip on the discharge tool, and wait until B+ reads under 30 V. Then swap the part.',
@@ -258,3 +275,5 @@ LESSONS.push({
       suspects: ['V1 (the 12AX7)', 'C2 coupling cap', 'Rp1 plate resistor', 'Rk1 cathode resistor', 'heater wiring'] },
   ],
 });
+
+for (const l of LESSONS) l.steps.push(PRACTICE_STEP);

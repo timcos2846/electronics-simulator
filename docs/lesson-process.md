@@ -30,6 +30,8 @@ If the answer is one the learner has just been told, it cannot be `analyze`.
 - One question per level is only the minimum. A concept is taught when the learner has met it from
   several directions, so each page also has a **practice set**: at least four questions at every
   foundation level, from at least two angles per level. More is better.
+- A **bench lesson** ends with a practice set too, and has one `explain` step: the learner writes the reason
+  in their own words, then compares it with the main points. A step that asks for a number is `Work it out`.
 - Order runs from remember to analyze. The levels are a guide to coverage, not a gate that locks
   learners out.
 
