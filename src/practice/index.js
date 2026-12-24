@@ -5,5 +5,7 @@ import semis from './semis.js';
 import tubeBreadboard from './tube-breadboard.js';
 import firstCircuits from './first-circuits.js';
 import power from './power.js';
+import timingAmps from './timing-amps.js';
+import logic from './logic.js';
 
-export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power } };
+export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power, ...timingAmps, ...logic } };

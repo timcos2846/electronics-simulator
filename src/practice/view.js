@@ -83,7 +83,7 @@ export function mountPractice(host, questions, progress, onSave, linkTerms) {
         e.preventDefault(); if (over) return;
         const r = checkNumber(inp.value, q);
         if (r === 'blank') say('', 'Type a number, without the unit.');
-        else if (r === 'prefix') say('bad', `Your digits are right, but the size is off. The answer is wanted in ${q.unit}. Move the decimal point and try again.`);
+        else if (r === 'prefix') say('bad', `Your digits are right, but the size is off.${q.unit ? ` The answer is wanted in ${q.unit}.` : ''} Move the decimal point and try again.`);
         else if (r === 'wrong') wrong(`Not quite. ${q.hint}`);
         else { inp.disabled = true; form.querySelector('button').disabled = true; right(); }
       });
