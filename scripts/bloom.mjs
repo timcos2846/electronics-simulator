@@ -5,7 +5,7 @@
 //   - an item has no level, or a misspelled one
 //   - a "Meet the parts" / "How circuits work" page has no Understand or no Apply question
 //   - a unit misses one of the four foundation levels (Remember to Analyze)
-//   - a page or bench lesson has a thin practice set: fewer than 4 questions at any foundation level,
+//   - a page, bench lesson or radio practice step has a thin practice set: fewer than 4 questions at any foundation level,
 //     or all of a level's questions coming from the same angle
 //   - a practice question has a bad angle, repeated options, or no hint or explanation
 //   - a typed answer's explanation does not contain the answer
@@ -36,7 +36,7 @@ function checkPractice(q, where) {
   if (!q.why || !q.hint) bad('needs an explanation and a hint');
   if (q.opts) { if (q.opts.length < 3 || new Set(q.opts).size !== q.opts.length) bad('needs at least three different options'); return; }
   const numbers = (q.why.match(/\d[\d,]*\.?\d*/g) || []).map((x) => +x.replace(/,/g, ''));
-  if (!numbers.some((x) => Math.abs(x - q.ans) <= q.ans * 0.01)) bad(`the explanation never states the answer, ${q.ans}`);
+  if (!numbers.some((x) => Math.abs(x - q.ans) <= Math.abs(q.ans) * 0.01)) bad(`the explanation never states the answer, ${q.ans}`);
 }
 
 // Add a practice set to a page or lesson, and note a gap if it is thin.
@@ -62,7 +62,13 @@ for (const l of LESSONS) {
   u.items.push(...l.steps.filter((s) => s.kind !== 'practice').map((s) => ({ lv: s.lv, where: `${l.id}, ${s.title}` })));
   addPractice(u, PRACTICE.bench[l.id] || [], l.id, `Bench lessons/${l.id}`);
 }
-for (const p of PARTS) unit('Tube radios', p.title).items.push(...STEPS.filter((s) => s.part === p.id).map((s) => ({ lv: s.lv, where: s.id })));
+for (const p of PARTS) {
+  const u = unit('Tube radios', p.title), steps = STEPS.filter((s) => s.part === p.id);
+  u.items.push(...steps.filter((s) => !s.practice).map((s) => ({ lv: s.lv, where: s.id })));
+  const sets = steps.filter((s) => s.practice);
+  if (!sets.length) gaps.push(`depth Tube radios/${p.id}`);
+  for (const s of sets) addPractice(u, PRACTICE.radio[s.practice] || [], s.id, `Tube radios/${s.id}`);
+}
 
 for (const u of units) {
   for (const it of u.items) if (!LEVELS.includes(it.lv)) errors.push(`${u.id}: ${it.where} has ${it.lv ? `an unknown level "${it.lv}"` : 'no level (lv)'}`);

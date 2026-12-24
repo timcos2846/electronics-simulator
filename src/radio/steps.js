@@ -13,6 +13,11 @@ export const PARTS = [
   { id: 'restore', title: 'Restore it: power supply first', short: 'Restore' },
 ];
 
+// A practice step. `practice` is the set's key in src/practice/radio.js.
+const practice = (part, key, title, text, view) => ({
+  id: `p-${key}`, part, practice: key, title: `Practice: ${title}`, view, body: [text],
+  todo: 'Answer one question at a time. Miss one and it comes back later.', controls: ['practice'],
+});
 const q = (qq, opts, a, why) => ({ q: qq, opts, a, why });
 
 export const STEPS = [
@@ -63,6 +68,7 @@ export const STEPS = [
     controls: ['chips', 'hv'], quiz: [q('Which part turns AC into DC?', ['The power transformer', 'The rectifier', 'The fuse'], 1, 'The rectifier only lets current through one way, so the AC comes out as bumpy DC. The capacitors then smooth the bumps.')],
     done: (s) => s.hv,
   },
+  practice('anatomy', 'power', 'the power supply', 'Before you move on, make sure of this block. It comes first in every repair, and it is the dangerous one. The drawing still shows only the power supply, so look back at it whenever you like.', { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'psu' }),
   {
     id: 'b-fm', lv: 'remember', part: 'anatomy', title: 'Block 2: the FM front end', block: 'fm',
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'fm' },
@@ -98,6 +104,18 @@ export const STEPS = [
     controls: ['chips'], quiz: [q('You tune from a station at 600 kHz to one at 1000 kHz. The IF…', ['stays at 455 kHz', 'rises to 855 kHz', 'drops to zero'], 0, 'Exactly. The oscillator moves with the tuning knob (the gang has a section for it), so the difference stays at 455 kHz.')],
   },
   {
+    id: 'osc', lv: 'apply', part: 'anatomy', title: 'Tune in a station yourself', block: 'mix',
+    view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'mix' },
+    body: [
+      'Now use what you know. When you turn the tuning knob, two sections of the gang move together. One picks out the station. The other sets the oscillator, always <em>455 kHz above</em> the station.',
+      'A restorer uses this sum to check that the oscillator is running, and running in the right place.',
+    ],
+    todo: 'Work out where the oscillator must be for a station at 940 kHz.',
+    controls: ['number'],
+    number: { q: 'You tune to 940 kHz. What frequency does the oscillator make?', unit: 'kHz', answer: 1395, tol: 1, why: '940 + 455 = 1395 kHz. The mixer takes the difference, 1395 − 940, and out comes 455 kHz.', hint: 'The oscillator is always 455 kHz above the station.' },
+    done: (s) => s.numOK,
+  },
+  {
     id: 'b-if', lv: 'remember', part: 'anatomy', title: 'Block 5: the IF amplifier', block: 'if',
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'if' },
     body: [
@@ -109,6 +127,7 @@ export const STEPS = [
     todo: 'Tap the parts to find them, then answer the question.',
     controls: ['chips'], quiz: [q('Should you turn the IF can cores to see if reception improves?', ['No. Alignment needs proper instruments, and comes last', 'Yes, a quarter turn each is harmless'], 0, 'Right. Most "badly aligned" radios were fine until someone twiddled them. Fix the power supply and the parts first.')],
   },
+  practice('anatomy', 'tuning', 'tuning in a station', 'These questions cover blocks 2 to 5: the two front ends, the mixer and the IF amplifier. The whole radio is on the drawing again, with the clutter hidden.', { sheet: 'radio', clutter: 3, mode: 'full' }),
   {
     id: 'b-det', lv: 'remember', part: 'anatomy', title: 'Block 6: the detectors', block: 'det',
     view: { sheet: 'radio', clutter: 3, mode: 'iso', iso: 'det' },
@@ -142,6 +161,7 @@ export const STEPS = [
     todo: 'Tap the parts to find them, then answer the question.',
     controls: ['chips'], quiz: [q('Why does the EL84 need an output transformer?', ['To match its high voltage and low current to the speaker\'s low voltage and high current', 'To turn AC into DC', 'To tune in stations'], 0, 'Exactly. Without it, the speaker would get almost nothing and the tube would be badly loaded.')],
   },
+  practice('anatomy', 'sound', 'from signal to sound', 'These questions cover blocks 6 to 8: the detectors, the audio preamp, and the power amp with its speaker. Some ask you to use the whole signal path to find a fault.', { sheet: 'radio', clutter: 3, mode: 'full' }),
   {
     id: 'namegame', lv: 'remember', part: 'anatomy', title: 'Check yourself: name that block',
     view: { sheet: 'radio', clutter: 3, mode: 'game' },
@@ -157,7 +177,7 @@ export const STEPS = [
       'You are about to restore this radio, starting where every good restoration starts: the power supply. Just as in the anatomy module, you only look at one block. Everything else is hidden.',
       'The rules, before any tool touches the chassis: <em>unplug it</em> (not just switched off). Assume the filter capacitors are still charged until you have measured them. Keep one hand in your pocket when anything is live, and never measure resistance on a powered circuit.',
     ],
-    safety: 'Real tube radios run at 250 V and more. This bench is virtual so you can practise the habits safely, but the habits are real.',
+    safety: 'Real tube radios run at 250 V and more. This bench is virtual so you can practice the habits safely, but the habits are real.',
     todo: '1. Set the meter to <b>DC V</b>. Put the black probe on <b>Chassis</b> and the red probe on <b>C20a +</b>. 2. Press <b>Discharge the capacitors</b>. 3. Measure again: it should read 0 V.',
     controls: ['meter', 'discharge'], meterModes: ['dcv'],
     done: (s) => s.radio.discharged && s.log.some((m) => m.mode === 'dcv' && m.pair === 'C1|GND' && m.after),
@@ -184,6 +204,7 @@ export const STEPS = [
     controls: ['orient', 'switch'], quiz: [q('The radio is switched off but still plugged in. Can the fuse and the transformer primary be live?', ['Yes, depending on which way the plug is in', 'No, it\'s switched off', 'Only if the fuse has blown'], 0, 'Right. One way around, live runs through the fuse and the whole primary right up to the switch. That is why you unplug, every time. Ideally the switch would come first and the fuse after it, but this is how the factory built it.')],
     done: (s) => s.orientSeen.size >= 2,
   },
+  practice('restore', 'safety', 'safety and line voltage', 'These habits protect your life, so get them solid before you pick up the meter. The radio is unplugged again.', { sheet: 'psu' }),
   {
     id: 'continuity', lv: 'apply', part: 'restore', title: 'Continuity: follow the power path', sheet: 'psu',
     view: { sheet: 'psu' },
@@ -216,9 +237,10 @@ export const STEPS = [
     ],
     todo: '1. Predict the HT voltage. 2. Connect the generator. 3. Measure AC volts across the HT winding (HT1 to HT2) and the heater winding (heater to chassis).',
     controls: ['number', 'gen', 'meter'], meterModes: ['acv'],
-    number: { q: 'With 10 V AC on the primary, what will the HT winding read?', unit: 'V AC', answer: 9.09, tol: 0.5, why: '10 × 200 ÷ 220 = 9.1 V. The heater winding: 10 × 6.3 ÷ 220 = 0.29 V.' },
+    number: { q: 'With 10 V AC on the primary, what will the HT winding read?', unit: 'V AC', answer: 9.09, tol: 0.5, why: '10 × 200 ÷ 220 = 9.1 V. The heater winding: 10 × 6.3 ÷ 220 = 0.29 V.', hint: 'Multiply 10 V by the ratio: 200 V out for every 220 V in.', next: 'Now connect the generator and measure it.' },
     done: (s) => s.numOK && s.log.some((m) => m.mode === 'acv' && m.pair === 'HT1|HT2' && m.gen) && s.log.some((m) => m.mode === 'acv' && (m.pair === 'GND|H1') && m.gen),
   },
+  practice('restore', 'unplugged', 'testing with the plug out', 'These questions cover everything you can learn about a power supply before it ever sees the wall: continuity, winding checks and the generator test.', { sheet: 'psu' }),
   {
     id: 'dimbulb', lv: 'analyze', part: 'restore', title: 'First power-up: the dim-bulb tester', sheet: 'psu',
     view: { sheet: 'psu' },
@@ -256,11 +278,12 @@ export const STEPS = [
     controls: ['calc', 'pickr', 'switch', 'power', 'discharge', 'meter'], meterModes: ['dcv'],
     done: (s) => s.radio.rnew === 180 && s.radio.rnewW >= 2 && s.log.some((m) => m.mode === 'dcv' && m.pair === 'C1|GND' && m.rnew === 180 && m.power === 'mains' && m.v > 245 && m.v < 255),
   },
+  practice('restore', 'powerup', 'power up and set B+', 'These questions cover the dim bulb, the rectifier swap and the dropping resistor. After this, customers\' radios are waiting.', { sheet: 'psu' }),
   {
     id: 'challenge', lv: 'analyze', part: 'restore', title: 'Troubleshooting challenge', sheet: 'psu',
     view: { sheet: 'psu' },
     body: [
-      'Radios are arriving from customers, each with one hidden power supply fault. Read the complaint, then use everything you have practised: continuity, winding checks, the generator test, the dim bulb, and B+ measurements.',
+      'Radios are arriving from customers, each with one hidden power supply fault. Read the complaint, then use everything you have practiced: continuity, winding checks, the generator test, the dim bulb, and B+ measurements.',
       'Unplugged checks first. Power up through the dim bulb before plugging straight into the wall.',
     ],
     todo: 'Find the fault and name it. Solve three radios to finish the module.',

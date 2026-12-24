@@ -32,6 +32,8 @@ If the answer is one the learner has just been told, it cannot be `analyze`.
   foundation level, from at least two angles per level. More is better.
 - A **bench lesson** ends with a practice set too, and has one `explain` step: the learner writes the reason
   in their own words, then compares it with the main points. A step that asks for a number is `Work it out`.
+- The **tube radio track** has practice as steps of its own (`practice(...)` in `src/radio/steps.js`), each
+  right after the blocks it covers. Safety and the power supply come first.
 - Order runs from remember to analyze. The levels are a guide to coverage, not a gate that locks
   learners out.
 
