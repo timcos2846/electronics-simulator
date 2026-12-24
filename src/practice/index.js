@@ -1,6 +1,8 @@
 // The practice question sets, by track and page.
 import foundations from './foundations.js';
 import passive from './passive.js';
+import semis from './semis.js';
+import tubeBreadboard from './tube-breadboard.js';
 import firstCircuits from './first-circuits.js';
 
-export const PRACTICE = { basics: { ...foundations, ...passive }, circuits: { ...firstCircuits } };
+export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits } };
