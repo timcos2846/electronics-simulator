@@ -4,5 +4,6 @@ import passive from './passive.js';
 import semis from './semis.js';
 import tubeBreadboard from './tube-breadboard.js';
 import firstCircuits from './first-circuits.js';
+import power from './power.js';
 
-export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits } };
+export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power } };
