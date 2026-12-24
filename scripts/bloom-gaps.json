@@ -1,8 +1,4 @@
 [
-  "depth Meet the parts/resistor",
-  "depth Meet the parts/capacitor",
-  "depth Meet the parts/inductor",
-  "depth Meet the parts/transformer",
   "depth Meet the parts/diode",
   "depth Meet the parts/led",
   "depth Meet the parts/bjt",
@@ -33,9 +29,6 @@
   "depth How circuits work/flipflop",
   "depth How circuits work/adc",
   "depth How circuits work/device",
-  "page Meet the parts/resistor: understand",
-  "page Meet the parts/inductor: apply",
-  "unit Meet the parts/Passive parts: analyze",
   "page Meet the parts/diode: understand",
   "page Meet the parts/diode: apply",
   "page Meet the parts/bjt: understand",
