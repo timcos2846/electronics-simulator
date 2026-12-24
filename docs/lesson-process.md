@@ -27,8 +27,32 @@ If the answer is one the learner has just been told, it cannot be `analyze`.
 - A **page** teaches one idea. It needs at least one `understand` and one `apply` question.
 - A **unit** is a group of pages, one bench lesson, or one part of the radio track. It needs the
   four foundation levels: `remember`, `understand`, `apply` and `analyze`.
+- One question per level is only the minimum. A concept is taught when the learner has met it from
+  several directions, so each page also has a **practice set**: at least four questions at every
+  foundation level, from at least two angles per level. More is better.
 - Order runs from remember to analyze. The levels are a guide to coverage, not a gate that locks
   learners out.
+
+## Angles: many questions, not many copies
+
+Tim (2026-12-24): "lots of questions to ask questions from differing angles and concepts so the student
+really gets it". Changing the numbers does not make a new question. Each one should fail a learner who
+only half understands. The angles, tagged `ang`:
+
+| Level | Angles |
+| --- | --- |
+| `remember` | `term`: what a word means. `unit`: units, letters, prefixes. `fact`: a value or rule to know |
+| `understand` | `why`: the reason. `predict`: what changes if. `mixup`: a common wrong idea. `picture`: match the everyday comparison |
+| `apply` | `forward`: find the result. `backward`: given the result, find the part. `units`: convert or catch a unit slip. `choose`: pick a real part |
+| `analyze` | `fault`: readings to cause. `compare`: two circuits that differ. `rule out`: what the readings exclude. `next test`: the most useful measurement. `block`: which section is at fault |
+
+Practice sets live in `src/practice/`, one file per unit, built with `pick` and `num` from `make.js`:
+
+- Write the right option first. The page shuffles them.
+- Make each wrong option something a learner might really believe, and about as long as the right one.
+- The hint points at the idea without giving the answer. The explanation says why the others fail.
+- Use typed answers for calculations, so guessing does not work.
+- Ask only what the page teaches, or what follows from it.
 
 ## Steps for a new or revised unit
 
@@ -36,7 +60,7 @@ If the answer is one the learner has just been told, it cannot be `analyze`.
    ("choose a resistor for a 10 mA LED", not "know about resistors").
 2. **Decide the evidence** for each objective, using the table above.
 3. **Write the pages** to serve those objectives. Cut what serves none, or move it to "Go deeper".
-4. **Write the questions and tasks**, and give each one its `lv`.
+4. **Write the questions and the practice set**, and give each one its `lv`. Practice also needs `ang`.
 5. **Write feedback** that says why, not only right or wrong. For `analyze`, show how each reading
    rules the other causes out.
 6. **Run `npm run bloom`.** It must pass without adding to `scripts/bloom-gaps.json`.
@@ -54,4 +78,5 @@ good, or whether its tag is honest: that is what step 7 is for.
 
 Tags live beside the content: `check[].lv` in `src/basics/content.js` and `src/circuits/content.js`,
 `steps[].lv` in `src/circuit/lessons.js`, and `lv` on each step in `src/radio/steps.js` (the highest
-level that step asks for). Learners do not see them.
+level that step asks for). Learners see
+plain names for the levels in Practice: Know it, Explain it, Work it out, Find the cause.

@@ -57,3 +57,6 @@ electrolytics between any points (turrets take many leads).
 
 Lessons follow the revised Bloom's taxonomy. `docs/lesson-process.md` has the process, and
 `npm run bloom` maps every question to a level and fails on new gaps.
+
+`src/practice/` holds the practice sets shown at the end of a page, one question at a time. A question
+counts as solid when it is right on the first try; missed ones come back. Progress is saved in the browser.

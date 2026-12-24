@@ -5,6 +5,8 @@ import { figureHTML } from './figures.js';
 import { makeDemo } from './demos.js';
 import { MORE } from './more.js';
 import { linkTerms, glossaryPopover, glossaryHTML } from './glossary.js';
+import { PRACTICE } from '../practice/index.js';
+import { mountPractice } from '../practice/view.js';
 import './basics.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,6 +22,9 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
   const KEY = `bench.${trackId}`;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage blocked */ } };
+  // Practice questions answered right on the first try, by page.
+  const solid = (() => { try { return JSON.parse(localStorage.getItem(`${KEY}.practice`) || '{}'); } catch { return {}; } })();
+  const saveSolid = () => { try { localStorage.setItem(`${KEY}.practice`, JSON.stringify(solid)); } catch { /* storage blocked */ } };
   const root = document.createElement('div');
   root.id = trackId; root.className = 'breader'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', name);
@@ -67,6 +72,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       <section class="bkey"><h2>Key idea</h2><p class="bformula">${t.key.formula}</p><p>${t.key.note}</p></section>
       <section class="bsec"><h2>Where you'll meet it</h2><ul>${t.where.map((w) => `<li>${w}</li>`).join('')}</ul></section>
       <section class="bsec bquiz"><h2>Check yourself</h2>${q.map((c, k) => `<div class="bqq" data-k="${k}"><p>${k + 1}. ${c.q}</p><div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>
+      <section class="bsec bprac" hidden></section>
       <section class="bsec bask" hidden><h2>Ask the tutor</h2><form class="baskf"><input placeholder="Ask anything about ${esc(t.title.toLowerCase())}" aria-label="Ask the tutor"><button class="btn">Ask</button></form><p class="bans" aria-live="polite"></p></section>
       <div class="bfoot">
         ${i < topics.length - 1
@@ -89,6 +95,11 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       else { b.classList.add('wrong'); fb.className = 'fb bad'; fb.textContent = 'Not quite. Have another look at the page, or try the demo, then pick again.'; }
       if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); }
     }));
+    const practice = PRACTICE[trackId]?.[t.id];
+    if (practice) {
+      const sec = main.querySelector('.bprac'); sec.hidden = false;
+      mountPractice(sec, practice, solid[t.id] ??= {}, saveSolid, (el) => linkTerms(el, t.id));
+    }
     main.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => open(cur + +b.dataset.nav)));
     main.querySelector('.bfinish')?.addEventListener('click', () => { hide(); onBench(finish.go); });
 
