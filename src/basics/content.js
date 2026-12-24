@@ -169,7 +169,7 @@ export const TOPICS = [
     analogy: 'A capacitor is like a balloon on a water pipe. It fills quickly while empty, then more slowly as it pushes back. Close the tap and the balloon stays full.',
     figure: 'capacitor',
     demo: { kind: 'rc' },
-    tryText: 'Press Charge and watch the curve. Then change R or C and charge again. Notice where it crosses 63 %.',
+    tryText: 'Press Charge and watch the curve. Then change R or C: your last run stays in grey, and the dashed line shows what the new parts will do. Press Charge again to race them. Each curve takes one τ to reach 63 %.',
     key: { formula: 'τ = R × C', note: 'R in ohms × C in farads = seconds. 10 kΩ × 100 µF = 10,000 × 0.0001 = 1 s. Big filter capacitors keep their charge after power is switched off. In a tube amp that can be hundreds of volts.' },
     where: ['The capacitor lesson: measure the time constant yourself.', 'The 555 blinker: the capacitor charging and discharging sets the blink rate.', 'Tube amps: coupling capacitors pass audio between stages and block the high DC. Filter capacitors smooth B+.'],
     check: [
@@ -183,6 +183,7 @@ export const TOPICS = [
     tagline: 'A coil that resists changes in current.',
     what: [
       'An inductor is a coil of wire, often wound on an iron or ferrite core. Current through it builds a magnetic field, and that field stores energy.',
+      'Why do we need them? A resistor holds back all current and turns the difference into heat. An inductor holds back only <em>changes</em>, and stores the energy instead of burning it. That makes it the right part for smoothing a power supply, changing one DC voltage to another efficiently, picking out one radio station, and turning a small voltage into a big kick.',
       'It is measured in <em>henries</em> (H): millihenries (mH) and microhenries (µH) are common.',
       'An inductor fights <em>changes</em> in current. Switch on and the current climbs gradually, with time constant τ = L ÷ R. Switch off and it tries to keep the current going. With nowhere to go, the voltage jumps very high.',
       'That kick is why a relay coil needs a diode across it (a <em>flyback</em> diode), and it is how a car ignition coil makes a spark. Steady DC passes through an inductor easily. Fast-changing signals are held back.',
@@ -195,6 +196,7 @@ export const TOPICS = [
     where: ['The filter choke in a tube amp power supply, which smooths B+.', 'Radio tuning coils and IF transformers in vintage sets.', 'Relay and motor coils, always with a flyback diode.'],
     check: [
       { q: 'You switch on a circuit with an inductor. The current…', opts: ['Jumps to full at once', 'Rises gradually', 'Stays at zero'], a: 1, why: 'An inductor opposes changes in current, so it rises over a few time constants.' },
+      { q: 'Why use a choke instead of a resistor to smooth B+?', opts: ['It holds back ripple but lets DC through with little loss', 'It blocks the DC', 'It makes the voltage higher'], a: 0, why: 'A choke is only wire to steady DC, so little voltage is lost. It opposes just the changing part, the ripple.' },
       { q: 'Why fit a diode across a relay coil?', opts: ['To make it switch faster', 'To soak up the voltage spike at switch-off', 'To light up when it is on'], a: 1, why: 'At switch-off the coil\'s current needs somewhere to go. The diode gives it a path instead of a damaging high-voltage spike.' },
     ],
     bench: null,
@@ -364,7 +366,7 @@ export const TOPICS = [
     analogy: 'Each 5-hole clip is like a short power strip: everything plugged into the same strip shares it. The power rails are the long extension cords down each side. The center gap is the space between two power strips that are not plugged into each other.',
     figure: 'breadboard',
     demo: { kind: 'breadboard' },
-    tryText: 'Switch on X-ray to see the metal clips. Tap any hole: every hole joined to it lights up. Then try the chip, follow the glowing current path through the LED circuit, and find the mistake that keeps the last LED dark. Finish with "Test me".',
+    tryText: 'Switch on X-ray to see the metal clips. Tap any hole: every hole joined to it lights up. Then try the chip, follow the glowing current path through the LED circuit. In "Spot the mistake" the LED is dark: move one of its legs to fix it, and it lights up when you get it right. The quiz button on the other boards is separate. It checks whether you can tell which holes are connected.',
     key: { formula: 'Same clip = same connection', note: 'Two legs in the same 5-hole column (on the same side of the gap) are joined. Two legs in different columns are only joined if a wire or part connects their columns. Both legs of a part in the same column means that part is shorted out.' },
     where: [
       'Lesson 1, Light an LED: the resistor and the LED meet in one column, and a wire carries the current back to the − rail.',

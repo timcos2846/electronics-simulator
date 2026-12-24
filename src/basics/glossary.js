@@ -53,7 +53,8 @@ export const GLOSSARY = [
   { term: 'Rectifier', match: ['rectifier', 'rectify', 'rectified', 'rectifying'], def: 'One or more diodes (or a rectifier tube) that turn AC into bumpy DC by letting current through in only one direction.' },
   { term: 'Ripple', match: ['ripple'], def: 'The small leftover wobble on DC after rectifying and filtering. Too much ripple is heard as hum.' },
   { term: 'Regulator', match: ['regulators', 'regulator'], def: 'A circuit or chip that holds a supply at one exact voltage even as the load or input changes, like the 7805 for 5 V.' },
-  { term: 'Inverter', match: ['inverters', 'inverter'], def: 'A circuit that turns DC into AC by switching it back and forth quickly.' },
+  { term: 'Inverter (power)', not: ['inverter', 'gates', 'loops', 'sram', 'crystal', 'adder', 'flipflop', 'device'], match: ['inverters', 'inverter'], def: 'A circuit that turns DC into AC by switching it back and forth quickly.' },
+  { term: 'Inverter (logic)', only: ['gates', 'loops', 'sram', 'adder', 'flipflop'], match: ['inverters', 'inverter'], def: 'A logic gate that gives the opposite of its input: 0 becomes 1 and 1 becomes 0. Also called a NOT gate.' },
   { term: 'Zener diode', match: ['zener'], def: 'A diode built to conduct backwards at one exact voltage. Used as a simple voltage reference.' },
   { term: 'Schottky diode', match: ['schottky'], def: 'A diode with a low forward drop (about 0.3 V), good for batteries and fast switching.' },
   { term: 'Germanium', match: ['germanium'], def: 'An older semiconductor material with a lower 0.3 V drop. Found in vintage radios and fuzz pedals.' },
@@ -93,6 +94,35 @@ export const GLOSSARY = [
   { term: 'Solder', match: ['solder'], def: 'A soft metal alloy melted with a hot iron to join wires and part legs permanently.' },
   { term: 'Continuity', match: ['continuity'], def: 'Whether two points are joined by a conductor. A meter\'s continuity setting beeps when they are.' },
   { term: 'Straddle', match: ['straddles', 'straddle', 'straddling'], def: 'To sit across something with one side on each half. A chip straddles a breadboard\'s center gap.' },
+  { term: 'Duty cycle', match: ['duty cycle', 'duty'], def: 'The share of each cycle that a switch spends on. A 25 % duty cycle means on for a quarter of the time.' },
+  { term: 'LDR', match: ['light-dependent resistor', 'ldrs', 'ldr'], def: 'Light-dependent resistor: its resistance falls as more light hits it.' },
+  { term: 'Thermistor', match: ['thermistors', 'thermistor'], def: 'A resistor whose value changes strongly with temperature.' },
+  { term: 'RMS', match: ['rms'], def: 'Root mean square: the steady DC voltage that would give the same heating as an AC wave. For a sine wave it is the peak divided by 1.414.' },
+  { term: 'Reference voltage', match: ['reference voltage', 'voltage reference', 'reference chip'], def: 'A voltage that is held very steady, so other voltages can be compared with it.' },
+  { term: 'Dropout voltage', match: ['dropout voltage', 'low-dropout'], def: 'How far above its output a regulator\'s input must stay for it to work.' },
+  { term: 'Drain, source, gate', only: ['switch', 'pwm', 'hbridge', 'inverter'], match: ['drain and source', 'gate pin'], def: 'The three legs of a MOSFET. A voltage on the gate opens a path between drain and source.' },
+  { term: 'Buck converter', match: ['buck converters', 'buck converter'], def: 'A switching circuit that steps a DC voltage down efficiently, using a fast switch, an inductor and a capacitor.' },
+  { term: 'Optocoupler', match: ['optocoupler'], def: 'An LED and a light-sensitive transistor sealed in one package. It passes a signal as light, with no electrical connection.' },
+  { term: 'Trip point', match: ['trip points', 'trip point'], def: 'The voltage at which a circuit reacts, such as the level that ends a timer.' },
+  { term: 'Oscillator', match: ['oscillators', 'oscillator', 'oscillates', 'oscillate'], def: 'A circuit that goes back and forth between two states by itself, forever.' },
+  { term: 'Comparator', match: ['comparators', 'comparator'], def: 'A circuit that tells you which of two voltages is higher.' },
+  { term: 'Hysteresis', match: ['hysteresis'], def: 'Using two different trip points, one for on and one for off, so small wobbles do not cause rapid switching.' },
+  { term: 'Negative feedback', match: ['negative feedback'], def: 'Sending part of the output back so that it opposes the input. It keeps a circuit steady.' },
+  { term: 'Positive feedback', match: ['positive feedback'], def: 'Sending part of the output back so that it adds to the input. It makes a circuit snap to one side or oscillate.' },
+  { term: 'Clipping', match: ['clipping', 'clipped'], def: 'Cutting off the tops of a signal because the amplifier has run out of supply voltage.' },
+  { term: 'Bit', only: ['inverter', 'gates', 'adder', 'loops', 'sram', 'flipflop', 'adc', 'device'], match: ['bits', 'bit'], def: 'One binary digit: a 0 or a 1. The smallest piece of information.' },
+  { term: 'Binary', match: ['binary'], def: 'Counting with only 0 and 1. The columns are worth 1, 2, 4, 8 and so on.' },
+  { term: 'CMOS', match: ['cmos'], def: 'The way modern chips are built: P type and N type MOSFETs in pairs, so that one of them is always off and almost no current is wasted.' },
+  { term: 'Logic gate', match: ['logic gates', 'logic gate'], def: 'A small circuit that takes one or more bits in and gives one bit out by a fixed rule, such as AND or OR.' },
+  { term: 'Truth table', match: ['truth table'], def: 'A list of what a logic circuit gives out for every possible input.' },
+  { term: 'Latch', match: ['latches', 'latch'], def: 'A one-bit memory that can be opened to follow its input or closed to hold it.' },
+  { term: 'Flip-flop', match: ['flip-flops', 'flip-flop'], def: 'A one-bit memory that updates only at the tick of a clock.' },
+  { term: 'Clock (signal)', match: ['clock edge', 'clock speed', 'clock tick', 'shared beat'], def: 'A steady on-off signal that tells every part of a digital circuit when to take its next step.' },
+  { term: 'Processor', match: ['processors', 'processor'], def: 'The chip that does the computing in a phone or computer.' },
+  { term: 'ADC', match: ['adc'], def: 'Analog-to-digital converter: measures a voltage and gives a number.' },
+  { term: 'DAC', match: ['dac'], def: 'Digital-to-analog converter: takes a number and gives a voltage.' },
+  { term: 'Low-pass filter', match: ['low-pass filter'], def: 'A circuit that lets slow changes through and holds back fast ones.' },
+  { term: 'Pull-up resistor', match: ['pull-up resistor'], def: 'A resistor to the + supply that sets a wire to 1 when nothing else is pulling it down.' },
 ];
 
 // Build one regex for each term, longest spellings first so "filter capacitor" wins over "capacitor".
@@ -100,11 +130,12 @@ const ENTRIES = GLOSSARY.flatMap((g, i) => (g.match || [g.term.toLowerCase()]).m
   .sort((a, b) => b.m.length - a.m.length);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const RE = new RegExp(`(?<![\\w-])(${ENTRIES.map((e) => esc(e.m)).join('|')})(?![\\w+])`, 'gi');
-const BY = new Map(ENTRIES.map((e) => [e.m, e.i]));
+const BY = new Map(); // spelling -> entries. A word can mean different things on different pages.
+for (const e of ENTRIES) BY.set(e.m, [...(BY.get(e.m) || []), e.i]);
 
 // Underline the first use of each term inside `root` (text nodes only).
 export function linkTerms(root, topic) {
-  const seen = new Set(GLOSSARY.map((g, i) => (g.only && !g.only.includes(topic) ? i : -1)).filter((i) => i >= 0));
+  const seen = new Set(GLOSSARY.map((g, i) => ((g.only && !g.only.includes(topic)) || g.not?.includes(topic) ? i : -1)).filter((i) => i >= 0));
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement.closest('button,h1,h2,h3,h4,svg,canvas,select,label,figcaption,.bdemoin,.gl,.bunit,.bformula') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
@@ -112,8 +143,8 @@ export function linkTerms(root, topic) {
   for (const node of nodes) {
     const text = node.nodeValue; let last = 0, frag = null; RE.lastIndex = 0; let m;
     while ((m = RE.exec(text))) {
-      const i = BY.get(m[1].toLowerCase());
-      if (i === undefined || seen.has(i)) continue;
+      const i = BY.get(m[1].toLowerCase())?.find((x) => !seen.has(x));
+      if (i === undefined) continue;
       seen.add(i); frag ??= document.createDocumentFragment();
       frag.append(text.slice(last, m.index));
       const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.dataset.g = i; b.textContent = m[1]; b.setAttribute('aria-expanded', 'false');

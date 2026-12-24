@@ -26,8 +26,15 @@ const SCENES = {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const name = (h) => (isRail(h[0]) ? `${RAIL_NAME[h[0]]}, column ${h[1]}` : `${h[0]}${h[1]}`);
 
+// "Spot the mistake": the learner moves the LED's legs until the loop works.
+const newFix = () => ({ legs: { plus: ['i', 4], minus: ['g', 4] }, pick: null, result: null, tries: 0, shown: false });
+const LEG_NAME = { plus: '+ leg', minus: '− leg' };
+const TAKEN = [[['h', 4], 'the resistor'], [['top+', 4], 'the resistor'], [['j', 7], 'the black wire'], [['top-', 7], 'the black wire']];
+const place = ([r, c]) => (isRail(r) ? `the ${RAIL_NAME[r]}` : `column ${c}${'abcde'.includes(r) ? ', below the gap' : ''}`);
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+
 export function breadboardDemo() {
-  const s = { xray: true, split: false, scene: 'led', tap: null, quiz: null, score: 0 };
+  const s = { xray: true, split: false, scene: 'led', tap: null, quiz: null, score: 0, fix: newFix(), solved: false };
 
   const clipOf = ([r, c]) => (isRail(r) ? (s.split ? `${r}:${c <= SPLIT ? 'L' : 'R'}` : r) : `${c}${'abcde'.includes(r) ? 'L' : 'U'}`);
   const allHoles = () => {
@@ -46,6 +53,35 @@ export function breadboardDemo() {
       }
     }
     return seen;
+  }
+
+  // Does the LED light with its legs where they are now? If not, say why.
+  function judge() {
+    const { plus, minus } = s.fix.legs, p = netOf(plus), m = netOf(minus);
+    const res = clipOf(['h', 4]), pos = clipOf(['top+', 4]), neg = clipOf(['top-', 7]);
+    if ([...p].some((k) => m.has(k))) return { ok: false, t: `Both legs are still joined: the metal under ${place(plus)} connects them. With no voltage difference between its legs, the LED stays dark.` };
+    if (p.has(res) && m.has(neg)) return { ok: true, t: `Current now runs from the + rail through the resistor, into the LED's + leg, out of its − leg${isRail(minus[0]) ? ' straight' : ', through the black wire'} to the − rail. The loop is complete.` };
+    if (m.has(res) && p.has(neg)) return { ok: false, t: 'So close. The loop is complete, but the LED is backwards. An LED only conducts one way: its + leg must be on the resistor side.' };
+    if (p.has(pos) && m.has(neg)) return { ok: false, t: 'Careful: this skips the resistor. With nothing to limit the current, a real LED would burn out at once. The + leg needs to get its current through the resistor.' };
+    const hint = s.fix.tries > 1 ? ' Hint: tap the hole at each end of the resistor and the black wire to see which columns they reach.' : '';
+    if (p.has(res)) return { ok: false, t: `The + leg is fine, but the − leg is now in ${place(minus)}, and nothing there leads back to the − side of the battery. The loop is still open.${hint}` };
+    if (m.has(neg)) return { ok: false, t: `The − leg has a way back to −, but the + leg is in ${place(plus)}, where no current arrives from the resistor. The loop is still open.${hint}` };
+    return { ok: false, t: `Neither leg is in the right place yet. One needs to meet the resistor, and the other needs a way back to the − rail.${hint}` };
+  }
+
+  function tapFix(h) {
+    const f = s.fix, leg = Object.keys(f.legs).find((k) => same(f.legs[k], h));
+    if (!f.pick) {
+      f.result = null;
+      if (leg) { f.pick = leg; s.tap = h; } else s.tap = s.tap && same(s.tap, h) ? null : h;
+      return;
+    }
+    if (leg === f.pick) { f.pick = null; s.tap = null; return; }
+    const by = leg ? 'the LED\'s other leg' : (TAKEN.find(([x]) => same(x, h)) || [])[1];
+    if (by) { f.result = { ok: false, busy: true, t: `${esc(name(h))} already has ${by} in it. Each hole holds one leg, so pick an empty one.` }; return; }
+    f.legs[f.pick] = h; f.pick = null; f.shown = false; f.tries++;
+    f.result = judge(); s.tap = f.result.ok ? null : h;
+    if (f.result.ok) s.solved = true;
   }
 
   function clipsSVG(lit) {
@@ -85,21 +121,29 @@ export function breadboardDemo() {
         + `<text x="${X(4) + 9}" y="${ROW_Y['top-'] + 22}" class="bbt lbl halo" style="text-anchor:start">330 Ω</text>`;
       // Black wire from j7 up to the − rail.
       p += `<path d="M${X(7)} ${ROW_Y.j} C${X(7) + 12} ${ROW_Y.j - 14} ${X(7) + 12} ${ROW_Y['top-'] + 14} ${X(7)} ${ROW_Y['top-']}" class="wire"/>`;
-      const glow = sc === 'led';
       if (sc === 'led') {
-        // LED from g4 (+, long leg) to g7 (−).
+        // LED from g4 (+, long leg) to g7 (−), with the current path drawn on top.
         const cx = (X(4) + X(7)) / 2, y = ROW_Y.g;
         p += `<path d="M${X(4)} ${y} H${cx - 9} M${cx + 9} ${y} H${X(7)}" class="lead"/>`;
         p += `<circle cx="${cx}" cy="${y}" r="20" fill="url(#bbglow)" class="ledglow"/><circle cx="${cx}" cy="${y}" r="9" fill="#ff3b30" stroke="#ffb0a8"/>`;
         p += `<text x="${X(4)}" y="${y + 18}" class="bbt lbl">+</text><text x="${X(7)}" y="${y + 18}" class="bbt lbl">−</text>`;
-      } else {
-        // Mistake: both LED legs in column 4 (g4 and i4): the same clip.
-        const x = X(4) + 13, y = (ROW_Y.i + ROW_Y.g) / 2;
-        p += `<path d="M${X(4)} ${ROW_Y.i} H${x} V${y - 9} M${x} ${y + 9} V${ROW_Y.g} H${X(4)}" class="lead"/>`;
-        p += `<circle cx="${x}" cy="${y}" r="9" fill="#5a1d1a" stroke="#a5534c"/>`;
+        return p + `<path d="M${X(4)} ${ROW_Y['top+']} V${ROW_Y.g} H${X(7)} V${ROW_Y['top-']}" class="flow"/>`;
       }
-      // Current path: only when the loop is complete.
-      if (glow) p += `<path d="M${X(4)} ${ROW_Y['top+']} V${ROW_Y.g} H${X(7)} V${ROW_Y['top-']}" class="flow"/>`;
+      // Spot the mistake: the LED sits wherever its legs were moved to.
+      const { plus, minus } = s.fix.legs, ok = judge().ok;
+      const [px, py, mx, my] = [X(plus[1]), ROW_Y[plus[0]], X(minus[1]), ROW_Y[minus[0]]];
+      const near = Math.hypot(px - mx, py - my) < 45, cx = (px + mx) / 2 + (near ? 15 : 0), cy = (py + my) / 2;
+      p += `<path d="M${px} ${py} L${cx} ${cy} L${mx} ${my}" class="lead"/>`;
+      if (ok) {
+        const back = isRail(minus[0]) ? '' : ` L${X(7)} ${ROW_Y.j} C${X(7) + 12} ${ROW_Y.j - 14} ${X(7) + 12} ${ROW_Y['top-'] + 14} ${X(7)} ${ROW_Y['top-']}`;
+        p += `<path d="M${X(4)} ${ROW_Y['top+']} L${X(4)} ${py} L${px} ${py} L${cx} ${cy} L${mx} ${my}${back}" class="flow"/>`;
+        p += `<circle cx="${cx}" cy="${cy}" r="20" fill="url(#bbglow)" class="ledglow"/>`;
+      }
+      p += `<circle cx="${cx}" cy="${cy}" r="9" fill="${ok ? '#ff3b30' : '#5a1d1a'}" stroke="${ok ? '#ffb0a8' : '#a5534c'}"/>`;
+      for (const [k, x, y] of [['plus', px, py], ['minus', mx, my]]) {
+        if (s.fix.pick === k) p += `<circle cx="${x}" cy="${y}" r="8" class="picked"/>`;
+        p += `<text x="${x + (x > cx ? 11 : -11)}" y="${y + 4}" class="bbt lbl halo legtx">${k === 'plus' ? '+' : '−'}</text>`;
+      }
       return p;
     }
     return '';
@@ -137,8 +181,17 @@ export function breadboardDemo() {
     if (s.quiz) {
       return `<b>Your turn.</b> Tap a hole that is connected to <b>${esc(name(s.quiz.h))}</b> (it has the pink ring). ${s.quiz.msg || ''}`;
     }
+    if (s.scene === 'oops') {
+      const f = s.fix;
+      if (f.shown) return `<b>Here is one way to fix it.</b> Both legs were in column 4, where one metal clip joined them. Moving the − leg to column 7 gives them separate clips and reaches the black wire. ${judge().t} Press "Start over" to do it yourself.`;
+      if (f.result?.ok) return `<b class="good">You fixed it: the LED is lit.</b> ${f.result.t}`;
+      if (f.result?.busy) return `<span class="bad">That hole is taken.</span> ${f.result.t}`;
+      if (f.result) return `<span class="bad">Still dark.</span> ${f.result.t}`;
+      if (f.pick) return `<b>Moving the LED's ${LEG_NAME[f.pick]}.</b> Now tap the hole you want to move it to.`;
+      if (!s.tap) return '<b>Why is this LED dark?</b> Tap holes to see what is joined. When you know, fix it: tap one of the LED\'s legs (+ or −), then tap the hole it should go in.';
+    }
     if (!s.tap) {
-      const hint = { empty: 'Tap any hole to see which other holes it is joined to.', chip: 'Tap one of the chip\'s pins. See how the gap gives every pin a row of its own.', led: 'Follow the glowing path: + rail, resistor, column 4, LED, column 7, black wire, − rail. Tap holes to check each joint.', oops: 'This LED stays dark. Tap the holes its legs are in and work out why.' }[s.scene];
+      const hint = { empty: 'Tap any hole to see which other holes it is joined to.', chip: 'Tap one of the chip\'s pins. See how the gap gives every pin a row of its own.', led: 'Follow the glowing path: + rail, resistor, column 4, LED, column 7, black wire, − rail. Tap holes to check each joint.' }[s.scene];
       return hint;
     }
     const [r, c] = s.tap, lit = netOf(s.tap);
@@ -155,12 +208,7 @@ export function breadboardDemo() {
         const pin = r === 'e' ? c - 7 : 16 - c;
         t += ` This is pin ${pin} of the chip. Thanks to the gap, nothing else on the chip shares its clip.`;
       }
-      if ((s.scene === 'led' || s.scene === 'oops') && c === 4 && !'abcde'.includes(r)) {
-        t += s.scene === 'led'
-          ? ' The resistor\'s bottom leg and the LED\'s + leg share this clip, so current flows from one into the other.'
-          : ' The resistor leg <em>and both</em> LED legs are on this one clip. The LED\'s legs are joined by metal, so it never sees any voltage and stays dark. Move one leg to another column.';
-      }
-      if (s.scene === 'oops' && c === 7 && !'abcde'.includes(r)) t += ' The black wire waits here, but nothing else is plugged into column 7, so the loop back to − is open.';
+      if (s.scene === 'led' && c === 4 && !'abcde'.includes(r)) t += ' The resistor\'s bottom leg and the LED\'s + leg share this clip, so current flows from one into the other.';
     }
     if (lit.size > 1) t += ` A wire joins this clip to another one, so ${holesOn.length} holes in all light up: they are all the same point in the circuit.`;
     else t += ` ${holesOn.length} holes light up.`;
@@ -181,13 +229,24 @@ export function breadboardDemo() {
       </div>
       <div class="bbwrap"></div>
       <p class="bbinfo" aria-live="polite"></p>
-      <div class="bbtns"><button type="button" class="btn bbquiz">Test me: find a connected hole</button><span class="bbscore muted"></span></div>`,
+      <div class="bbtns bbfix" hidden><button type="button" class="btn ghost" data-fix="plus">Move + leg</button><button type="button" class="btn ghost" data-fix="minus">Move − leg</button><button type="button" class="btn ghost" data-fix="show">Show me</button><button type="button" class="btn ghost" data-fix="reset">Start over</button></div>
+      <div class="bbtns bbqrow"><button type="button" class="btn bbquiz">Quiz: find a connected hole</button><span class="bbscore muted"></span></div>`,
     mount(root) {
       const wrap = root.querySelector('.bbwrap'), info = root.querySelector('.bbinfo'), qb = root.querySelector('.bbquiz'), score = root.querySelector('.bbscore');
-      const draw = () => { wrap.innerHTML = svg(); info.innerHTML = explain(); qb.textContent = s.quiz ? 'Stop testing' : 'Test me: find a connected hole'; score.textContent = s.score ? `${s.score} found` : ''; };
+      const fixRow = root.querySelector('.bbfix');
+      const draw = () => {
+        wrap.innerHTML = svg(); info.innerHTML = explain();
+        qb.textContent = s.quiz ? 'Stop the quiz' : 'Quiz: find a connected hole';
+        const oops = s.scene === 'oops';
+        fixRow.hidden = !oops; root.querySelector('.bbqrow').hidden = oops;
+        fixRow.querySelectorAll('[data-fix]').forEach((b) => b.setAttribute('aria-pressed', s.fix.pick === b.dataset.fix));
+        root.querySelector('[data-sc=oops]').textContent = SCENES.oops.label + (s.solved ? ' ✓' : '');
+        score.textContent = s.score ? `${s.score} found` : '';
+      };
       wrap.addEventListener('click', (e) => {
         const el = e.target.closest('.hole'); if (!el) return;
         const h = [el.dataset.r, +el.dataset.c];
+        if (s.scene === 'oops') { tapFix(h); return draw(); }
         if (s.quiz) {
           const q = s.quiz.h;
           if (h[0] === q[0] && h[1] === q[1]) { s.quiz.msg = 'That is the hole itself. Pick a different one on the same clip.'; return draw(); }
@@ -198,13 +257,20 @@ export function breadboardDemo() {
         s.tap = s.tap && s.tap[0] === h[0] && s.tap[1] === h[1] ? null : h; draw();
       });
       root.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { s.xray = b.dataset.view === 'xray'; root.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-checked', x === b)); draw(); }));
-      root.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => { s.scene = b.dataset.sc; s.tap = null; root.querySelectorAll('[data-sc]').forEach((x) => x.setAttribute('aria-checked', x === b)); draw(); }));
-      root.querySelector('.bbsplit').addEventListener('change', (e) => { s.split = e.target.checked; draw(); });
+      root.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => { s.scene = b.dataset.sc; s.tap = null; s.quiz = null; s.fix = newFix(); root.querySelectorAll('[data-sc]').forEach((x) => x.setAttribute('aria-checked', x === b)); draw(); }));
+      root.querySelector('.bbsplit').addEventListener('change', (e) => { s.split = e.target.checked; if (s.fix.result) s.fix.result = judge(); draw(); });
+      fixRow.addEventListener('click', (e) => {
+        const k = e.target.dataset.fix; if (!k) return;
+        if (k === 'reset') { s.fix = newFix(); s.tap = null; }
+        else if (k === 'show') { s.fix = { ...newFix(), legs: { plus: ['i', 4], minus: ['g', 7] }, shown: true }; s.tap = null; }
+        else { const on = s.fix.pick !== k; s.fix.pick = on ? k : null; s.fix.result = null; s.fix.shown = false; s.tap = on ? s.fix.legs[k] : null; }
+        draw();
+      });
       qb.addEventListener('click', () => { if (s.quiz) s.quiz = null; else newQuiz(); draw(); });
       draw();
       return {
         frame() {},
-        state: () => ({ xray: s.xray, splitRails: s.split, scene: s.scene, tappedHole: s.tap && name(s.tap), testing: s.quiz && name(s.quiz.h), found: s.score }),
+        state: () => ({ xray: s.xray, splitRails: s.split, scene: s.scene, tappedHole: s.tap && name(s.tap), testing: s.quiz && name(s.quiz.h), found: s.score, ...(s.scene === 'oops' ? { ledPlusLeg: name(s.fix.legs.plus), ledMinusLeg: name(s.fix.legs.minus), ledLit: judge().ok, tries: s.fix.tries } : {}), mistakeFixed: s.solved }),
       };
     },
   };

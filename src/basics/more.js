@@ -209,6 +209,29 @@ export const MORE = {
   ],
 
   inductor: [
+    { h: 'The four jobs of an inductor', table: { head: ['Job', 'What the inductor does', 'Where you find it'], rows: [
+      ['Smooth', 'Lets steady DC through and holds back the ripple riding on it', 'Filter choke in a tube amp or radio power supply'],
+      ['Store and release', 'Takes in energy while a switch is on, hands it back while the switch is off', 'Phone chargers, computers, LED drivers, electric cars'],
+      ['Select', 'Teams up with a capacitor to favor one frequency', 'Radio tuning, IF transformers, speaker crossovers'],
+      ['Kick', 'Makes a high voltage when its current is cut off suddenly', 'Car ignition coil, boost converters'],
+    ] }, p: [
+      'Magnetism is the other big use of a coil. Relays, motors, speakers and transformers all work because current through a coil makes a magnetic field.',
+    ] },
+    { h: 'Job 1: smoothing, and why a resistor won\'t do', p: [
+      'After the rectifier, a tube amp\'s B+ is DC with a 120 Hz ripple on top. You hear that ripple as hum. We want to stop the ripple but let the DC through.', 'A 10 H choke opposes 120 Hz ripple with about 7,500 Ω (2π × 120 × 10). To steady DC it is only wire, perhaps 200 Ω. If the amp draws 50 mA, the choke loses just 0.05 × 200 = 10 V.', 'A 7,500 Ω resistor would fight the ripple about as hard, but it would fight the DC too: 0.05 × 7,500 = 375 V lost, and almost 19 W of heat. There would be little B+ left for the tubes.',
+    ] },
+    { h: 'Job 2: changing DC voltage without wasting it', p: [
+      'Say you need 5 V at 1 A from a 12 V supply. Dropping the extra 7 V in a resistor or a simple regulator wastes 7 W as heat, more than the 5 W you use.', 'A <em>switching</em> converter flips a transistor on and off many thousands of times a second. While it is on, current builds in the inductor and energy goes into its magnetic field. While it is off, the field keeps the current flowing to the load. A capacitor smooths what is left. Typically about 90 % of the power gets through, which is why modern chargers are small and stay fairly cool.',
+    ] },
+    { h: 'Job 3: picking one radio station', p: [
+      'The antenna picks up every station at once. A coil and a capacitor wired together respond strongly at one frequency and weakly at the rest.', 'With a 240 µH coil, a tuning capacitor set to 365 pF picks out about 540 kHz, the bottom of the AM band. Turn the knob until it is about 41 pF and you reach 1600 kHz, near the top. Turning the dial on an old radio is changing that capacitor while the coil stays the same.', 'Speakers use the same idea more simply. A 1 mH coil in series with an 8 Ω woofer holds back notes above roughly 1.3 kHz. A capacitor in series with the tweeter does the opposite and keeps the lows out.',
+    ] },
+    { h: 'Job 4: the kick', p: [
+      'Cut off an inductor\'s current and it makes whatever voltage it takes to keep that current going. You saw this spike in the demo above.', 'A car ignition coil uses it on purpose. Current from the 12 V battery builds up in one winding, then is cut off suddenly. The collapsing field makes tens of thousands of volts in a second winding with many more turns, and a spark jumps at the plug. In a relay circuit the same kick is unwanted, so a flyback diode soaks it up.',
+    ] },
+    { h: 'Why you see fewer inductors than capacitors', p: [
+      'Good inductors are bulky, heavy and cost more, because they need a lot of copper wire and often an iron or ferrite core. They are also hard to build inside a chip. Too much current <em>saturates</em> the core: it can\'t hold any more magnetism, and the coil stops acting like much of an inductor.', 'So designers use resistors and capacitors where those will do, and save inductors for the jobs above, where nothing else works as well.',
+    ] },
     { h: 'Why it fights change', p: [
       'Current through a coil builds a magnetic field. When the current changes, the field changes, and a changing magnetic field makes a voltage in the same coil that pushes against the change. So the current cannot jump; it has to ramp. This "push back" is called back-EMF.',
     ] },

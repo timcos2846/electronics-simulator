@@ -1,0 +1,43 @@
+/* Schematics and live drawings for "How circuits work" */
+.bfig.bwide{grid-column:1/-1}
+.bfig.bwide svg{max-height:none;max-width:620px;margin:0 auto}
+.ckt{display:block;width:100%;height:auto}
+.ckt .w{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ckt .pl{stroke-width:3}
+.ckt .thin{stroke-width:1.5}
+.ckt .fillw{fill:var(--ink)}
+.ckt .fillb{fill:#0f1916}
+.ckt .jd{fill:var(--ink)}
+.ckt .dash{stroke-dasharray:5 5;stroke:var(--mute)}
+.ckt text{font:14px Archivo,sans-serif;fill:var(--ink)}
+.ckt text.c1{fill:var(--mute)}
+.ckt text.warn{fill:var(--bad)}
+.ckt text.v{font-weight:700;fill:var(--acc)}
+.ckt .hot{stroke:var(--acc)}.ckt .hot.fillw{fill:var(--acc)}
+.ckt .dim{stroke:#4a635b}.ckt .dim.fillw{fill:#4a635b}
+.ckt .danger{stroke:var(--bad)}.ckt .danger.fillw{fill:var(--bad)}
+.ckt .one{stroke:var(--acc)}.ckt .zero{stroke:var(--blue,#7fb2ff)}
+.ckt text.one{stroke:none;fill:var(--acc);font-weight:700}.ckt text.zero{stroke:none;fill:var(--blue,#7fb2ff);font-weight:700}
+.ckt .flow{stroke:var(--acc);stroke-width:3;stroke-dasharray:2 9;fill:none;stroke-linecap:round;animation:cflow .8s linear infinite}
+.ckt .flow.danger{stroke:var(--bad)}
+@keyframes cflow{to{stroke-dashoffset:-11}}
+@media (prefers-reduced-motion:reduce){.ckt .flow{animation:none}}
+.clive{background:#0f1916;border-radius:8px;padding:8px;margin:6px 0}
+.clive svg{max-width:560px;margin:0 auto}
+.cbits{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.cbits>span{min-width:92px;color:var(--mute);font-size:14px}
+.cbit{font:700 17px Archivo,sans-serif;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#0f1916;color:var(--blue,#7fb2ff);cursor:pointer}
+.cbit[aria-pressed=true]{background:var(--acc);color:#1a1208;border-color:var(--acc)}
+.cbits i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.cbox{width:44px;height:36px;display:grid;place-items:center;border-radius:6px;background:var(--panel);border:1px dashed var(--line);font-weight:700;color:var(--blue,#7fb2ff)}
+.cbox.on{color:var(--acc);border-color:var(--acc)}
+.ctt{border-collapse:collapse;margin:6px 0;font-variant-numeric:tabular-nums}
+.ctt th,.ctt td{padding:5px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.ctt th{color:var(--mute);font-weight:600;font-size:13px}
+.ctt tr.now td{background:#3a2a12;color:var(--acc);font-weight:700}
+.bsec .csay{margin:8px 0 0;background:#0f1916;border-radius:8px;padding:10px 12px;min-height:3em}
+.csay b.good{color:var(--good)}.csay b.bad{color:var(--bad)}.csay b.warn{color:#ffd9a0}
+.cstage{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:6px}
+.cstage button{font:600 13px Archivo,sans-serif;background:#0f1916;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:6px;cursor:pointer}
+.cstage button[aria-pressed=true]{background:var(--acc);color:#1a1208;border-color:var(--acc)}
+.bdemoin label.check{color:var(--ink);font-size:14px}
