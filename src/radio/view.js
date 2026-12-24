@@ -3,6 +3,8 @@
 import { radioSVG, BLOCKS, PATHS, VIEW } from './schematic.js';
 import { psuSVG, PVIEW, TPS, CHAIN, LINKS, EXTRA_LINKS, FAULTS, newRadio, ohms, healthyOhms, live } from './psu.js';
 import { PARTS, STEPS, BLOCK_INFO, FIND, FIND_NOTE, TABLE, RESISTORS } from './steps.js';
+import { PRACTICE } from '../practice/index.js';
+import { mountPractice } from '../practice/view.js';
 import { linkTerms, glossaryPopover } from '../basics/glossary.js';
 import './radio.css';
 
@@ -39,7 +41,7 @@ export function createRadio({ onMenu, ask }) {
   document.body.appendChild(root);
   const $ = (sel) => root.querySelector(sel);
   const stageEl = $('.rsvg'), card = $('.rcard'), banner = $('.rbanner');
-  const prog = load(); prog.done ||= {}; prog.solved ||= 0;
+  const prog = load(); prog.done ||= {}; prog.practice ||= {}; prog.solved ||= 0;
   const gpop = glossaryPopover(root.querySelector('.rpanel'), root);
 
   // ---------- state ----------
@@ -259,6 +261,7 @@ export function createRadio({ onMenu, ask }) {
       case 'fit': return `<button type="button" class="btn wide" data-act="fit">Fit silicon diodes (4 × 1N4007)</button><p class="rnote fitnote"></p>`;
       case 'calc': return `<div class="rcalc">${[['dv', 'How many volts too high? (261 − 250)', 'V'], ['r', 'R = E ÷ I = 11 V ÷ 0.06 A', 'Ω'], ['p', 'P = V × I = 11 V × 0.06 A', 'W']].map(([k, l, u]) => `<div class="rnum" data-k="${k}"><p>${l}</p><div class="numrow"><input type="number" inputmode="decimal" step="any" aria-label="${esc(l)}"><span>${u}</span><button type="button" class="btn" data-calc="${k}">Check</button></div><p class="fb"></p></div>`).join('')}</div>`;
       case 'pickr': return `<p class="rsub">Choose the resistor to fit</p><div class="rchips">${RESISTORS.map((x, i) => `<button type="button" class="rchip" data-res="${i}">${esc(x.label)}</button>`).join('')}</div><p class="fb pickfb" aria-live="polite"></p>`;
+      case 'practice': return '<section class="bprac"></section>';
       case 'challenge': return `<div class="rchal"></div>`;
       default: return '';
     }
@@ -290,12 +293,14 @@ export function createRadio({ onMenu, ask }) {
     fit(false);
     renderNav(); renderAll();
     card.scrollTop = 0; root.querySelector('.rpanel').scrollTop = 0; card.focus({ preventScroll: true });
+    if (st.practice) checkDone();
     $('.rpart').textContent = PARTS.find((p) => p.id === st.part).title;
     try { history.replaceState(null, '', `#radio-${st.id}`); } catch { /* sandboxed */ }
   }
 
   function enterStep(st) {
     const v = st.view;
+    S.numOK = false;
     if (v.sheet === 'radio') {
       S.clutter = st.id === 'scary' ? 0 : v.clutter; S.hv = false; S.selBlock = null; S.playing = null;
       if (st.id === 'namegame') { S.gameRight = 0; S.game = null; }
@@ -309,7 +314,7 @@ export function createRadio({ onMenu, ask }) {
     else if (st.id === 'liveoff') { S.radio = guided({ power: 'mains', switchOn: false }); S.orientSeen = new Set([1]); }
     else if (st.id === 'continuity') S.radio = guided();
     else if (st.id === 'windings') { S.radio = guided({ switchOn: true }); }
-    else if (st.id === 'gentest') { S.radio = guided(); S.numOK = false; }
+    else if (st.id === 'gentest') { S.radio = guided(); }
     else if (st.id === 'dimbulb') S.radio = guided();
     else if (st.id === 'silicon') S.radio = guided({ bulbOK: true });
     else if (st.id === 'dropr') { S.radio = guided({ bulbOK: true, rect: 'si' }); S.calc = {}; }
@@ -329,7 +334,9 @@ export function createRadio({ onMenu, ask }) {
     S.paint = {}; S.meter.red = S.meter.black = null; S.meter.next = 'red';
   }
 
+  const practiceSolid = (st) => PRACTICE.radio[st.practice].every((x) => prog.practice[st.practice]?.[x.q]);
   function wireCard(st) {
+    if (st.practice) mountPractice(card.querySelector('.bprac'), PRACTICE.radio[st.practice], prog.practice[st.practice] ??= {}, () => { save(prog); checkDone(); }, (el) => linkTerms(el, 'radio'));
     card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act, b)));
     card.querySelectorAll('[data-blk]').forEach((b) => b.addEventListener('click', () => { S.selBlock = b.dataset.blk; S.visited.add(b.dataset.blk); applyRadioView(); renderInfo(); checkDone(); }));
     card.querySelectorAll('[data-path]').forEach((b) => b.addEventListener('click', () => { S.playing = b.dataset.path; S.played.add(b.dataset.path); applyRadioView(); renderAll(); checkDone(); }));
@@ -382,6 +389,7 @@ export function createRadio({ onMenu, ask }) {
       ctx.recentMeasurements = S.log.slice(-10).map((m) => `${MODE_LABEL[m.mode]} ${m.pair.split('|').map((k) => TPS[k].name).join(' to ')}: ${m.mode === 'ohm' ? fmtOhm(m.v) : m.v.toFixed(1) + ' V'} (power ${m.power})`);
       if (st.id === 'challenge' && S.chal && !S.chal.solved) { ctx.customerComplaint = S.chal.fault.complaint; ctx.hiddenFaultNeverReveal = `${S.chal.fault.name}. Clue: ${S.chal.fault.clue}`; }
     } else ctx.view = st.view.mode === 'iso' ? `Showing only the ${BLOCKS.find((b) => b.id === st.view.iso).name} block` : 'Whole schematic';
+    if (st.practice) ctx.practiceQuestion = card.querySelector('.prq')?.textContent;
     if (st.quiz) ctx.quizAnswersForYourEyesOnly = st.quiz.map((c) => c.opts[c.a]);
     return ctx;
   }
@@ -404,8 +412,8 @@ export function createRadio({ onMenu, ask }) {
     if (a === 'num') {
       const box = b.closest('.rnum'), v = parseFloat(box.querySelector('input').value), fb = box.querySelector('.fb'), N = st.number;
       if (!Number.isFinite(v)) { fb.className = 'fb bad numfb'; fb.textContent = 'Type a number first.'; return; }
-      if (Math.abs(v - N.answer) <= N.tol) { S.numOK = true; fb.className = 'fb good numfb'; fb.textContent = 'Right. ' + N.why + ' Now connect the generator and measure it.'; }
-      else { fb.className = 'fb bad numfb'; fb.textContent = 'Not quite. Multiply 10 V by the ratio: 200 V out for every 220 V in.'; }
+      if (Math.abs(v - N.answer) <= N.tol) { S.numOK = true; fb.className = 'fb good numfb'; fb.textContent = `Right. ${N.why} ${N.next || ''}`; }
+      else { fb.className = 'fb bad numfb'; fb.textContent = `Not quite. ${N.hint}`; }
       checkDone();
     }
     if (a === 'fit') {
@@ -522,7 +530,7 @@ export function createRadio({ onMenu, ask }) {
     const st = STEPS[S.i];
     const quizOK = !st.quiz || st.quiz.every((_, k) => S.quizRight.has(st.id + k));
     const extra = st.id === 'dropr' ? S.calc.r && S.calc.p : true;
-    const ok = quizOK && extra && (st.done ? st.done(S) : true);
+    const ok = quizOK && extra && (!st.practice || practiceSolid(st)) && (st.done ? st.done(S) : true);
     if (!ok) return;
     const nx = card.querySelector('.rnext');
     if (nx && !nx.classList.contains('ready')) { nx.classList.add('ready'); }

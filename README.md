@@ -35,7 +35,7 @@ Text lives in `content.js`; demos in `demos.js` use the textbook equations (and 
 `src/circuits/`: the track after "Meet the parts". 26 circuits in 8 groups, from one lamp loop to a
 whole phone: dividers and sensors, power supplies, switches, timers, amplifiers, logic, memory, ADC.
 Each page has the job it does, a schematic, a step-by-step walk through the circuit, a live demo, a
-deeper section, the key formula and a two-question check. The last page leads into the 555 lesson.
+deeper section, the key formula and a short check. The last page leads into the 555 lesson.
 
 - `content.js`: the text. `schematics.js`: SVG schematics (built on `../radio/draw.js`).
   `demos.js`: demos from textbook equations, not ngspice, so sliders respond instantly.
@@ -52,3 +52,11 @@ electrolytics between any points (turrets take many leads).
   for the audio transfer curve, a 10 mV sine for small-signal gain) and teaching checks.
 - `src/tubesandbox/scene.js`: the chassis and parts in 3D.
 - Edits are refused while B+ is above 30 V: switch off and use the discharge tool first.
+
+## Lesson design
+
+Lessons follow the revised Bloom's taxonomy. `docs/lesson-process.md` has the process, and
+`npm run bloom` maps every question to a level and fails on new gaps.
+
+`src/practice/` holds the practice sets shown at the end of a page, one question at a time. A question
+counts as solid when it is right on the first try; missed ones come back. Progress is saved in the browser.

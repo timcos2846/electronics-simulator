@@ -1,5 +1,7 @@
 // Lesson content. Every lesson follows the same arc:
-// predict -> build/try -> measure -> explain -> fix a broken one.
+// predict -> build/try -> measure -> work it out -> explain -> fix a broken one -> practice.
+// An 'explain' step asks for the learner's own words, then shows `points` to compare with.
+// The practice questions live in src/practice/bench.js, by lesson id.
 // Circuits are described as parts placed in breadboard holes; the netlist is
 // generated from that wiring, so faults are real changes to the circuit.
 
@@ -98,23 +100,26 @@ export const LESSONS = [
     scope: null,
     stats: ledStats,
     steps: [
-      { kind: 'choice', title: 'Predict',
+      { kind: 'choice', lv: 'understand', title: 'Predict',
         text: 'An LED on its own across a 9 V battery would draw far too much current. R1 limits it. Which resistor do you think lights the LED brightly but safely?',
         options: ['47 Ω', '470 Ω', '47 kΩ'], answer: 1,
         explain: 'About 470 Ω. A red LED drops about 2 V, leaving 7 V across the resistor: 7 V ÷ 470 Ω ≈ 15 mA. 47 Ω would push about 150 mA and burn it out. 47 kΩ gives 0.15 mA, which is barely a glow.' },
-      { kind: 'goal', title: 'Try it',
+      { kind: 'goal', lv: 'apply', title: 'Try it',
         todo: 'Change Resistor R1 in the Parts bin below until the LED current shows 10 to 20 mA. Then tap Next.',
       text: 'Pick resistors from the parts bin and watch the LED. Get the LED current between 10 and 20 mA. Too little resistance will burn the LED out, so you may need to replace it.',
         check: (s) => s.ledPeak_mA >= 10 && s.ledPeak_mA <= 20 ? { ok: true, msg: `LED current ${s.ledPeak_mA.toFixed(1)} mA. Bright and safe.` } : { ok: false, msg: `LED current is ${s.ledPeak_mA.toFixed(1)} mA right now.` } },
-      { kind: 'measure', title: 'Measure',
+      { kind: 'measure', lv: 'apply', title: 'Measure',
         text: 'Use the meter. The black probe is already on the − rail. Tap the hole where the LED\'s long leg (+) sits, in column 16, and read the voltage across the LED.',
         want: { label: 'LED +', min: 1.6, max: 2.4 },
         explain: 'About 2 V. That is the LED\'s forward voltage. It stays nearly the same whatever resistor you use, which is why the resistor takes up the rest of the 9 V.' },
-      { kind: 'number', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Ohm\'s law: current = voltage ÷ resistance. With a 9 V battery, a 2 V LED and a 1 kΩ resistor, how many milliamps flow?',
         answer: 7, tol: 0.1, unit: 'mA',
         explain: '(9 − 2) V ÷ 1000 Ω = 0.007 A = 7 mA.' },
-      { kind: 'fault', title: 'Fix it',
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'The LED is the part that lights up, but the resistor decides how much current flows. In your own words, why?',
+        points: ['The LED keeps about 2 V across itself, whatever current flows.', 'The resistor takes the rest of the 9 V, about 7 V.', 'A smaller resistor with the same 7 V across it lets more current through.'] },
+      { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'Someone else built this circuit and the LED will not light. Use the meter to follow the voltage from the + rail through the circuit. Where does it disappear? Then pick the faulty part.',
         faults: [
           { id: 'w0', apply: { kind: 'wire', wire: 0 }, part: 'red wire', explain: 'The red wire was broken inside its insulation. The + rail read 9 V, but column 10 read 0 V even though they are joined by that wire.' },
@@ -141,19 +146,22 @@ export const LESSONS = [
       return { tau };
     },
     steps: [
-      { kind: 'choice', title: 'Predict',
+      { kind: 'choice', lv: 'understand', title: 'Predict',
         text: 'A capacitor stores charge. When it charges through a resistor, what will its voltage do?',
         options: ['Jump straight to 9 V', 'Rise in a straight line', 'Rise fast, then slow down as it fills'], answer: 2,
         explain: 'It rises fast and then slows. The fuller the capacitor, the less voltage is left across the resistor, so less current flows to keep charging it.' },
-      { kind: 'goal', title: 'Try it',
+      { kind: 'goal', lv: 'apply', title: 'Try it',
         todo: 'Change Resistor R1 in the Parts bin below and watch the scope. When the time constant reads about 1 s, tap Next.',
         text: 'The time for the capacitor to reach 63% of the battery voltage is called one time constant, R × C. Choose R1 so the time constant is about 1 second. C1 is 10 µF.',
         check: (s) => s.tau > 0.8 && s.tau < 1.2 ? { ok: true, msg: `Time constant ${s.tau.toFixed(2)} s.` } : { ok: false, msg: `Time constant is ${Number.isFinite(s.tau) ? s.tau.toFixed(2) + ' s' : 'not reached yet'}.` } },
-      { kind: 'number', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Time constant = R × C. What is it, in seconds, for 220 kΩ and 10 µF?',
         answer: 2.2, tol: 0.05, unit: 's',
         explain: '220,000 Ω × 0.00001 F = 2.2 s. After five time constants (11 s) the capacitor is about 99% full.' },
-      { kind: 'fault', title: 'Fix it',
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'A larger resistor makes the capacitor charge more slowly, but it still ends up at the full 9 V. In your own words, why are both of those true?',
+        points: ['The resistor limits the current, so a larger one lets less charge in each second.', 'As the capacitor fills, the current shrinks toward zero.', 'With no current, the resistor drops no voltage, so the capacitor gets all 9 V.'] },
+      { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'This board uses R1 = 100 kΩ and a capacitor marked 10 µF, so the capacitor should take about 1 s to reach 63% of 9 V. Press Replay and watch the scope, then use the meter. Something is not behaving like the labels say.',
         setValues: { R1: 100e3 },
         faults: [
@@ -176,23 +184,26 @@ export const LESSONS = [
     scope: { traces: [['capacitor', '#ffd23f'], ['output', '#5aa8ff']], vmax: 10 },
     stats: (r, node, def, values) => ({ period: periodOf(r, node('d', 22)), ...ledStats(r, node, def, values) }),
     steps: [
-      { kind: 'choice', title: 'Predict',
+      { kind: 'choice', lv: 'understand', title: 'Predict',
         text: 'The 555 charges C1 through Ra and Rb, then empties it through Rb. If you make C1 twice as big, what happens to the blinking?',
         options: ['Twice as fast', 'Half as fast', 'No change'], answer: 1,
         explain: 'Half as fast. A bigger capacitor takes twice as long to fill and empty between 1/3 and 2/3 of the supply.' },
-      { kind: 'goal', title: 'Try it',
+      { kind: 'goal', lv: 'apply', title: 'Try it',
         todo: 'Change Rb and C1 in the Parts bin below until the period is 0.9 to 1.1 s. Then tap Next.',
         text: 'Choose Rb and C1 so the LED blinks about once a second: a period between 0.9 and 1.1 s.',
         check: (s) => s.period > 0.9 && s.period < 1.1 ? { ok: true, msg: `Period ${s.period.toFixed(2)} s.` } : { ok: false, msg: Number.isFinite(s.period) ? `Period is ${s.period.toFixed(2)} s.` : 'Not blinking.' } },
-      { kind: 'measure', title: 'Measure',
+      { kind: 'measure', lv: 'apply', title: 'Measure',
         text: 'Put the red probe on the capacitor\'s + leg, column 28, and watch the reading swing. Wait until you have seen both its lowest and highest values.',
         want: { label: 'capacitor', swingMin: 2.6, swingMax: 6.4 },
         explain: 'It swings between 3 V and 6 V, one third and two thirds of 9 V. Those are the 555\'s two switching points.' },
-      { kind: 'number', title: 'Explain',
+      { kind: 'number', lv: 'apply', title: 'Work it out',
         text: 'Period ≈ 0.693 × (Ra + 2·Rb) × C. With Ra = 1 kΩ, Rb = 68 kΩ and C = 10 µF, what is the period in seconds?',
         answer: 0.95, tol: 0.06, unit: 's',
         explain: '0.693 × (1,000 + 136,000) × 0.00001 ≈ 0.95 s.' },
-      { kind: 'fault', title: 'Fix it',
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'Nobody presses a button, yet the LED keeps blinking. In your own words, what keeps the cycle going?',
+        points: ['C1 charges through Ra and Rb until it reaches two thirds of the supply.', 'The chip notices, switches its output, and drains C1 through Rb.', 'At one third it switches back, so the end of each half starts the next one.'] },
+      { kind: 'fault', lv: 'analyze', title: 'Fix it',
         text: 'This blinker has stopped blinking. Use the meter on the chip\'s pins and the parts around it. Pin 1 is at the bottom left of the chip, beside the notch.',
         faults: [
           { id: 'rb', apply: { kind: 'open', ref: 'Rb' }, part: 'Rb', explain: 'Rb was cracked open. The capacitor could never charge, so pins 2 and 6 sat at 0 V and the output stayed high: the LED stayed on.' },
@@ -204,6 +215,9 @@ export const LESSONS = [
     ],
   },
 ];
+
+// Every lesson ends with its practice set.
+const PRACTICE_STEP = { kind: 'practice', title: 'Practice', text: 'You have built it, measured it and fixed it. These questions come at the same ideas from other directions.' };
 
 export function defaults(lesson) {
   if (lesson.defaults) return { ...lesson.defaults };
@@ -224,28 +238,31 @@ LESSONS.push({
   knob2: { ref: 'bplus', label: 'B+ supply', options: [250, 300, 350], fmt: (v) => v + ' V' },
   scope: { audio: true },
   steps: [
-    { kind: 'choice', title: 'Predict',
+    { kind: 'choice', lv: 'understand', title: 'Predict',
       text: 'Tube amps run at hundreds of volts. You switch this amp off at the wall. Is it now safe to touch the B+ turret?',
       options: ['Yes, it is switched off', 'Not until the filter capacitor has drained and you have measured it', 'Only once the tubes have cooled down'], answer: 1,
       explain: 'The big filter capacitor stores B+ and can hold a lethal charge for minutes after switch-off. A bleeder resistor drains it slowly. Real technicians always measure B+ before touching anything, every time.' },
-    { kind: 'goal', title: 'Power up',
+    { kind: 'goal', lv: 'apply', title: 'Power up',
       todo: 'Tap Switch on in Amp controls, just below. When the tube glows, tap Play guitar (turn your sound on). Then tap Next.',
       text: 'Switch the amp on and watch the heaters glow as the tube warms up. When it is warm, press Play to hear a guitar through the amp. Try the Volume knob and the pickup choices.',
       check: (s, S) => S.amp.played ? { ok: true, msg: 'You are hearing the guitar through two simulated 12AX7 stages.' } : { ok: false, msg: S.amp.power ? (S.amp.heat < 0.9 ? 'Warming up…' : 'Warm. Press Play.') : 'The amp is off.' } },
-    { kind: 'measure', title: 'Measure',
+    { kind: 'measure', lv: 'apply', title: 'Measure',
       todo: 'Check the amp is on (Amp controls, below). Then tap the turret with the yellow \'Tap here\' ring (V1a plate), or pick V1a plate from the list on the meter.',
       text: 'With the amp on, measure V1a\'s plate turret, marked "V1a plate". The black probe is on the ground lug. On a live amp, keep one hand in your pocket so current can never cross your chest.',
       want: { label: 'V1a plate', min: 180, max: 250 },
       explain: 'Around 216 V. The plate resistor drops the rest of the B+. That drop tells you how much current the tube is drawing.' },
-    { kind: 'number', title: 'Explain',
+    { kind: 'number', lv: 'apply', title: 'Work it out',
       text: 'B+ is 300 V and V1a\'s plate sits at 216 V. How many milliamps flow through the 100 kΩ plate resistor?',
       answer: 0.84, tol: 0.08, unit: 'mA',
       explain: '(300 − 216) V ÷ 100,000 Ω = 0.00084 A = 0.84 mA. Preamp tubes run on less than a milliamp.' },
-    { kind: 'goal', title: 'Work safely',
+    { kind: 'explain', lv: 'understand', title: 'Explain',
+      text: 'B+ is 300 V, but the plate reads only 216 V. In your own words, why is it lower, and which way would it move if the tube drew more current?',
+      points: ['The plate gets its voltage through the plate resistor.', 'The tube’s current flows through that resistor, which drops 84 V on the way.', 'More current would mean a bigger drop, so the plate voltage would fall.'] },
+    { kind: 'goal', lv: 'apply', title: 'Work safely',
       todo: 'In Amp controls, tap Switch off, then Clip on discharge tool. When B+ reads under 30 V, set V1a cathode resistor to 820 Ω in the Parts bin.',
       text: 'Change V1a\'s cathode resistor to 820 Ω to bias it hotter. The parts bin stays locked while the chassis is live. Switch off, clip on the discharge tool, and wait until B+ reads under 30 V. Then swap the part.',
       check: (s, S) => S.values.rk1 === 820 ? { ok: true, msg: 'Part changed safely. Switch back on and listen: the first stage now draws more current and runs a little cleaner.' } : { ok: false, msg: `B+ is ${S.amp.bnow.toFixed(0)} V.` } },
-    { kind: 'fault', title: 'Fix it',
+    { kind: 'fault', lv: 'analyze', title: 'Fix it',
       todo: 'Switch on and tap Play guitar. Tap turrets to measure them. When you know what is wrong, tap your suspect below.',
       text: 'A customer says this amp sounds wrong. Switch it on, listen, look at the tube, and measure the turrets. Compare with a healthy amp: plates near 216 V, cathodes near 1.3 V, V1b grid at 0 V.',
       setValues: { rk1: 1500, bplus: 300 },
@@ -258,3 +275,5 @@ LESSONS.push({
       suspects: ['V1 (the 12AX7)', 'C2 coupling cap', 'Rp1 plate resistor', 'Rk1 cathode resistor', 'heater wiring'] },
   ],
 });
+
+for (const l of LESSONS) l.steps.push(PRACTICE_STEP);
