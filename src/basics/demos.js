@@ -313,31 +313,40 @@ const DEMOS = {
   rc() {
     const Rs = slider('Resistor R', decades(1000, 100000).filter((r) => r <= 100000), 12, fR);
     const Cs = slider('Capacitor C', [1e-6, 2.2e-6, 4.7e-6, 10e-6, 22e-6, 47e-6, 100e-6, 220e-6, 470e-6, 1000e-6], 6, fC);
-    const s = { mode: 'charge', t0: null, v0: 0, v: 0 };
+    // run: τ of the charge on screen. ref: τ of the run before it, kept for comparison.
+    const s = { mode: 'charge', t0: null, v0: 0, v: 0, run: null, ref: null };
     return {
-      html: `<canvas class="bcv tall"></canvas><div class="bbtns"><button type="button" class="btn" data-a="charge">Charge</button><button type="button" class="btn ghost" data-a="discharge">Discharge</button></div>${Rs.html}${Cs.html}<div class="brds"></div>`,
+      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'this run'], [MUTE, 'last run']])}<div class="bbtns"><button type="button" class="btn" data-a="charge">Charge</button><button type="button" class="btn ghost" data-a="discharge">Discharge</button></div>${Rs.html}${Cs.html}<div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds'), V = 9;
         const tau = () => Rs.value * Cs.value;
-        const start = (mode) => { s.v0 = s.v; s.mode = mode; s.t0 = performance.now(); };
+        const start = (mode) => { if (mode === 'charge' && s.v > 8.9) s.v = 0; s.v0 = s.v; s.mode = mode; s.t0 = performance.now(); s.run = tau(); };
         root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => start(b.dataset.a)));
-        const reset = () => { s.v = 0; s.v0 = 0; s.t0 = null; s.mode = 'charge'; };
+        const reset = () => { if (s.run !== null) { s.ref = s.run; s.run = null; } s.v = 0; s.v0 = 0; s.t0 = null; s.mode = 'charge'; };
         Rs.bind(root, reset); Cs.bind(root, reset);
-        // Five time constants take 5 s on screen, whatever the real τ.
+        // The slower of the two runs takes 5 s on screen, whatever the real τ.
         return {
           frame(t) {
-            const T = tau(), speed = T, el = s.t0 === null ? 0 : (t - s.t0) / 1000 * speed;
+            const T = tau(), ref = s.ref !== null && Math.abs(s.ref / T - 1) > 0.001 ? s.ref : null;
+            const span = 5 * Math.max(T, ref || 0), speed = span / 5;
+            const el = s.t0 === null ? 0 : Math.max(0, (t - s.t0) / 1000 * speed);
             const target = s.mode === 'charge' ? V : 0;
             if (s.t0 !== null) s.v = target + (s.v0 - target) * Math.exp(-el / T);
             const [g, W, H] = fit(cv);
             const curve = (x) => target + (s.v0 - target) * Math.exp(-x / T);
+            const pts = (f, to) => Array.from({ length: 801 }, (_, i) => { const x = to * i / 800; return [x, f(x)]; });
             plot(g, W, H, {
-              x: [0, 5 * T], y: [0, 10], xl: `time (5τ = ${fmt(5 * T, 's')})`, yu: 'V', xt0: '0', xt1: fmt(5 * T, 's'),
+              x: [0, span], y: [0, 10], xl: `time (5τ = ${fmt(5 * T, 's')})`, yu: 'V', xt0: '0', xt1: fmt(span, 's'),
               marks: [{ y: V * 0.632, label: '63 %' }, { x: T, label: 'τ' }],
-              lines: [{ f: curve, color: LINE, dash: [3, 3] }, { pts: Array.from({ length: 101 }, (_, i) => { const x = Math.min(el, 5 * T) * i / 100; return [x, curve(x)]; }), color: ACC, width: 3 }],
-              dots: s.t0 !== null ? [[Math.min(el, 5 * T), s.v, ACC]] : [],
+              lines: [
+                ...(ref && s.mode === 'charge' ? [{ pts: pts((x) => V * (1 - Math.exp(-x / ref)), span), color: MUTE, width: 2 }] : []),
+                { pts: pts(curve, span), color: s.t0 === null ? ACC : LINE, dash: [3, 4] },
+                { pts: pts(curve, Math.min(el, span)), color: ACC, width: 3 },
+              ],
+              dots: s.t0 !== null ? [[Math.min(el, span), s.v, ACC]] : [],
             });
-            out.innerHTML = readout([['τ = R × C', `${fR(Rs.value)} × ${fC(Cs.value)} = ${fmt(T, 's')}`], ['Capacitor voltage', fmt(s.v, 'V')], ['Time', s.t0 === null ? 'press Charge' : fmt(el, 's') + (el > 5 * T ? ' (done)' : '')], ['Speed', T > 1 ? `shown ${+(T).toPrecision(2)}× faster` : T < 1 ? `slowed ${+(1 / T).toPrecision(2)}× so you can see it` : 'real time']]);
+            out.innerHTML = readout([['τ = R × C', `${fR(Rs.value)} × ${fC(Cs.value)} = ${fmt(T, 's')}`], ['Capacitor voltage', fmt(s.v, 'V')], ['Time', s.t0 === null ? 'press Charge' : fmt(Math.min(el, span), 's') + (el > 5 * T ? ' (done)' : '')],
+              ref ? ['Compared with last run', T > ref ? `${+(T / ref).toPrecision(2)}× slower` : `${+(ref / T).toPrecision(2)}× faster`] : ['Speed', speed > 1 ? `shown ${+speed.toPrecision(2)}× faster` : speed < 1 ? `slowed ${+(1 / speed).toPrecision(2)}× so you can see it` : 'real time']]);
           },
           state: () => ({ ohms: Rs.value, farads: Cs.value, tauSeconds: tau(), capVolts: +s.v.toFixed(2), mode: s.mode }),
         };
