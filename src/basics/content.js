@@ -3,7 +3,7 @@
 // real part and its symbol look like -> try it live -> the key idea ->
 // where you will meet it -> check yourself -> use it on the bench.
 
-export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Tubes', 'Building circuits'];
+export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Moving parts', 'Tubes', 'Building circuits'];
 
 export const TOPICS = [
   // ---------------- Foundations ----------------
@@ -23,8 +23,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>total</sub> = V<sub>1</sub> + V<sub>2</sub> + …', note: 'Cells stacked + to − (in series) add their voltages. Common values: 1.5 V AA cell, 9 V battery, 5 V USB, 120 or 230 V wall outlet, and 250 to 500 V inside a tube amp.' },
     where: ['The + and − rails on a breadboard: 9 V and 0 V in these lessons.', 'Every "measure" step: the meter reads voltage between the red and black probes.', 'B+ in a tube amp: the high voltage that feeds the plates. It can kill, which is why the tube lessons teach safety habits first.'],
     check: [
-      { q: 'Why does a meter need two probes to measure voltage?', opts: ['Voltage is a difference between two points', 'One probe sends current and the other receives it', 'It is only a safety rule'], a: 0, why: 'Voltage only exists between two points, like height difference. The meter compares the red probe to the black one.' },
-      { q: 'Four 1.5 V cells stacked end to end (in series) give…', opts: ['1.5 V', '6 V', '3 V'], a: 1, why: 'In series the voltages add: 4 × 1.5 V = 6 V.' },
+      { lv: 'understand', q: 'Why does a meter need two probes to measure voltage?', opts: ['Voltage is a difference between two points', 'One probe sends current and the other receives it', 'It is only a safety rule'], a: 0, why: 'Voltage only exists between two points, like height difference. The meter compares the red probe to the black one.' },
+      { lv: 'apply', q: 'Four 1.5 V cells stacked end to end (in series) give…', opts: ['1.5 V', '6 V', '3 V'], a: 1, why: 'In series the voltages add: 4 × 1.5 V = 6 V.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Measure the rails on the breadboard' },
   },
@@ -44,8 +44,8 @@ export const TOPICS = [
     key: { formula: '1 A = 1000 mA', note: 'Typical currents: an LED 5 to 20 mA, a 12AX7 tube about 1 mA, a phone charger 1 to 3 A. It is current through the body that harms people, and high voltage is what can push it through skin.' },
     where: ['Choosing an LED resistor: you pick the resistor to set the current.', 'Fault finding: a broken wire anywhere in the loop stops the current everywhere.', 'Tube plate current: about a milliamp per triode in a preamp.'],
     check: [
-      { q: 'In one loop with a battery, a resistor and an LED, the current coming out of the LED is…', opts: ['The same as the current going in', 'Smaller, because the LED used some up', 'Zero'], a: 0, why: 'Current is the same everywhere in a single loop. The LED uses energy, not current.' },
-      { q: 'You open a switch anywhere in the loop. The current…', opts: ['Stops only after the switch', 'Stops everywhere in the loop', 'Keeps flowing slowly'], a: 1, why: 'Current needs a complete loop. Break it anywhere and it stops everywhere at once.' },
+      { lv: 'understand', q: 'In one loop with a battery, a resistor and an LED, the current coming out of the LED is…', opts: ['The same as the current going in', 'Smaller, because the LED used some up', 'Zero'], a: 0, why: 'Current is the same everywhere in a single loop. The LED uses energy, not current.' },
+      { lv: 'understand', q: 'You open a switch anywhere in the loop. The current…', opts: ['Stops only after the switch', 'Stops everywhere in the loop', 'Keeps flowing slowly'], a: 1, why: 'Current needs a complete loop. Break it anywhere and it stops everywhere at once.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Light an LED on the breadboard' },
   },
@@ -65,8 +65,8 @@ export const TOPICS = [
     key: { formula: 'E = I × R', note: 'I = E ÷ R  ·  R = E ÷ I. Prefixes: 1 kΩ = 1,000 Ω, 1 MΩ = 1,000,000 Ω, 1 mA = 0.001 A.' },
     where: ['Every LED resistor you will ever pick: R = (supply − LED voltage) ÷ current.', 'Reading a voltage drop with the meter and working out the current from it.', 'Tube amps: the drop across a 100 kΩ plate resistor tells you the plate current.'],
     check: [
-      { q: 'Same battery, but you double the resistance. The current…', opts: ['Doubles', 'Halves', 'Stays the same'], a: 1, why: 'I = E ÷ R. Twice the R with the same E gives half the I.' },
-      { q: '9 V across a 1 kΩ resistor. What current flows?', opts: ['9 A', '9 mA', '0.9 mA'], a: 1, why: 'I = 9 V ÷ 1000 Ω = 0.009 A = 9 mA.' },
+      { lv: 'understand', q: 'Same battery, but you double the resistance. The current…', opts: ['Doubles', 'Halves', 'Stays the same'], a: 1, why: 'I = E ÷ R. Twice the R with the same E gives half the I.' },
+      { lv: 'apply', q: '9 V across a 1 kΩ resistor. What current flows?', opts: ['9 A', '9 mA', '0.9 mA'], a: 1, why: 'I = 9 V ÷ 1000 Ω = 0.009 A = 9 mA.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Use Ohm\'s law on a real LED circuit' },
   },
@@ -86,8 +86,8 @@ export const TOPICS = [
     key: { formula: 'P = E × I = I² × R = E² ÷ R', note: 'Common ratings: ⅛ W, ¼ W, ½ W, 1 W, 5 W. Tube amp power resistors and cathode resistors are often 1 to 5 W.' },
     where: ['Choosing resistor wattage in any build.', 'Why output tubes and power transistors need ventilation or a heatsink.', 'A tube plate glowing red: it is dissipating more power than it is rated for.'],
     check: [
-      { q: '12 V across 100 Ω: I = 0.12 A and P = 1.44 W. Is a ¼ W resistor OK?', opts: ['Yes', 'No, it will overheat'], a: 1, why: '1.44 W is almost six times the ¼ W rating. You would want at least a 2 W, ideally 3 W, part.' },
-      { q: 'In a resistor, the electrical power turns into…', opts: ['Heat', 'Light', 'Stored charge'], a: 0, why: 'A resistor turns all of its power into heat.' },
+      { lv: 'apply', q: '12 V across 100 Ω: I = 0.12 A and P = 1.44 W. Is a ¼ W resistor OK?', opts: ['Yes', 'No, it will overheat'], a: 1, why: '1.44 W is almost six times the ¼ W rating. By the double-the-power rule you would want a 3 W part.' },
+      { lv: 'remember', q: 'In a resistor, the electrical power turns into…', opts: ['Heat', 'Light', 'Stored charge'], a: 0, why: 'A resistor turns all of its power into heat.' },
     ],
     bench: { go: 'sandbox', label: 'Try resistor values in the sandbox' },
   },
@@ -108,8 +108,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>peak</sub> = V<sub>RMS</sub> × 1.414', note: '120 V RMS peaks at 170 V. 230 V RMS peaks at 325 V. A multimeter on its AC range shows RMS. Frequency f in Hz, period T = 1 ÷ f: 60 Hz repeats every 16.7 ms.' },
     where: ['Wall power into a tube amp\'s power transformer, then rectified to DC for B+.', 'Audio signals: the guitar signal through the tube bench is AC.', 'Battery-powered breadboard circuits run on DC.'],
     check: [
-      { q: 'A 9 V battery supplies…', opts: ['AC', 'DC'], a: 1, why: 'A battery pushes one way only, steadily: DC.' },
-      { q: 'A North American outlet says 120 V AC. Its peak voltage is about…', opts: ['85 V', '120 V', '170 V'], a: 2, why: '120 V is the RMS value. Peak = 120 × 1.414 ≈ 170 V.' },
+      { lv: 'remember', q: 'A 9 V battery supplies…', opts: ['AC', 'DC'], a: 1, why: 'A battery pushes one way only, steadily: DC.' },
+      { lv: 'apply', q: 'A North American outlet says 120 V AC. Its peak voltage is about…', opts: ['85 V', '120 V', '170 V'], a: 2, why: '120 V is the RMS value. Peak = 120 × 1.414 ≈ 170 V.' },
     ],
     bench: { go: 'lesson', id: 'tube', label: 'Hear AC audio through a tube amp' },
   },
@@ -129,8 +129,8 @@ export const TOPICS = [
     key: { formula: 'Series: R<sub>1</sub> + R<sub>2</sub> · Parallel: R<sub>1</sub>R<sub>2</sub> ÷ (R<sub>1</sub> + R<sub>2</sub>)', note: 'Series: same current, voltages add up to the supply. Parallel: same voltage, currents add up to the total. Two equal resistors in parallel make half the value.' },
     where: ['The LED and its resistor are in series.', 'Ra and Rb in the 555 blinker are in series while the capacitor charges.', 'The volume pot in an amp is a voltage divider.'],
     check: [
-      { q: 'Two 1 kΩ resistors in parallel give…', opts: ['2 kΩ', '1 kΩ', '500 Ω'], a: 2, why: '(1000 × 1000) ÷ (1000 + 1000) = 500 Ω. Two equal resistors in parallel halve.' },
-      { q: 'In a series circuit, the current through each part is…', opts: ['The same', 'Different', 'Split equally'], a: 0, why: 'There is only one path, so the same current flows through everything in it.' },
+      { lv: 'apply', q: 'Two 1 kΩ resistors in parallel give…', opts: ['2 kΩ', '1 kΩ', '500 Ω'], a: 2, why: '(1000 × 1000) ÷ (1000 + 1000) = 500 Ω. Two equal resistors in parallel halve.' },
+      { lv: 'remember', q: 'In a series circuit, the current through each part is…', opts: ['The same', 'Different', 'Split equally'], a: 0, why: 'There is only one path, so the same current flows through everything in it.' },
     ],
     bench: { go: 'sandbox', label: 'Build series and parallel in the sandbox' },
   },
@@ -142,18 +142,18 @@ export const TOPICS = [
     what: [
       'A resistor is a part made to have a set resistance. It is the most common part in electronics.',
       'Jobs it does: limit current (every LED needs one), split a voltage into a smaller one (a <em>voltage divider</em>), set timing together with a capacitor, and bias transistors and tubes to the right working point.',
-      'It has no + or − side, so it can go in either way round.',
+      'It has no + or − side, so it can go in either way around.',
       'Its value is printed as colored bands. A <em>potentiometer</em> (pot) is a resistor with a sliding contact, like a volume knob. Older amps use carbon-composition resistors, which drift higher in value with age, which is why restorers measure them.',
     ],
-    analogy: 'A resistor is a deliberately narrow pipe fitted into the plumbing, chosen to let through just the right flow.',
+    analogy: 'A resistor is a deliberately narrow pipe built into the plumbing, chosen to let through just the right flow.',
     figure: 'resistor',
     demo: { kind: 'colors' },
     tryText: 'Set the bands and read the value, or pick a value and see its bands. Read from the end the bands are bunched toward. The gold or silver band goes on the right.',
-    key: { formula: 'Digit, digit, × multiplier, tolerance', note: 'Black 0, Brown 1, Red 2, Orange 3, Yellow 4, Green 5, Blue 6, Violet 7, Grey 8, White 9. Gold ±5 %, Silver ±10 %. Memory aid: "Better Be Right Or Your Great Big Venture Goes Wrong".' },
+    key: { formula: 'Digit, digit, × multiplier, tolerance', note: 'Black 0, Brown 1, Red 2, Orange 3, Yellow 4, Green 5, Blue 6, Violet 7, Gray 8, White 9. Gold ±5 %, Silver ±10 %. Memory aid: "Better Be Right Or Your Great Big Venture Goes Wrong".' },
     where: ['R1 in the LED lesson, which sets the LED current.', 'Ra and Rb in the 555 blinker, which set the blink speed.', 'The 100 kΩ plate resistor and 1.5 kΩ cathode resistor on a 12AX7.'],
     check: [
-      { q: 'Brown, black, red, gold is…', opts: ['102 Ω', '1 kΩ ±5 %', '10 kΩ ±5 %'], a: 1, why: 'Brown 1, black 0, red means × 100: 10 × 100 = 1000 Ω = 1 kΩ. Gold is ±5 %.' },
-      { q: 'Which way round does a resistor go?', opts: ['Bands toward +', 'Bands toward −', 'Either way'], a: 2, why: 'Resistors are not polarized. Current can go through either way.' },
+      { lv: 'apply', q: 'Brown, black, red, gold is…', opts: ['102 Ω', '1 kΩ ±5 %', '10 kΩ ±5 %'], a: 1, why: 'Brown 1, black 0, red means × 100: 10 × 100 = 1000 Ω = 1 kΩ. Gold is ±5 %.' },
+      { lv: 'remember', q: 'Which way around does a resistor go?', opts: ['Bands toward +', 'Bands toward −', 'Either way'], a: 2, why: 'Resistors are not polarized. Current can go through either way.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Swap resistors in the LED lesson' },
   },
@@ -164,17 +164,17 @@ export const TOPICS = [
       'A capacitor is two conducting plates separated by a thin insulator. Charge piles up on the plates and it stores energy in the electric field between them.',
       'It is measured in <em>farads</em> (F). One farad is huge, so real parts are in microfarads (µF, millionths), nanofarads (nF) and picofarads (pF).',
       'Charging through a resistor, its voltage rises fast at first and then slows. The <em>time constant</em> τ = R × C. After one τ it is 63 % charged, after five τ it is essentially full.',
-      'Once charged it lets no steady DC through, but changing signals (AC, audio) pass. Electrolytic capacitors are <em>polarized</em>: the stripe marks the − leg, and fitting one backwards can make it burst.',
+      'Once charged it lets no steady DC through, but changing signals (AC, audio) pass. Electrolytic capacitors are <em>polarized</em>: the stripe marks the − leg, and installing one backwards can make it burst.',
     ],
     analogy: 'A capacitor is like a balloon on a water pipe. It fills quickly while empty, then more slowly as it pushes back. Close the tap and the balloon stays full.',
     figure: 'capacitor',
     demo: { kind: 'rc' },
-    tryText: 'Press Charge and watch the curve. Then change R or C and charge again. Notice where it crosses 63 %.',
+    tryText: 'Press Charge and watch the curve. Then change R or C: your last run stays in gray, and the dashed line shows what the new parts will do. Press Charge again to race them. Each curve takes one τ to reach 63 %.',
     key: { formula: 'τ = R × C', note: 'R in ohms × C in farads = seconds. 10 kΩ × 100 µF = 10,000 × 0.0001 = 1 s. Big filter capacitors keep their charge after power is switched off. In a tube amp that can be hundreds of volts.' },
     where: ['The capacitor lesson: measure the time constant yourself.', 'The 555 blinker: the capacitor charging and discharging sets the blink rate.', 'Tube amps: coupling capacitors pass audio between stages and block the high DC. Filter capacitors smooth B+.'],
     check: [
-      { q: 'R = 10 kΩ and C = 100 µF. The time constant τ is…', opts: ['0.1 s', '1 s', '10 s'], a: 1, why: 'τ = 10,000 Ω × 0.0001 F = 1 s.' },
-      { q: 'A big capacitor is charged and the power is switched off. It…', opts: ['Empties instantly', 'Can keep its voltage for a long time', 'Reverses polarity'], a: 1, why: 'With nothing to discharge it, a capacitor holds its charge. Always discharge and measure before touching a high-voltage circuit.' },
+      { lv: 'apply', q: 'R = 10 kΩ and C = 100 µF. The time constant τ is…', opts: ['0.1 s', '1 s', '10 s'], a: 1, why: 'τ = 10,000 Ω × 0.0001 F = 1 s.' },
+      { lv: 'understand', q: 'A big capacitor is charged and the power is switched off. It…', opts: ['Empties instantly', 'Can keep its voltage for a long time', 'Reverses polarity'], a: 1, why: 'With nothing to discharge it, a capacitor holds its charge. Always discharge and measure before touching a high-voltage circuit.' },
     ],
     bench: { go: 'lesson', id: 'rc', label: 'Charge a capacitor on the breadboard' },
   },
@@ -183,6 +183,7 @@ export const TOPICS = [
     tagline: 'A coil that resists changes in current.',
     what: [
       'An inductor is a coil of wire, often wound on an iron or ferrite core. Current through it builds a magnetic field, and that field stores energy.',
+      'Why do we need them? A resistor holds back all current and turns the difference into heat. An inductor holds back only <em>changes</em>, and stores the energy instead of burning it. That makes it the right part for smoothing a power supply, changing one DC voltage to another efficiently, picking out one radio station, and turning a small voltage into a big kick.',
       'It is measured in <em>henries</em> (H): millihenries (mH) and microhenries (µH) are common.',
       'An inductor fights <em>changes</em> in current. Switch on and the current climbs gradually, with time constant τ = L ÷ R. Switch off and it tries to keep the current going. With nowhere to go, the voltage jumps very high.',
       'That kick is why a relay coil needs a diode across it (a <em>flyback</em> diode), and it is how a car ignition coil makes a spark. Steady DC passes through an inductor easily. Fast-changing signals are held back.',
@@ -194,8 +195,9 @@ export const TOPICS = [
     key: { formula: 'τ = L ÷ R', note: 'L in henries ÷ R in ohms = seconds. Paired with a capacitor, an inductor makes a tuned circuit: that is how a radio picks one station.' },
     where: ['The filter choke in a tube amp power supply, which smooths B+.', 'Radio tuning coils and IF transformers in vintage sets.', 'Relay and motor coils, always with a flyback diode.'],
     check: [
-      { q: 'You switch on a circuit with an inductor. The current…', opts: ['Jumps to full at once', 'Rises gradually', 'Stays at zero'], a: 1, why: 'An inductor opposes changes in current, so it rises over a few time constants.' },
-      { q: 'Why fit a diode across a relay coil?', opts: ['To make it switch faster', 'To soak up the voltage spike at switch-off', 'To light up when it is on'], a: 1, why: 'At switch-off the coil\'s current needs somewhere to go. The diode gives it a path instead of a damaging high-voltage spike.' },
+      { lv: 'understand', q: 'You switch on a circuit with an inductor. The current…', opts: ['Jumps to full at once', 'Rises gradually', 'Stays at zero'], a: 1, why: 'An inductor opposes changes in current, so it rises over a few time constants.' },
+      { lv: 'understand', q: 'Why use a choke instead of a resistor to smooth B+?', opts: ['It holds back ripple but lets DC through with little loss', 'It blocks the DC', 'It makes the voltage higher'], a: 0, why: 'A choke is only wire to steady DC, so little voltage is lost. It opposes just the changing part, the ripple.' },
+      { lv: 'understand', q: 'Why put a diode across a relay coil?', opts: ['To make it switch faster', 'To soak up the voltage spike at switch-off', 'To light up when it is on'], a: 1, why: 'At switch-off the coil\'s current needs somewhere to go. The diode gives it a path instead of a damaging high-voltage spike.' },
     ],
     bench: null,
   },
@@ -215,8 +217,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>s</sub> = V<sub>p</sub> × N<sub>s</sub> ÷ N<sub>p</sub>', note: 'And I<sub>s</sub> ≈ I<sub>p</sub> × N<sub>p</sub> ÷ N<sub>s</sub>. The two sides are isolated: no wire joins them. That isolation is a safety feature, which is why techs use an isolation transformer on the bench.' },
     where: ['A tube amp\'s power transformer: 120 V in, around 300 V for B+ and 6.3 V for the heaters out.', 'The output transformer: it matches high-voltage, low-current tube plates to a low-voltage, high-current speaker.', 'Wall adapters and the guitar amp bench in this app.'],
     check: [
-      { q: 'Primary 1000 turns, secondary 50 turns, 120 V AC in. Out comes…', opts: ['6 V', '2400 V', '120 V'], a: 0, why: '120 V × 50 ÷ 1000 = 6 V. Fewer turns on the secondary steps the voltage down.' },
-      { q: 'You connect a 9 V battery to the primary. After the first instant the secondary gives…', opts: ['9 V DC', 'Nothing', 'A steady AC wave'], a: 1, why: 'A transformer needs a changing field. Steady DC does not change, so after the first blip nothing comes out.' },
+      { lv: 'apply', q: 'Primary 1000 turns, secondary 50 turns, 120 V AC in. Out comes…', opts: ['6 V', '2400 V', '120 V'], a: 0, why: '120 V × 50 ÷ 1000 = 6 V. Fewer turns on the secondary steps the voltage down.' },
+      { lv: 'understand', q: 'You connect a 9 V battery to the primary. After the first instant the secondary gives…', opts: ['9 V DC', 'Nothing', 'A steady AC wave'], a: 1, why: 'A transformer needs a changing field. Steady DC does not change, so after the first blip nothing comes out.' },
     ],
     bench: { go: 'lesson', id: 'tube', label: 'See B+ on the tube amp bench' },
   },
@@ -238,8 +240,8 @@ export const TOPICS = [
     key: { formula: 'V<sub>F</sub> ≈ 0.7 V (silicon)', note: 'Germanium is about 0.3 V, Schottky about 0.3 V, LEDs 1.8 to 3.3 V. A vacuum rectifier tube like the 5AR4 is a diode too: the one-way valve came first in glass.' },
     where: ['Power supply rectifiers, including the rectifier tube in vintage amps.', 'Flyback diodes across relays and motors.', 'Reverse-polarity protection on guitar pedals.'],
     check: [
-      { q: 'The band painted on a diode marks the…', opts: ['Anode (+)', 'Cathode (−)', 'Maximum voltage'], a: 1, why: 'The band is the cathode, the same as the bar in the schematic symbol.' },
-      { q: 'A conducting silicon diode drops about…', opts: ['0.07 V', '0.7 V', '7 V'], a: 1, why: 'About 0.6 to 0.7 V, almost regardless of current.' },
+      { lv: 'remember', q: 'The band painted on a diode marks the…', opts: ['Anode (+)', 'Cathode (−)', 'Maximum voltage'], a: 1, why: 'The band is the cathode, the same as the bar in the schematic symbol.' },
+      { lv: 'remember', q: 'A conducting silicon diode drops about…', opts: ['0.07 V', '0.7 V', '7 V'], a: 1, why: 'About 0.6 to 0.7 V, almost regardless of current.' },
     ],
     bench: null,
   },
@@ -256,11 +258,11 @@ export const TOPICS = [
     figure: 'led',
     demo: { kind: 'led' },
     tryText: 'Choose a color and a resistor. Aim for 5 to 20 mA. Then see what happens with a tiny resistor.',
-    key: { formula: 'R = (V<sub>s</sub> − V<sub>F</sub>) ÷ I', note: 'Example: 9 V, red LED, 10 mA: (9 − 2) ÷ 0.010 = 700 Ω. Use the next standard value up: 680 Ω gives 10.3 mA, 820 Ω gives 8.5 mA. Both are fine.' },
+    key: { formula: 'R = (V<sub>s</sub> − V<sub>F</sub>) ÷ I', note: 'Example: 9 V, red LED, 10 mA: (9 − 2) ÷ 0.010 = 700 Ω. There is no 700 Ω part, so pick a standard value close to it: 680 Ω gives 10.3 mA, 820 Ω gives 8.5 mA. Both are fine. If you are working at the LED\'s maximum current, always go up, never down.' },
     where: ['Lesson 1 on the breadboard.', 'The 555 blinker output.', 'Power and clip indicators on every pedal and amp.'],
     check: [
-      { q: '9 V supply, red LED (2 V), you want about 10 mA. Choose…', opts: ['68 Ω', '680 Ω', '68 kΩ'], a: 1, why: '(9 − 2) ÷ 0.01 = 700 Ω. 680 Ω is the nearest standard value.' },
-      { q: 'You connect an LED straight to 9 V with no resistor. It…', opts: ['Glows extra bright for years', 'Burns out', 'Does not light'], a: 1, why: 'Nothing limits the current, so it rises far past the rating and the LED is destroyed.' },
+      { lv: 'apply', q: '9 V supply, red LED (2 V), you want about 10 mA. Choose…', opts: ['68 Ω', '680 Ω', '68 kΩ'], a: 1, why: '(9 − 2) ÷ 0.01 = 700 Ω. 680 Ω is the nearest standard value.' },
+      { lv: 'understand', q: 'You connect an LED straight to 9 V with no resistor. It…', opts: ['Glows extra bright for years', 'Burns out', 'Does not light'], a: 1, why: 'Nothing limits the current, so it rises far past the rating and the LED is destroyed.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Light an LED safely' },
   },
@@ -280,8 +282,8 @@ export const TOPICS = [
     key: { formula: 'I<sub>C</sub> ≈ β × I<sub>B</sub>', note: 'Until the load limits it: then the transistor is saturated, a closed switch with only about 0.1 to 0.2 V across it.' },
     where: ['Switching an LED, relay or motor from a weak signal.', 'Fuzz and overdrive pedals (often germanium transistors in vintage ones).', 'Inside every chip: the 555 has about 25 of them.'],
     check: [
-      { q: 'β = 100 and I<sub>B</sub> = 50 µA. I<sub>C</sub> is about…', opts: ['0.5 mA', '5 mA', '50 mA'], a: 1, why: '100 × 50 µA = 5000 µA = 5 mA.' },
-      { q: 'Used as a switch, a transistor is driven to be either…', opts: ['Off or saturated', 'Half on all the time', 'Reversed'], a: 0, why: 'A switch should be fully off or fully on. In between it wastes power as heat.' },
+      { lv: 'apply', q: 'β = 100 and I<sub>B</sub> = 50 µA. I<sub>C</sub> is about…', opts: ['0.5 mA', '5 mA', '50 mA'], a: 1, why: '100 × 50 µA = 5000 µA = 5 mA.' },
+      { lv: 'remember', q: 'Used as a switch, a transistor is driven to be either…', opts: ['Off or saturated', 'Half on all the time', 'Reversed'], a: 0, why: 'A switch should be fully off or fully on. In between it wastes power as heat.' },
     ],
     bench: null,
   },
@@ -301,8 +303,8 @@ export const TOPICS = [
     key: { formula: 'I<sub>G</sub> ≈ 0', note: 'Choose a "logic level" MOSFET when a 3.3 V or 5 V microcontroller drives the gate. Standard ones want about 10 V to be fully on.' },
     where: ['Driving motors, lights and LED strips from an Arduino.', 'Switching power supplies.', 'CMOS logic chips like the 74HC family.'],
     check: [
-      { q: 'What controls a MOSFET?', opts: ['Gate current', 'Gate voltage', 'Drain voltage'], a: 1, why: 'The gate is insulated. Its voltage, not current, sets how far the MOSFET turns on.' },
-      { q: 'Why does a half-on MOSFET get hot?', opts: ['It has voltage across it and current through it at once', 'The gate draws a lot of current', 'It is not a problem'], a: 0, why: 'P = E × I. Fully off has no current, fully on has almost no voltage. Half on has both.' },
+      { lv: 'remember', q: 'What controls a MOSFET?', opts: ['Gate current', 'Gate voltage', 'Drain voltage'], a: 1, why: 'The gate is insulated. Its voltage, not current, sets how far the MOSFET turns on.' },
+      { lv: 'understand', q: 'Why does a half-on MOSFET get hot?', opts: ['It has voltage across it and current through it at once', 'The gate draws a lot of current', 'It is not a problem'], a: 0, why: 'P = E × I. Fully off has no current, fully on has almost no voltage. Half on has both.' },
     ],
     bench: null,
   },
@@ -312,7 +314,7 @@ export const TOPICS = [
     what: [
       'An integrated circuit (IC, or chip) puts many transistors, resistors and sometimes capacitors on one piece of silicon. A 555 timer has about 25 transistors. A modern processor has billions.',
       'The common hobby package is the DIP: two rows of legs that straddle the breadboard\'s center gap. A notch or dot marks <em>pin 1</em>. Looking from above, pins count counter-clockwise from there.',
-      'Every chip needs power on its supply pins (often labelled V<sub>CC</sub> and GND). A chip that does nothing is most often missing power.',
+      'Every chip needs power on its supply pins (often labeled V<sub>CC</sub> and GND). A chip that does nothing is most often missing power.',
       'Each part has a <em>datasheet</em>: the maker\'s manual with pin functions, limits and example circuits. Classics to know: the 555 timer, the 74HC00 logic gates, the LM358 op-amp and the LM386 audio amplifier.',
     ],
     analogy: 'An IC is a ready-made machine in a sealed box. You do not need to know every gear inside, only what each pin does, which the datasheet tells you.',
@@ -322,10 +324,40 @@ export const TOPICS = [
     key: { formula: 'f = 1.44 ÷ ((R<sub>a</sub> + 2R<sub>b</sub>) × C)', note: 'For the 555 as a blinker (astable). The output is high while C charges through Ra and Rb, and low while it discharges through Rb.' },
     where: ['The 555 blinker lesson.', 'Logic gates and counters in the Elenco-style kit projects.', 'Op-amp preamps and LM386 practice amps.'],
     check: [
-      { q: 'How do you find pin 1 on a DIP chip?', opts: ['The notch or dot, then count counter-clockwise from above', 'It is always the top right pin', 'It is printed on every pin'], a: 0, why: 'Pin 1 is next to the notch or dot. From above, count counter-clockwise.' },
-      { q: 'A chip on your board does nothing at all. First check…', opts: ['Its power and ground pins', 'Its color', 'Swap it at once'], a: 0, why: 'No power is the most common reason a chip does nothing. Measure V<sub>CC</sub> and ground at the pins.' },
+      { lv: 'remember', q: 'How do you find pin 1 on a DIP chip?', opts: ['The notch or dot, then count counter-clockwise from above', 'It is always the top right pin', 'It is printed on every pin'], a: 0, why: 'Pin 1 is next to the notch or dot. From above, count counter-clockwise.' },
+      { lv: 'apply', q: 'A chip on your board does nothing at all. First check…', opts: ['Its power and ground pins', 'Its color', 'Swap it at once'], a: 0, why: 'No power is the most common reason a chip does nothing. Measure V<sub>CC</sub> and ground at the pins.' },
     ],
     bench: { go: 'lesson', id: '555', label: 'Make a 555 blink' },
+  },
+
+  // ---------------- Moving parts ----------------
+  {
+    id: 'relay', group: 'Moving parts', title: 'Relay', unit: 'coil volts, contact amps',
+    tagline: 'A switch that a small current can flip for you.',
+    what: [
+      'A relay is a switch with no button. Instead of your finger, an <em>electromagnet</em> moves it: a coil of wire that is magnetic only while current flows through it.',
+      'Inside are four things. The <em>coil</em> makes the magnetism. The <em>armature</em> is a small iron arm that the coil pulls. A <em>spring</em> pulls the arm back when the coil is off. The <em>contacts</em> are the metal pads that touch or part as the arm moves. The click you hear is the arm landing.',
+      'So a relay sits in two circuits at once. The <b>coil circuit</b> is small, perhaps 5 V. The <b>contact circuit</b> can be large, perhaps a 120 V lamp. No wire joins the two. Only magnetism and the moving arm carry the message across. That separation is called <em>isolation</em>.',
+      'Most relays have three contact terminals. <b>COM</b> (common) is the arm. <b>NC</b> (<em>normally closed</em>) touches the arm while the coil is off. <b>NO</b> (<em>normally open</em>) touches it only while the coil is on. "Normally" always means "with no power in the coil".',
+    ],
+    steps: [
+      'The coil switch closes. Current flows through the coil and builds a magnetic field.',
+      'Once the field is strong enough to beat the spring, the arm snaps down.',
+      'COM leaves NC and touches NO. A lamp wired through COM and NO lights, using current from its own supply.',
+      'The coil switch opens and the field collapses. The spring pulls the arm back, and the lamp goes out.',
+    ],
+    analogy: 'Picture a light switch in a locked room, with a string tied to it that runs out under the door. You pull the string gently from outside, and the switch inside flips. You never touch the wiring in that room. The string is the coil\'s magnetic pull.',
+    figure: 'relay',
+    demo: { kind: 'relay' },
+    tryText: 'Close the coil switch and follow both circuits: blue for the coil, orange for the lamp. Then move the lamp to NC and try again. Last, close the switch and slowly lower the coil supply. Find where the arm lets go, and compare it with where it pulls in.',
+    key: { formula: 'Coil on: COM meets NO. Coil off: COM meets NC.', note: 'A relay has two separate ratings. The coil voltage (5 V, 12 V, 24 V) is what you feed it. The contact rating (such as 10 A at 125 V AC) is the most it may switch. Never mix them up: 120 V on a 5 V coil destroys it.' },
+    where: ['The click when a furnace, an air conditioner or a microwave oven starts.', 'Cars: a light-duty switch on the dashboard works a relay that carries the heavy current for the headlights or the horn.', 'Guitar amps that change channel from a footswitch, and hi-fi amps that connect the speakers a few seconds after switch-on.'],
+    check: [
+      { lv: 'understand', q: 'How does the coil circuit make the contacts move?', opts: ['Its current flows on into the contacts', 'Its magnetism pulls an iron arm', 'Its heat bends the metal'], a: 1, why: 'The coil becomes a magnet and pulls the armature. None of the coil\'s current ever reaches the contacts.' },
+      { lv: 'apply', q: 'A lamp must be dark until the coil is powered. Which two terminals do you use?', opts: ['COM and NC', 'NO and NC', 'COM and NO'], a: 2, why: 'NO is open with no power in the coil, so the lamp is dark. Powering the coil closes COM to NO.' },
+      { lv: 'understand', q: 'Why does a relay coil need a diode across it, like any other coil?', opts: ['To catch the voltage spike when the coil is switched off', 'To turn the lamp\'s AC into DC', 'To make the magnet stronger'], a: 0, why: 'You met this on the inductor page. A coil fights to keep its current going, and the flyback diode gives that current a safe path.' },
+    ],
+    bench: null,
   },
 
   // ---------------- Tubes ----------------
@@ -335,18 +367,18 @@ export const TOPICS = [
     what: [
       'A vacuum tube is a glass bottle with the air pumped out. A <em>heater</em> makes the <em>cathode</em> hot enough to boil off electrons. A <em>plate</em> (anode) held at a high positive voltage, often 100 to 400 V, pulls them across the vacuum.',
       'A triode adds a wire mesh, the <em>grid</em>, between them. A few volts on the grid, kept slightly negative, controls a large plate current. Small signal in, big signal out: amplification. Lee de Forest\'s Audion of 1906 started electronics this way.',
-      'It is voltage controlled, a lot like a MOSFET, but it needs a heater and high voltage. The 12AX7 holds two triodes in one bottle and amplifies about 100 times. It is in almost every guitar amp preamp.',
+      'It is voltage controlled, a lot like a MOSFET, but it needs a heater and high voltage. The 12AX7 holds two triodes in one bottle. Its amplification factor, written μ (say "mew"), is about 100. That is the most the tube itself could ever give. A real stage gives about 60. It is in almost every guitar amp preamp.',
       'The orange glow is the heater. A plate glowing red is a warning: it is dissipating too much power.',
     ],
     analogy: 'Electrons boil off the hot cathode like steam, and the positive plate draws them up. The grid is a screen door in the way: a little negative charge on it holds back most of the crowd.',
     figure: 'tube',
     demo: { kind: 'tube' },
     tryText: 'Switch the heater on and wait for it to warm up. Then move the grid voltage and watch the plate current. This uses the same 12AX7 model as the tube bench.',
-    key: { formula: 'Gain μ ≈ 100 (12AX7)', note: 'Safety: B+ in a tube amp is 250 to 500 V and can kill. Filter capacitors hold that voltage after the amp is unplugged. Discharge them and measure before you touch anything.' },
+    key: { formula: '12AX7: μ ≈ 100, real stage gain ≈ 60', note: 'Safety: B+ in a tube amp is 250 to 500 V and can kill. Filter capacitors hold that voltage after the amp is unplugged. Discharge them and measure before you touch anything.' },
     where: ['The 12AX7 preamp on the tube bench in this app.', 'Output tubes like the EL34 and 6L6 that drive the speaker.', 'Vintage radios, test gear and hi-fi.'],
     check: [
-      { q: 'In a triode, what controls the plate current?', opts: ['The heater color', 'The grid voltage', 'The glass'], a: 1, why: 'The grid sits between cathode and plate. Making it more negative holds back more electrons.' },
-      { q: 'An amp was unplugged a minute ago. Is the inside safe to touch?', opts: ['Yes, it is unplugged', 'No, filter capacitors may still hold lethal voltage'], a: 1, why: 'Big filter capacitors can hold hundreds of volts for minutes or longer. Discharge and measure first, every time.' },
+      { lv: 'remember', q: 'In a triode, what controls the plate current?', opts: ['The heater color', 'The grid voltage', 'The glass'], a: 1, why: 'The grid sits between cathode and plate. Making it more negative holds back more electrons.' },
+      { lv: 'understand', q: 'An amp was unplugged a minute ago. Is the inside safe to touch?', opts: ['Yes, it is unplugged', 'No, filter capacitors may still hold lethal voltage'], a: 1, why: 'Big filter capacitors can hold hundreds of volts for minutes or longer. Discharge and measure first, every time.' },
     ],
     bench: { go: 'lesson', id: 'tube', label: 'Power up the 12AX7 preamp' },
   },
@@ -364,7 +396,7 @@ export const TOPICS = [
     analogy: 'Each 5-hole clip is like a short power strip: everything plugged into the same strip shares it. The power rails are the long extension cords down each side. The center gap is the space between two power strips that are not plugged into each other.',
     figure: 'breadboard',
     demo: { kind: 'breadboard' },
-    tryText: 'Switch on X-ray to see the metal clips. Tap any hole: every hole joined to it lights up. Then try the chip, follow the glowing current path through the LED circuit, and find the mistake that keeps the last LED dark. Finish with "Test me".',
+    tryText: 'Switch on X-ray to see the metal clips. Tap any hole: every hole joined to it lights up. Then try the chip, follow the glowing current path through the LED circuit. In "Spot the mistake" the LED is dark: move one of its legs to fix it, and it lights up when you get it right. The quiz button on the other boards is separate. It checks whether you can tell which holes are connected.',
     key: { formula: 'Same clip = same connection', note: 'Two legs in the same 5-hole column (on the same side of the gap) are joined. Two legs in different columns are only joined if a wire or part connects their columns. Both legs of a part in the same column means that part is shorted out.' },
     where: [
       'Lesson 1, Light an LED: the resistor and the LED meet in one column, and a wire carries the current back to the − rail.',
@@ -373,10 +405,10 @@ export const TOPICS = [
       'Spring-terminal kits like the Elenco 130-in-1 work the same way: every wire under one spring is connected. On the tube bench, a turret or a terminal-strip lug does the clip\'s job.',
     ],
     check: [
-      { q: 'A resistor leg is in hole a12. Which hole is connected to it?', opts: ['c12', 'a13', 'f12'], a: 0, why: 'a12 to e12 share one clip. a13 is the next column, and f12 is across the center gap.' },
-      { q: 'Why does a chip sit across the center gap?', opts: ['So each pin gets a column of its own', 'To keep it cool', 'So it is easier to pull out'], a: 0, why: 'The gap splits each column in two. Without it, the pins facing each other would be shorted together.' },
-      { q: 'You push an LED\'s two legs into b7 and d7. What happens?', opts: ['It lights normally', 'Nothing: both legs are on the same clip, so it is shorted', 'It lights brighter'], a: 1, why: 'b7 and d7 are on the same clip, so the metal joins the LED\'s legs and it never sees a voltage. Put the legs in different columns.' },
-      { q: 'On a long board, parts on the left half of the + rail work, but nothing on the right half gets power. Most likely…', opts: ['The rail is split in the middle and needs a jumper wire', 'The battery is flat', 'The right half of the board is broken'], a: 0, why: 'Many long boards break each rail in the middle. A short wire across the break joins the two halves.' },
+      { lv: 'apply', q: 'A resistor leg is in hole a12. Which hole is connected to it?', opts: ['c12', 'a13', 'f12'], a: 0, why: 'a12 to e12 share one clip. a13 is the next column, and f12 is across the center gap.' },
+      { lv: 'understand', q: 'Why does a chip sit across the center gap?', opts: ['So each pin gets a column of its own', 'To keep it cool', 'So it is easier to pull out'], a: 0, why: 'The gap splits each column in two. Without it, the pins facing each other would be shorted together.' },
+      { lv: 'apply', q: 'You push an LED\'s two legs into b7 and d7. What happens?', opts: ['It lights normally', 'Nothing: both legs are on the same clip, so it is shorted', 'It lights brighter'], a: 1, why: 'b7 and d7 are on the same clip, so the metal joins the LED\'s legs and it never sees a voltage. Put the legs in different columns.' },
+      { lv: 'apply', q: 'On a long board, parts on the left half of the + rail work, but nothing on the right half gets power. Most likely…', opts: ['The rail is split in the middle and needs a jumper wire', 'The battery is flat', 'The right half of the board is broken'], a: 0, why: 'Many long boards break each rail in the middle. A short wire across the break joins the two halves.' },
     ],
     bench: { go: 'lesson', id: 'led', label: 'Light an LED on the breadboard' },
   },

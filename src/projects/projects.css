@@ -1,0 +1,27 @@
+#projects{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 10px}
+#projects[open]{padding-bottom:12px}
+#projects summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+#projects summary::before{content:'▸';color:var(--acc)}#projects[open] summary::before{content:'▾'}
+#projects summary::-webkit-details-marker{display:none}
+#projects summary span{font-weight:400;margin-left:auto}
+#projects p{margin:0 0 8px}
+.pjbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;font:14px/1.4 Archivo,sans-serif;background:#0f1916;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:6px;cursor:pointer}
+.pjbtn.next{border-color:var(--acc)}
+.pjbtn small{color:var(--mute);font-size:13px;grid-column:1/-1}.pjbtn i{font-style:normal;font-size:12px;color:var(--mute);grid-column:2;grid-row:1}
+#pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+#pcard h3{margin:0 0 4px;font-size:18px}#pcard>p{margin:0 0 8px}
+.pjtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.pjx,.pjhelp button{font:600 13px Archivo,sans-serif;background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:4px 0;cursor:pointer}
+.pjbar{height:4px;border-radius:2px;background:var(--line);margin:2px 0 8px}.pjbar i{display:block;height:100%;border-radius:2px;background:var(--good)}
+.pjhelp{display:flex;flex-wrap:wrap;gap:0 18px}
+#pcard textarea{width:100%;font:16px Archivo,sans-serif;background:#0f1916;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;margin-bottom:8px;resize:vertical}
+#pcard .bprac{border:0;padding:0;margin-top:0}#pcard .bprac h2{display:none}
+.pjend{display:grid;gap:8px}
+.tools button.want{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+/* The floating meter would cover the lower rails, so it shows only while the Meter tool is picked. */
+body.building.meteroff #meter{display:none}
+@media (max-width:820px){
+body.building #sandboxUI{display:flex;flex-direction:column}
+body.building #tools{order:-2;display:flex;overflow-x:auto;padding:3px;margin-bottom:6px}body.building #tools button{flex:none;padding:6px 12px}
+body.building #toolOpts{order:-1;margin-bottom:8px}body.building #toolOpts label{margin-top:0}
+}

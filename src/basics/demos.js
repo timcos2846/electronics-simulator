@@ -5,6 +5,7 @@
 
 import { BANDS, resistorBody } from './figures.js';
 import { breadboardDemo } from './breadboard.js';
+import { relayDemo } from './relay.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
@@ -282,7 +283,7 @@ const DEMOS = {
   },
 
   colors() {
-    const names = ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Grey', 'White'];
+    const names = ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Gray', 'White'];
     const mult = [[1, 'Black ×1'], [10, 'Brown ×10'], [100, 'Red ×100'], [1e3, 'Orange ×1k'], [1e4, 'Yellow ×10k'], [1e5, 'Green ×100k'], [1e6, 'Blue ×1M'], [0.1, 'Gold ×0.1']];
     const st = { a: 1, b: 0, m: 2, tol: 'gold' };
     const sel = (k, opts) => `<label>${k === 'a' ? 'Band 1 (first digit)' : k === 'b' ? 'Band 2 (second digit)' : k === 'm' ? 'Band 3 (multiplier)' : 'Band 4 (tolerance)'}<select data-k="${k}">${opts}</select></label>`;
@@ -313,31 +314,40 @@ const DEMOS = {
   rc() {
     const Rs = slider('Resistor R', decades(1000, 100000).filter((r) => r <= 100000), 12, fR);
     const Cs = slider('Capacitor C', [1e-6, 2.2e-6, 4.7e-6, 10e-6, 22e-6, 47e-6, 100e-6, 220e-6, 470e-6, 1000e-6], 6, fC);
-    const s = { mode: 'charge', t0: null, v0: 0, v: 0 };
+    // run: τ of the charge on screen. ref: τ of the run before it, kept for comparison.
+    const s = { mode: 'charge', t0: null, v0: 0, v: 0, run: null, ref: null };
     return {
-      html: `<canvas class="bcv tall"></canvas><div class="bbtns"><button type="button" class="btn" data-a="charge">Charge</button><button type="button" class="btn ghost" data-a="discharge">Discharge</button></div>${Rs.html}${Cs.html}<div class="brds"></div>`,
+      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'this run'], [MUTE, 'last run']])}<div class="bbtns"><button type="button" class="btn" data-a="charge">Charge</button><button type="button" class="btn ghost" data-a="discharge">Discharge</button></div>${Rs.html}${Cs.html}<div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds'), V = 9;
         const tau = () => Rs.value * Cs.value;
-        const start = (mode) => { s.v0 = s.v; s.mode = mode; s.t0 = performance.now(); };
+        const start = (mode) => { if (mode === 'charge' && s.v > 8.9) s.v = 0; s.v0 = s.v; s.mode = mode; s.t0 = performance.now(); s.run = tau(); };
         root.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => start(b.dataset.a)));
-        const reset = () => { s.v = 0; s.v0 = 0; s.t0 = null; s.mode = 'charge'; };
+        const reset = () => { if (s.run !== null) { s.ref = s.run; s.run = null; } s.v = 0; s.v0 = 0; s.t0 = null; s.mode = 'charge'; };
         Rs.bind(root, reset); Cs.bind(root, reset);
-        // Five time constants take 5 s on screen, whatever the real τ.
+        // The slower of the two runs takes 5 s on screen, whatever the real τ.
         return {
           frame(t) {
-            const T = tau(), speed = T, el = s.t0 === null ? 0 : (t - s.t0) / 1000 * speed;
+            const T = tau(), ref = s.ref !== null && Math.abs(s.ref / T - 1) > 0.001 ? s.ref : null;
+            const span = 5 * Math.max(T, ref || 0), speed = span / 5;
+            const el = s.t0 === null ? 0 : Math.max(0, (t - s.t0) / 1000 * speed);
             const target = s.mode === 'charge' ? V : 0;
             if (s.t0 !== null) s.v = target + (s.v0 - target) * Math.exp(-el / T);
             const [g, W, H] = fit(cv);
             const curve = (x) => target + (s.v0 - target) * Math.exp(-x / T);
+            const pts = (f, to) => Array.from({ length: 801 }, (_, i) => { const x = to * i / 800; return [x, f(x)]; });
             plot(g, W, H, {
-              x: [0, 5 * T], y: [0, 10], xl: `time (5τ = ${fmt(5 * T, 's')})`, yu: 'V', xt0: '0', xt1: fmt(5 * T, 's'),
+              x: [0, span], y: [0, 10], xl: `time (5τ = ${fmt(5 * T, 's')})`, yu: 'V', xt0: '0', xt1: fmt(span, 's'),
               marks: [{ y: V * 0.632, label: '63 %' }, { x: T, label: 'τ' }],
-              lines: [{ f: curve, color: LINE, dash: [3, 3] }, { pts: Array.from({ length: 101 }, (_, i) => { const x = Math.min(el, 5 * T) * i / 100; return [x, curve(x)]; }), color: ACC, width: 3 }],
-              dots: s.t0 !== null ? [[Math.min(el, 5 * T), s.v, ACC]] : [],
+              lines: [
+                ...(ref && s.mode === 'charge' ? [{ pts: pts((x) => V * (1 - Math.exp(-x / ref)), span), color: MUTE, width: 2 }] : []),
+                { pts: pts(curve, span), color: s.t0 === null ? ACC : LINE, dash: [3, 4] },
+                { pts: pts(curve, Math.min(el, span)), color: ACC, width: 3 },
+              ],
+              dots: s.t0 !== null ? [[Math.min(el, span), s.v, ACC]] : [],
             });
-            out.innerHTML = readout([['τ = R × C', `${fR(Rs.value)} × ${fC(Cs.value)} = ${fmt(T, 's')}`], ['Capacitor voltage', fmt(s.v, 'V')], ['Time', s.t0 === null ? 'press Charge' : fmt(el, 's') + (el > 5 * T ? ' (done)' : '')], ['Speed', T > 1 ? `shown ${+(T).toPrecision(2)}× faster` : T < 1 ? `slowed ${+(1 / T).toPrecision(2)}× so you can see it` : 'real time']]);
+            out.innerHTML = readout([['τ = R × C', `${fR(Rs.value)} × ${fC(Cs.value)} = ${fmt(T, 's')}`], ['Capacitor voltage', fmt(s.v, 'V')], ['Time', s.t0 === null ? 'press Charge' : fmt(Math.min(el, span), 's') + (el > 5 * T ? ' (done)' : '')],
+              ref ? ['Compared with last run', T > ref ? `${+(T / ref).toPrecision(2)}× slower` : `${+(ref / T).toPrecision(2)}× faster`] : ['Speed', speed > 1 ? `shown ${+speed.toPrecision(2)}× faster` : speed < 1 ? `slowed ${+(1 / speed).toPrecision(2)}× so you can see it` : 'real time']]);
           },
           state: () => ({ ohms: Rs.value, farads: Cs.value, tauSeconds: tau(), capVolts: +s.v.toFixed(2), mode: s.mode }),
         };
@@ -351,7 +361,7 @@ const DEMOS = {
     const s = { diode: false, t0: performance.now() };
     const V = 9, ROFF = 10000; // ROFF stands in for the air gap the spike arcs across
     return {
-      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'current through the coil'], [BAD, 'voltage across the switch']])}<div class="bbtns"><button type="button" class="btn" data-a="run">Close, then open the switch</button></div><label class="check"><input type="checkbox" class="bdio"> Fit a flyback diode across the coil</label>${Ls.html}${Rs.html}<div class="brds"></div>`,
+      html: `<canvas class="bcv tall"></canvas>${legend([[ACC, 'current through the coil'], [BAD, 'voltage across the switch']])}<div class="bbtns"><button type="button" class="btn" data-a="run">Close, then open the switch</button></div><label class="check"><input type="checkbox" class="bdio"> Add a flyback diode across the coil</label>${Ls.html}${Rs.html}<div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds');
         const restart = () => { s.t0 = performance.now(); };
@@ -463,7 +473,7 @@ const DEMOS = {
     const Vsl = slider('Supply', range(3, 12, 0.5), 12, (v) => fmt(v, 'V'));
     const s = { c: 'red', burned: false, I: 0 };
     return {
-      html: `${seg('col', Object.keys(COL).map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'red')}<canvas class="bcv"></canvas>${Vsl.html}${Rsl.html}<button type="button" class="btn ghost bnew" hidden>Fit a new LED</button><div class="brds"></div>`,
+      html: `${seg('col', Object.keys(COL).map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'red')}<canvas class="bcv"></canvas>${Vsl.html}${Rsl.html}<button type="button" class="btn ghost bnew" hidden>Put in a new LED</button><div class="brds"></div>`,
       mount(root) {
         const cv = root.querySelector('.bcv'), out = root.querySelector('.brds'), nw = root.querySelector('.bnew');
         const calc = () => {
@@ -592,6 +602,8 @@ const DEMOS = {
     };
   },
 
+  relay: () => relayDemo(),
+
   tube() {
     // Koren 12AX7: mu 100, ex 1.4, kg1 1060, kp 600, kvb 300 (same as src/sim/models.js)
     const koren = (ep, eg) => { if (ep <= 0) return 0; const e1 = (ep / 600) * Math.log1p(Math.exp(600 * (1 / 100 + eg / Math.sqrt(300 + ep * ep)))); return e1 > 0 ? 2 * e1 ** 1.4 / 1060 : 0; };
@@ -639,4 +651,6 @@ const DEMOS = {
   },
 };
 
+// Shared with the "How circuits work" demos.
+export { slider, range, decades, seg, bindSeg, readout, fit, plot, legend, INK, MUTE, LINE, ACC, GOOD, BAD, BLUE };
 export function makeDemo(cfg) { return DEMOS[cfg.kind](cfg); }

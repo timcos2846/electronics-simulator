@@ -17,7 +17,7 @@ export const TPS = {
   T0: { x: 470, y: 120, name: 'Primary start (0 V)' }, T110: { x: 430, y: 259, name: '110 V tap' }, T125: { x: 430, y: 280, name: '125 V tap' },
   T220: { x: 430, y: 375, name: '220 V tap' }, T240: { x: 430, y: 400, name: '240 V tap' }, SEL: { x: 340, y: 375, name: 'Selector arm' },
   SW1: { x: 250, y: 440, name: 'Switch lug 1' }, SW2: { x: 160, y: 440, name: 'Switch lug 2' },
-  HT1: { x: 590, y: 120, name: 'HT winding end 1' }, HT2: { x: 590, y: 330, name: 'HT winding end 2' },
+  HT1: { x: 590, y: 120, name: 'High-voltage winding end 1' }, HT2: { x: 590, y: 330, name: 'High-voltage winding end 2' },
   H1: { x: 600, y: 360, name: 'Heater winding (6.3 V)' }, GND: { x: 700, y: 500, name: 'Chassis' },
   RP: { x: 712, y: 190, name: 'Rectifier + output' }, C1: { x: 790, y: 190, name: 'C20a + (B+1)' }, C2: { x: 890, y: 190, name: 'C20b + (B+2)' },
 };
@@ -37,18 +37,18 @@ export const LINKS = [
   { id: 'cord2', a: 'SW2', b: 'PN', name: 'switch to plug pin 2' },
 ];
 export const EXTRA_LINKS = [
-  { id: 'ht', a: 'HT1', b: 'HT2', name: 'HT winding' }, { id: 'heat', a: 'H1', b: 'GND', name: 'heater winding' },
+  { id: 'ht', a: 'HT1', b: 'HT2', name: 'high-voltage winding' }, { id: 'heat', a: 'H1', b: 'GND', name: 'heater winding' },
   { id: 'rf', a: 'C1', b: 'C2', name: 'dropping resistor R20' },
 ];
 
 export const FAULTS = [
   { id: 'switch', name: 'Dirty on/off switch contacts', complaint: 'Sometimes it will not come on. Wiggling the volume knob makes it crackle, then it comes back.', fix: 'Spray contact cleaner into the switch on the back of the volume control and work it twenty times. If it still reads high, replace the volume control.', clue: 'Across the closed switch the meter wandered between tens of ohms instead of reading almost zero.' },
   { id: 'clip', name: 'Corroded fuse clip', complaint: 'It cuts out now and then. Tapping the back panel brings it back.', fix: 'Clean the clip and the fuse caps with a fiberglass pen, then bend the clip for a firm grip. Replace the holder if the clip is loose.', clue: 'The fuse itself read almost zero, but from the holder lug to the fuse cap there were tens of ohms.' },
-  { id: 'fuse', name: 'Blown fuse', complaint: 'Completely dead. No dial lights at all.', fix: 'A fuse blows for a reason. Before fitting a new one of the same rating, check for a short (filter capacitor, rectifier). Never fit a bigger fuse.', clue: 'Cap to cap across the fuse read OL (open).' },
-  { id: 'primary', name: 'Open primary winding', complaint: 'Dead. No dial lights, and the fuse looks fine.', fix: 'The transformer needs rewinding or a replacement with the same voltages. Check first for an internal thermal fuse just under the outer wrapping, which can sometimes be bypassed with a new external fuse.', clue: 'The fuse and switch read fine, but across the primary (0 to 220 tap) it read OL.' },
+  { id: 'fuse', name: 'Blown fuse', complaint: 'Completely dead. No dial lights at all.', fix: 'A fuse blows for a reason. Before you put in a new one of the same rating, check for a short (filter capacitor, rectifier). Never use a bigger fuse.', clue: 'Cap to cap across the fuse read OL (open).' },
+  { id: 'primary', name: 'Open primary winding', complaint: 'Dead. No dial lights, and the fuse looks fine.', fix: 'The transformer needs rewinding or a replacement with the same voltages. On some transformers the break is only a small thermal fuse (a one-time heat cutout) under the outer wrapping. It opened because the winding overheated, so find out why. Replace it with one of the same temperature and current rating, or replace the transformer. Never bridge it: it is what stops a fire.', clue: 'The fuse and switch read fine, but across the primary (0 to 220 tap) it read OL.' },
   { id: 'shortcap', name: 'Shorted filter capacitor', complaint: 'It blew a fuse the first time I tried it.', fix: 'Replace the dual filter capacitor (new 47 µF 450 V parts, mounted under the chassis, can left in place for looks). Check the rectifier too: it may have been damaged.', clue: 'The dim bulb lit up bright, B+ was near zero, and C20a read only a few ohms to chassis.' },
-  { id: 'turns', name: 'Shorted turns in the power transformer', complaint: 'Plays very quietly. The transformer hums and gets too hot to touch.', fix: 'Replace or rewind the transformer. A shorted turn acts like a heavy load, so it overheats even with nothing connected.', clue: 'The windings read almost normal on the ohmmeter, but the generator test gave far too little voltage on the HT winding.' },
-  { id: 'selenium', name: 'Sagging selenium rectifier', complaint: 'It works but sounds weak and distorts when turned up.', fix: 'Fit four 1N4007 silicon diodes (or a bridge) and add a dropping resistor so B+ comes back to the schematic voltage.', clue: 'The transformer gave its normal AC, but B+ at C20a came out well below 250 V.' },
+  { id: 'turns', name: 'Shorted turns in the power transformer', complaint: 'Plays very quietly. The transformer hums and gets too hot to touch.', fix: 'Replace or rewind the transformer. A shorted turn acts like a heavy load, so it overheats even with nothing connected.', clue: 'The windings read almost normal on the ohmmeter, but the generator test gave far too little voltage on the high-voltage winding.' },
+  { id: 'selenium', name: 'Sagging selenium rectifier', complaint: 'It works but sounds weak and distorts when turned up.', fix: 'Install four 1N4007 silicon diodes (or a bridge) and add a dropping resistor so B+ comes back to the schematic voltage.', clue: 'The transformer gave its normal AC, but B+ at C20a came out well below 250 V.' },
   { id: 'drycap', name: 'Dried-out filter capacitor', complaint: 'Loud hum in the background, even with the volume at zero.', fix: 'Replace the filter capacitors. Electrolytics this old have usually dried out.', clue: 'There was far too much AC ripple on C20a, measured on the AC volts range.' },
   { id: 'rdrop', name: 'Dropping resistor gone high in value', complaint: 'Plays, but quiet and weak on FM. The output stage seems fine.', fix: 'Replace R20 with a new 1.5 kΩ resistor of at least 2 W. Old carbon resistors drift up in value with age and heat.', clue: 'B+1 was fine but B+2 was far too low, and R20 measured much more than 1.5 kΩ.' },
 ];
@@ -203,7 +203,7 @@ export function psuSVG(r) {
   const ty = { T0: 140, T110: 259, T125: 280, T220: 375, T240: 400 };
   s += part('ptrans', seg('prim', L(470, 140, 470, 259, 11, 1) + L(470, 259, 470, 280, 1, 1) + L(470, 280, 470, 375, 9, 1)) + L(470, 375, 470, 400, 2, 1) +
     `<path class="w" d="M496 130V420M502 130V420"/>` + L(528, 140, 528, 300, 15, -1) + L(528, 350, 528, 410, 5, -1) +
-    T(456, 470, 'T1 power transformer', 'c1') + T(458, 200, 'primary', 'c1', 'end', 11) + T(538, 225, 'HT 200 V~', 'c1', 'start', 11) + T(540, 395, '6.3 V~', 'c1', 'start', 11), [440, 125, 110, 330]);
+    T(456, 470, 'T1 power transformer', 'c1') + T(458, 200, 'primary', 'c1', 'end', 11) + T(538, 225, '200 V~', 'c1', 'start', 11) + T(540, 395, '6.3 V~', 'c1', 'start', 11), [440, 125, 110, 330]);
   s += part('selector', ['T110', 'T125', 'T220', 'T240'].map((k) => W(`M470 ${ty[k]}H430`) + `<circle class="w fillb" cx="430" cy="${ty[k]}" r="3.5"/>` + T(424, ty[k] - 6, k.slice(1), 'c1', 'end', 11)).join('') +
     seg('sel', W('M470 375H430') + `<path class="w" d="M430 375L340 375"/>`) + `<circle class="w fillb" cx="340" cy="375" r="4"/>` + T(372, 230, 'Voltage selector', 'c1', 'middle', 12), [330, 240, 110, 170]);
   s += seg('selw', W('M340 375V440H250'));

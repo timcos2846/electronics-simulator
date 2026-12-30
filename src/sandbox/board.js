@@ -2,7 +2,7 @@
 // hand. It produces the same { battery, parts, wires } description the lessons
 // use, so the netlist comes from real strip connections in both places.
 import { buildNetlist, stripOf, dipPins } from '../circuit/netlist.js';
-import { COLS } from '../scene/breadboard.js';
+import { COLS, hole } from '../scene/breadboard.js';
 
 export const MAIN_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 export const RAILS = ['top+', 'top-', 'bot-', 'bot+'];
@@ -65,9 +65,9 @@ export class Board {
     if (item.type !== '555') {
       const [a, b] = item.pins;
       if (a[0] === b[0] && a[1] === b[1]) return 'Pick a different hole for the second lead.';
-      const span = Math.hypot(a[1] - b[1], rowIndex(a[0]) - rowIndex(b[0]));
-      const max = { R: 10, C: 4, LED: 3 }[item.type];
-      if (max && span > max) return `${{ R: 'A resistor', C: 'A capacitor', LED: 'An LED' }[item.type]}'s legs only reach about ${max} holes. Use a wire to go further.`;
+      const span = hole(...a).distanceTo(hole(...b)); // in hole spacings, as on the real board
+      const max = { R: 12, C: 5, LED: 3 }[item.type];
+      if (max && span > max + 0.01) return `${{ R: 'A resistor', C: 'A capacitor', LED: 'An LED' }[item.type]}'s legs only reach about ${max} holes. Use a wire to go further.`;
     }
     return null;
   }
@@ -99,18 +99,17 @@ export class Board {
   }
 }
 
-const rowIndex = (r) => (MAIN_ROWS.includes(r) ? MAIN_ROWS.indexOf(r) : r.startsWith('top') ? -2 : 11);
-
 // Picks how long to simulate: long enough for the slowest R x C to settle or
 // for a 555 to cycle a few times, capped so one edit never stalls the page.
+export const MAX_RUN = 8; // seconds
 export function analysisFor(def) {
   const Rs = def.parts.filter((p) => p.type === 'R').map((p) => p.value);
   const Cs = def.parts.filter((p) => p.type === 'C').map((p) => p.value);
   if (!Cs.length) return { step: 1e-4, tstop: 2e-3, capped: false };
   const tau = Math.max(...Cs) * Math.max(...Rs, 1e3);
   const want = 6 * tau;
-  const tstop = Math.min(Math.max(want, 5e-3), 4);
-  return { step: tstop / 2000, tstop, capped: want > 4 };
+  const tstop = Math.min(Math.max(want, 5e-3), MAX_RUN);
+  return { step: tstop / 2000, tstop, capped: want > MAX_RUN };
 }
 
 // Builds the netlist, or explains why the circuit can't be simulated.
@@ -134,7 +133,7 @@ export function boardChecks(def, node, result, values) {
       const pin = dipPins(p.col), n = (k) => node(...pin[k]);
       if (n(8) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 8 (VCC) is not connected to +. The chip has no power.` });
       if (n(1) !== minus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 1 (GND) is not connected to −. The chip has no return path.` });
-      if (n(4) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 4 (RESET) is not tied to +. While it is low or floating, the chip stays off.` });
+      if (n(4) !== plus) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} pin 4 (RESET) is not tied to +. Low, it holds the chip off. Loose, a real chip may stop or reset at random.` });
       if (n(2) !== n(6) && n(8) === plus) out.push({ level: 'info', ref: p.ref, text: `${p.ref} pins 2 and 6 are on different nets. For a blinker, join them to the timing capacitor.` });
       continue;
     }

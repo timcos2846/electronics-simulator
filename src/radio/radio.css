@@ -119,3 +119,4 @@ body.inradio{overflow:hidden}
   .rlcd{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){.rsch .sig.on{animation:none;stroke-dasharray:none}.rnext.ready{animation:none}}
+.rcard .bprac{border:0;padding:0;margin-top:0;background:none}.rcard .bprac h2{display:none}

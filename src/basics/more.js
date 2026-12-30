@@ -21,7 +21,7 @@ export const MORE = {
       'Set the meter to DC volts (V with a straight line, or V⎓).',
       'Black probe on ground (−). Red probe on the point you want.',
       'The meter goes across the part, in parallel. You never have to break the circuit to measure voltage.',
-      'A negative reading just means the probes are the other way round.',
+      'A negative reading just means the probes are the other way around.',
     ] },
     { h: 'Common mix-ups', list: [
       '"Voltage flows through the circuit." No: current flows. Voltage is the push, measured across something.',
@@ -51,7 +51,7 @@ export const MORE = {
   ohm: [
     { h: 'Three worked examples', table: { head: ['Question', 'Working', 'Answer'], rows: [
       ['12 V across 2.2 kΩ. Current?', 'I = E ÷ R = 12 ÷ 2200', '0.0055 A = 5.5 mA'],
-      ['LED needs 7 V dropped at 10 mA. Resistor?', 'R = E ÷ I = 7 ÷ 0.010', '700 Ω → use 680 Ω'],
+      ['LED needs 7 V dropped at 10 mA. Resistor?', 'R = E ÷ I = 7 ÷ 0.010', '700 Ω → 680 Ω is the nearest'],
       ['20 mA through 470 Ω. Voltage across it?', 'E = I × R = 0.020 × 470', '9.4 V'],
     ] } },
     { h: 'Unit prefixes', table: { head: ['Prefix', 'Means', 'Example'], rows: [
@@ -92,7 +92,7 @@ export const MORE = {
       ['Polarity', 'Which side is + and which is −. DC has a fixed polarity. AC keeps swapping.'],
     ] } },
     { h: 'DC: one direction, steady', p: [
-      'Draw DC voltage against time and you get a flat line. The + and − terminals never swap, so polarity matters: fit an electrolytic capacitor, an LED or a chip backwards on DC and it will not work, or it will be damaged.',
+      'Draw DC voltage against time and you get a flat line. The + and − terminals never swap, so polarity matters: put an electrolytic capacitor, an LED or a chip backwards on DC and it will not work, or it will be damaged.',
       'DC comes from batteries, solar panels, USB ports, and the power supplies inside equipment.',
     ] },
     { h: 'AC: back and forth', p: [
@@ -112,7 +112,7 @@ export const MORE = {
       'AC voltage never holds still, so which number goes on the label? The plain average is no use: over one cycle the positive half and the negative half cancel, so the average of a sine wave is zero. But an AC heater obviously gets hot, so zero cannot be the right answer.',
       'What we really want to know is how much work the AC does. A resistor heats up the same whichever way current flows through it, so the question becomes: <b>what steady DC voltage would heat the same resistor just as much?</b> That DC voltage is the RMS value.',
       'The name is the recipe: take the voltage at every moment and <b>square</b> it (which makes every value positive, just as heating does), take the <b>mean</b> (average) of those squares over a cycle, then take the square <b>root</b> to get back to volts. Root, mean, square, worked backwards.',
-      'For a sine wave the answer always comes out as peak × 0.707 (that is, peak ÷ √2). So the other way round, peak = RMS × 1.414.',
+      'For a sine wave the answer always comes out as peak × 0.707 (that is, peak ÷ √2). So the other way around, peak = RMS × 1.414.',
     ], table: { head: ['Supply', 'RMS (the label)', 'Peak', 'Peak-to-peak'], rows: [
       ['North American outlet', '120 V', '170 V', '339 V'],
       ['European / UK / Australian outlet', '230 V', '325 V', '650 V'],
@@ -209,6 +209,29 @@ export const MORE = {
   ],
 
   inductor: [
+    { h: 'The four jobs of an inductor', table: { head: ['Job', 'What the inductor does', 'Where you find it'], rows: [
+      ['Smooth', 'Lets steady DC through and holds back the ripple riding on it', 'Filter choke in a tube amp or radio power supply'],
+      ['Store and release', 'Takes in energy while a switch is on, hands it back while the switch is off', 'Phone chargers, computers, LED drivers, electric cars'],
+      ['Select', 'Teams up with a capacitor to favor one frequency', 'Radio tuning, IF transformers, speaker crossovers'],
+      ['Kick', 'Makes a high voltage when its current is cut off suddenly', 'Car ignition coil, boost converters'],
+    ] }, p: [
+      'Magnetism is the other big use of a coil. Relays, motors, speakers and transformers all work because current through a coil makes a magnetic field.',
+    ] },
+    { h: 'Job 1: smoothing, and why a resistor won\'t do', p: [
+      'After the rectifier, a tube amp\'s B+ is DC with a 120 Hz ripple on top. You hear that ripple as hum. We want to stop the ripple but let the DC through.', 'A 10 H choke opposes 120 Hz ripple with about 7,500 Ω (2π × 120 × 10). To steady DC it is only wire, perhaps 200 Ω. If the amp draws 50 mA, the choke loses just 0.05 × 200 = 10 V.', 'A 7,500 Ω resistor would fight the ripple about as hard, but it would fight the DC too: 0.05 × 7,500 = 375 V lost, and almost 19 W of heat. There would be little B+ left for the tubes.',
+    ] },
+    { h: 'Job 2: changing DC voltage without wasting it', p: [
+      'Say you need 5 V at 1 A from a 12 V supply. Dropping the extra 7 V in a resistor or a simple regulator wastes 7 W as heat, more than the 5 W you use.', 'A <em>switching</em> converter flips a transistor on and off many thousands of times a second. While it is on, current builds in the inductor and energy goes into its magnetic field. While it is off, the field keeps the current flowing to the load. A capacitor smooths what is left. Typically about 90 % of the power gets through, which is why modern chargers are small and stay fairly cool.',
+    ] },
+    { h: 'Job 3: picking one radio station', p: [
+      'The antenna picks up every station at once. A coil and a capacitor wired together respond strongly at one frequency and weakly at the rest.', 'With a 240 µH coil, a tuning capacitor set to 365 pF picks out about 540 kHz, the bottom of the AM band. Turn the knob until it is about 41 pF and you reach 1600 kHz, near the top. Turning the dial on an old radio is changing that capacitor while the coil stays the same.', 'Speakers use the same idea more simply. A 1 mH coil in series with an 8 Ω woofer holds back notes above roughly 1.3 kHz. A capacitor in series with the tweeter does the opposite and keeps the lows out.',
+    ] },
+    { h: 'Job 4: the kick', p: [
+      'Cut off an inductor\'s current and it makes whatever voltage it takes to keep that current going. You saw this spike in the demo above.', 'A car ignition coil uses it on purpose. Current from the 12 V battery builds up in one winding, then is cut off suddenly. The collapsing field makes tens of thousands of volts in a second winding with many more turns, and a spark jumps at the plug. In a relay circuit the same kick is unwanted, so a flyback diode soaks it up.',
+    ] },
+    { h: 'Why you see fewer inductors than capacitors', p: [
+      'Good inductors are bulky, heavy and cost more, because they need a lot of copper wire and often an iron or ferrite core. They are also hard to build inside a chip. Too much current <em>saturates</em> the core: it can\'t hold any more magnetism, and the coil stops acting like much of an inductor.', 'So designers use resistors and capacitors where those will do, and save inductors for the jobs above, where nothing else works as well.',
+    ] },
     { h: 'Why it fights change', p: [
       'Current through a coil builds a magnetic field. When the current changes, the field changes, and a changing magnetic field makes a voltage in the same coil that pushes against the change. So the current cannot jump; it has to ramp. This "push back" is called back-EMF.',
     ] },
@@ -304,7 +327,7 @@ export const MORE = {
       '"Logic level" parts, like the IRLZ44N, turn fully on at 4.5 to 5 V. Standard parts want 10 V.',
     ] },
     { h: 'The gate is a capacitor', p: [
-      'Because the gate is insulated it stores charge. Left unconnected it can float on, half on, or off at random. Fit a pull-down resistor (around 10 kΩ) from gate to source so it stays off by default, and often a small series resistor (about 100 Ω) from the driving pin.',
+      'Because the gate is insulated it stores charge. Left unconnected it can float on, half on, or off at random. Add a pull-down resistor (around 10 kΩ) from gate to source so it stays off by default, and often a small series resistor (about 100 Ω) from the driving pin.',
     ] },
     { h: 'Good to know', list: [
       'Every power MOSFET has a built-in diode from source to drain, the body diode. It conducts if the drain goes below the source.',
@@ -331,6 +354,45 @@ export const MORE = {
       'Straddle the breadboard\'s center gap so each pin gets its own strip.',
       'New chips\' legs splay out a little. Roll them gently on the table to straighten them.',
       'Lever chips out from both ends with a small screwdriver or chip puller, so the legs don\'t bend.',
+    ] },
+  ],
+
+  relay: [
+    { h: 'Driving the coil from a chip', p: [
+      'A common small relay has a 5 V coil with 70 Ω of resistance, so it draws 5 ÷ 70 = 0.071 A, or 71 mA. A chip pin can supply perhaps 20 mA. It cannot work the relay alone.',
+      'So a transistor goes in between. The pin turns on a BJT or MOSFET, the transistor switches the coil, and the coil moves the contacts. Each step controls something bigger than itself. The chip handles thousandths of a watt, the coil about a third of a watt, and the contacts more than a thousand watts.',
+      'Put the flyback diode right across the coil, with its band toward the + supply. A relay that works a few times and then stops for good often means the diode was forgotten and the transistor has died.',
+    ] },
+    { h: 'Pulling in and letting go', p: [
+      'You saw in the demo that the relay pulls in at one voltage and lets go at a much lower one. With the arm up, there is an air gap between it and the core, and magnetism is weak across a gap. Once the arm touches the core the gap is gone, so a far smaller current can hold it.',
+      'A typical 5 V relay is guaranteed to pull in by 3.75 V (75 %) and to let go by 0.5 V (10 %). In between, it stays wherever it already is. That is helpful, because a brief dip in the supply does not make it chatter.',
+    ] },
+    { h: 'Relay or transistor?', table: { head: ['', 'Relay', 'Transistor'], rows: [
+      ['How it switches', 'Metal contacts touch or part', 'A path opens in silicon, with nothing moving'],
+      ['Speed', 'About 5 to 10 thousandths of a second', 'Up to a million times faster, or more'],
+      ['Life', 'Wears out: perhaps 100,000 switchings at full load', 'No wear from switching'],
+      ['AC loads', 'Switches AC or DC, either way around', 'A single one is made for DC'],
+      ['Isolation', 'Built in', 'None, unless you add another part'],
+      ['In-between settings', 'None: on or off only', 'Can also amplify'],
+    ] }, p: ['Choose a transistor for speed, silence or dimming. Choose a relay to switch wall-powered things from a small circuit, or when the two circuits must stay apart.'] },
+    { h: 'Why the contacts have two ratings', p: [
+      'Look closely at a relay and you may read "10 A 125 V AC" and "10 A 30 V DC". Why so much less for DC?',
+      'As contacts part, the current tries to jump the tiny gap as an <em>arc</em>, a hot bright spark. Wall-power AC drops to zero 120 times a second, and that puts the arc out. DC never drops to zero, so at higher voltage the arc can keep burning and destroy the contacts.',
+      'Arcs also explain how relays fail. Contacts get pitted and stop making a good connection, or they melt together and stay closed even with the coil off.',
+    ] },
+    { h: 'Testing a relay with a meter', list: [
+      'Unplug everything and take the relay out of its circuit, or at least disconnect its wires.',
+      'Measure the coil in ohms. A 5 V relay reads tens of ohms, and 12 V or 24 V types read hundreds or more. OL means the coil wire is broken.',
+      'Check COM to NC: it should beep. Check COM to NO: it should read OL.',
+      'Power only the coil from a battery or bench supply of the right voltage. Listen for the click and check again. Now COM to NO beeps, and COM to NC reads OL.',
+    ] },
+    { h: 'Safety: the coil side is safe, the contact side may not be', p: [
+      'The coil may run on 5 V, but if the contacts switch wall power, their terminals and the solder joints under the board are live at 120 V. That is true even when the relay is off. On small relay boards that bare metal is a finger\'s width from the 5 V pins.',
+      'Learn with a battery and a low-voltage lamp on both sides. The relay behaves in the same way, and nothing can hurt you.',
+    ] },
+    { h: 'A little history', p: [
+      'Relays came from the telegraph in the 1830s and 1840s. A signal grew weak over miles of wire, but it could still work a small coil, and that coil switched a fresh battery onto the next stretch. The message was relayed, which is where the name comes from.',
+      'Telephone exchanges and some early computers were built from thousands of them. Then came the tube and the transistor, which do the same job with nothing moving.',
     ] },
   ],
 
