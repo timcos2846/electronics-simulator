@@ -15,6 +15,15 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 - `src/sim/circuits.js`: netlist builders. `src/sim/engine.js`: engine wrapper.
 - `src/scene/breadboard.js`: Three.js board and parts. `src/main.js`: wiring, playback, UI.
 
+## Hosting it on a website
+
+`npm run build` makes `dist/`, a folder of plain files with relative paths. It runs from the top of a
+site or from any subfolder, on any static host with HTTPS. Upload everything in `dist/`. Opening
+`index.html` straight from a disk does not work; it has to come from a web server.
+
+There is no server part. Progress is saved in each visitor's own browser. The live AI tutor only exists
+inside Claude, so on a website visitors get the built-in hints instead.
+
 How playback works: each change re-solves a transient run (~50–150 ms), then the
 steady-state part of the waveform is replayed in real time to drive the LED and probes.
 

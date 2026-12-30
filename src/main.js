@@ -1146,7 +1146,11 @@ async function tutor(question) {
 }
 $('hint').addEventListener('click', () => tutor('I am stuck. Give me one hint for this step.'));
 $('askf').addEventListener('submit', (e) => { e.preventDefault(); const q = $('ask').value.trim(); if (!q) return; $('ask').value = ''; tutor(q); });
-tutorAvailable().then((ok) => { $('tutorNote').textContent = ok ? 'Answers come from Claude. It will coach you, not hand over answers.' : 'Built-in hints. The AI tutor works when this page is opened in Claude.'; });
+// Outside Claude there is no live AI, so the question box goes away and only the hint button stays.
+tutorAvailable().then((ok) => {
+  $('tutorNote').textContent = ok ? 'Answers come from Claude. It will coach you, not hand over answers.' : 'Stuck? Get a hint for this step. Press again for another one.';
+  $('askf').hidden = !ok;
+});
 
 $('showv').addEventListener('change', () => labels.domElement.classList.toggle('hide', !$('showv').checked || ['fault', 'measure'].includes(S.lesson.steps[S.si].kind)));
 $('replay').addEventListener('click', () => { S.clock0 = performance.now(); projects.replay(); });
