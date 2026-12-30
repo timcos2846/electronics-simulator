@@ -518,8 +518,10 @@ const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 
 // Tap detection. Phones differ in which events they deliver to a WebGL canvas
 // inside an embedded page, so listen for pointer, touch and click events on the
 // whole view and act on whichever arrives first for each tap.
-let downAt = null, lastTap = { t: 0, x: 0, y: 0 };
-const TAP_SLOP = { mouse: 6, pen: 14, touch: 16 };
+// `dragged` is set once a press turns into a rotate, pan or pinch. The browser still
+// sends a click when the button comes up, so every path below checks it.
+let downAt = null, dragged = false, lastTap = { t: 0, x: 0, y: 0 };
+const TAP_SLOP = { mouse: 5, pen: 14, touch: 16 };
 function tapAt(x, y, kind) {
   const now = performance.now();
   // The same tap reported a second way (touch, pointer and click all fire).
@@ -527,10 +529,21 @@ function tapAt(x, y, kind) {
   lastTap = { t: now, x, y };
   onTap({ clientX: x, clientY: y, pointerType: kind });
 }
-view.addEventListener('pointerdown', (e) => { if (e.isPrimary) downAt = { x: e.clientX, y: e.clientY, t: performance.now(), kind: e.pointerType }; }, true);
+view.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) { dragged = true; return; }
+  dragged = e.button !== 0;
+  downAt = { x: e.clientX, y: e.clientY, t: performance.now(), kind: e.pointerType };
+}, true);
+addEventListener('pointermove', (e) => { if (e.isPrimary && downAt) noteDrag(e); }, true);
+function noteDrag(e) {
+  const far = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), slop = TAP_SLOP[e.pointerType] ?? 14;
+  // A held mouse press that moves even a little is a slow rotate.
+  if (far > slop || (e.pointerType === 'mouse' && far > 2 && performance.now() - downAt.t > 350)) dragged = true;
+}
 view.addEventListener('pointerup', (e) => {
   if (!e.isPrimary || !downAt || e.target.closest?.('#meter, #xray')) return;
-  if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) <= (TAP_SLOP[e.pointerType] ?? 14)) tapAt(e.clientX, e.clientY, e.pointerType || 'touch');
+  noteDrag(e);
+  if (!dragged) tapAt(e.clientX, e.clientY, e.pointerType || 'touch');
   downAt = null;
 }, true);
 let touch0 = null;
@@ -538,10 +551,10 @@ view.addEventListener('touchstart', (e) => { touch0 = e.touches.length === 1 ? {
 view.addEventListener('touchend', (e) => {
   const t = e.changedTouches[0];
   if (!touch0 || !t || e.target.closest?.('#meter, #xray')) return;
-  if (Math.hypot(t.clientX - touch0.x, t.clientY - touch0.y) <= TAP_SLOP.touch && performance.now() - touch0.t < 700) tapAt(t.clientX, t.clientY, 'touch');
+  if (!dragged && Math.hypot(t.clientX - touch0.x, t.clientY - touch0.y) <= TAP_SLOP.touch && performance.now() - touch0.t < 700) tapAt(t.clientX, t.clientY, 'touch');
   touch0 = null;
 }, { capture: true, passive: true });
-view.addEventListener('click', (e) => { if (e.target === renderer.domElement) tapAt(e.clientX, e.clientY, 'mouse'); }, true);
+view.addEventListener('click', (e) => { if (!dragged && e.target === renderer.domElement) tapAt(e.clientX, e.clientY, 'mouse'); }, true);
 
 function onTap(e) {
   aim(e);
