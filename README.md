@@ -8,7 +8,7 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 | --- | --- |
 | Learn, breadboard and ICs | Meet the parts (18 pages), How circuits work (26 circuits), LED, RC and 555 bench lessons |
 | Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
-| Sandbox | A solderless breadboard, and a turret board for tube circuits |
+| Sandbox | Five starter projects, a solderless breadboard, and a turret board for tube circuits |
 
 - `npm install`, then `npm run dev` to work on it, `npm run build` for `dist/`.
 - `src/sim/models.js`: LED, Koren 12AX7 and behavioral NE555 models (plain ngspice syntax).
@@ -27,6 +27,18 @@ The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and 
 - `src/sandbox/editor3d.js`: hover marker, connected-strip highlight, ghost parts, selection box.
 - Sandbox netlists tie every node to ground through 1 GΩ so half-built circuits still solve,
   and put a 0 V source in series with each LED to read its current.
+
+## Starter projects
+
+`src/projects/`: five circuits the learner wires by hand in the breadboard sandbox, from one LED to
+railroad crossing lights. `?go=projects`, or `#project-<id>` for one project.
+
+- `content.js`: the steps. `place`, `change` and `remove` steps are data, and the instruction, the
+  rings on the holes and the check all come from that data.
+- `engine.js`: checks the board. A part counts wherever its leads reach the right strips.
+- `view.js`: the step card. A project has its own board; the learner's free board is kept.
+- `npm run projects` builds, measures and repairs every project on the real solver. Run it after
+  changing a project, the breadboard netlist or a part model.
 
 ## Meet the parts (component basics)
 

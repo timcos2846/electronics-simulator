@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electronics bench prototype</title>
-<meta name="claude:search" content="A 3D electronics workbench with guided lessons. It starts with the basics (voltage, current, Ohm's law, and what a resistor, capacitor, inductor, transformer, diode, LED, transistor, MOSFET, chip, relay and vacuum tube each do, with live demos), then the building-block circuits found in almost everything: voltage dividers, rectifiers, regulators, PWM, H-bridges, buck converters, 555 timers, op-amps, comparators, logic gates, adders, memory cells and flip-flops. Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A tube radio track reads a 1950s AM/FM radio schematic one block at a time, then restores its power supply: continuity checks, winding tests, a dim-bulb power-up and swapping a selenium rectifier for silicon diodes. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
+<meta name="claude:search" content="A 3D electronics workbench with guided lessons. It starts with the basics (voltage, current, Ohm's law, and what a resistor, capacitor, inductor, transformer, diode, LED, transistor, MOSFET, chip, relay and vacuum tube each do, with live demos), then the building-block circuits found in almost everything: voltage dividers, rectifiers, regulators, PWM, H-bridges, buck converters, 555 timers, op-amps, comparators, logic gates, adders, memory cells and flip-flops. Five starter projects teach hand wiring in a free-build sandbox. Learners light an LED, charge a capacitor and make a 555 timer blink on a breadboard running a real SPICE solver, then power up a two-stage 12AX7 tube preamp on a turret-board chassis and hear a guitar through it. A tube radio track reads a 1950s AM/FM radio schematic one block at a time, then restores its power supply: continuity checks, winding tests, a dim-bulb power-up and swapping a selenium rectifier for silicon diodes. A virtual multimeter, hidden faults to find, high-voltage safety habits and an AI tutor are built in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -132,6 +132,7 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
         <button class="btn" data-go="radio">Tube radios: anatomy and restoration<small>Read an AM/FM tube radio block by block, then restore its power supply</small></button>
       </section>
       <section class="mcard"><h2>Sandbox</h2><p class="muted">Free building. Place every part and wire yourself.</p>
+        <button class="btn" data-go="projects">Starter projects<small>New to the sandbox? Wire five circuits by hand, step by step, from one LED to railroad crossing lights</small></button>
         <button class="btn" data-go="sandbox-ic">Breadboard and ICs<small>Resistors, capacitors, LEDs, 555, wires</small></button>
         <button class="btn" data-go="sandbox-tube">Tubes<small>Wire a 12AX7 preamp on a turret board and hear it</small></button>
       </section>
@@ -157,6 +158,8 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
       <div id="step"></div>
     </div>
     <div id="sandboxUI" hidden>
+      <details id="projects"></details>
+      <section id="pcard" hidden></section>
       <p id="sbIntro" class="muted" style="margin:0 0 8px"></p>
       <div id="tools" class="tools" role="toolbar" aria-label="Building tools"></div>
       <div id="toolOpts"></div>
@@ -166,8 +169,8 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
         <button id="undo" class="btn ghost">Undo</button>
         <button id="clearb" class="btn ghost">Clear board</button>
       </div>
-      <label for="example">Start from an example</label>
-      <select id="example"></select>
+      <div id="exampleWrap"><label for="example">Start from an example</label>
+      <select id="example"></select></div>
       <h2>Board check</h2>
       <ul id="checks"></ul>
       <p id="readout" class="muted"></p>

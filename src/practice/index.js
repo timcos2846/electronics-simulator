@@ -10,5 +10,6 @@ import timingAmps from './timing-amps.js';
 import logic from './logic.js';
 import bench from './bench.js';
 import radio from './radio.js';
+import projects from './projects.js';
 
-export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...relay, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power, ...timingAmps, ...logic }, bench, radio };
+export const PRACTICE = { basics: { ...foundations, ...passive, ...semis, ...relay, ...tubeBreadboard }, circuits: { ...firstCircuits, ...power, ...timingAmps, ...logic }, bench, radio, projects };

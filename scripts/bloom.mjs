@@ -5,7 +5,7 @@
 //   - an item has no level, or a misspelled one
 //   - a "Meet the parts" / "How circuits work" page has no Understand or no Apply question
 //   - a unit misses one of the four foundation levels (Remember to Analyze)
-//   - a page, bench lesson or radio practice step has a thin practice set: fewer than 4 questions at any foundation level,
+//   - a page, bench lesson, starter project or radio practice step has a thin practice set: fewer than 4 questions at any foundation level,
 //     or all of a level's questions coming from the same angle
 //   - a practice question has a bad angle, repeated options, or no hint or explanation
 //   - a typed answer's explanation does not contain the answer
@@ -19,6 +19,7 @@ import * as circuits from '../src/circuits/content.js';
 import { PRACTICE } from '../src/practice/index.js';
 import { ANGLES } from '../src/practice/make.js';
 import { LESSONS } from '../src/circuit/lessons.js';
+import { PROJECTS } from '../src/projects/content.js';
 import { PARTS, STEPS } from '../src/radio/steps.js';
 
 export const LEVELS = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
@@ -61,6 +62,11 @@ for (const l of LESSONS) {
   const u = unit('Bench lessons', l.title);
   u.items.push(...l.steps.filter((s) => s.kind !== 'practice').map((s) => ({ lv: s.lv, where: `${l.id}, ${s.title}` })));
   addPractice(u, PRACTICE.bench[l.id] || [], l.id, `Bench lessons/${l.id}`);
+}
+for (const p of PROJECTS) {
+  const u = unit('Starter projects', p.title);
+  u.items.push(...p.steps.filter((s) => s.kind !== 'practice').map((s) => ({ lv: s.lv, where: `${p.id}, ${s.title}` })));
+  addPractice(u, PRACTICE.projects[p.id] || [], p.id, `Starter projects/${p.id}`);
 }
 for (const p of PARTS) {
   const u = unit('Tube radios', p.title), steps = STEPS.filter((s) => s.part === p.id);

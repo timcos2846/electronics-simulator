@@ -2,7 +2,9 @@
 // ngspice syntax, so the same text runs in the browser (WASM) and desktop ngspice.
 
 // Red 5 mm LED, roughly 1.9-2.0 V at 10-20 mA.
-export const LED_MODEL = `.model LED_RED D(is=1e-19 n=1.9 rs=6 bv=5 cjo=40p)`;
+// bv: datasheets only promise 5 V in reverse, but a real one usually blocks far more, so a
+// backwards LED on a 9 V battery stays dark and takes the full 9 V, as the lessons say.
+export const LED_MODEL = `.model LED_RED D(is=1e-19 n=1.9 rs=6 bv=30 cjo=40p)`;
 
 // 12AX7 / ECC83 triode, Norman Koren's published model.
 // mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 (plus inter-electrode capacitances).
