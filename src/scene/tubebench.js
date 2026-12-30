@@ -3,10 +3,10 @@ import { makeResistor } from './breadboard.js';
 
 // Open-top guitar-amp chassis with a turret board, one 12AX7, filter cap,
 // power transformer and front-panel controls. Units match the breadboard scene.
-const steel = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.85, roughness: 0.35 });
-const brass = new THREE.MeshStandardMaterial({ color: 0xd2a24c, metalness: 0.9, roughness: 0.3 });
-const black = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6 });
-const Y = 1.2; // top of turret board
+export const steel = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.85, roughness: 0.35 });
+export const brass = new THREE.MeshStandardMaterial({ color: 0xd2a24c, metalness: 0.9, roughness: 0.3 });
+export const black = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6 });
+export const Y = 1.2; // top of turret board
 
 // Turret positions (x, z). Names that are test points match TEST_POINTS in circuit/tube.js.
 export const TURRETS = {
@@ -18,7 +18,7 @@ export const TURRETS = {
 export const TP_ALIAS = { 'B+ 2': 'B+', 'B+ 3': 'B+', 'gnd a': 'ground', 'gnd b': 'ground', 'gnd c': 'ground', 'gnd d': 'ground' };
 const T = (name, y = Y + 2) => new THREE.Vector3(TURRETS[name][0], y, TURRETS[name][1]);
 
-function label(text, w, h, bg, fg, font) {
+export function label(text, w, h, bg, fg, font) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
   g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -26,14 +26,14 @@ function label(text, w, h, bg, fg, font) {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
 }
 
-function wire(points, color, r = 0.25) {
+export function wire(points, color, r = 0.25) {
   const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, r, 8), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
   m.castShadow = true; return m;
 }
-const hop = (a, b, h = 2.5) => [a.clone(), a.clone().setY(a.y + h), b.clone().setY(b.y + h), b.clone()];
+export const hop = (a, b, h = 2.5) => [a.clone(), a.clone().setY(a.y + h), b.clone().setY(b.y + h), b.clone()];
 
 // Radial cap standing beside two turrets.
-function radialCap(a, b, offset, color, text, r = 1.1, h = 3.2) {
+export function radialCap(a, b, offset, color, text, r = 1.1, h = 3.2) {
   const g = new THREE.Group();
   const mid = a.clone().add(b).multiplyScalar(0.5).add(offset);
   const can = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), new THREE.MeshStandardMaterial({ map: label(text, 128, 64, color, '#eef', 'bold 20px sans-serif'), roughness: 0.4 }));
@@ -48,7 +48,7 @@ function radialCap(a, b, offset, color, text, r = 1.1, h = 3.2) {
 }
 
 // Axial film cap ("orange drop" style) between two turrets.
-function filmCap(a, b, text) {
+export function filmCap(a, b, text) {
   const g = new THREE.Group();
   const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = Y + 2.6;
   const dir = b.clone().sub(a); const len = dir.length(); dir.normalize();
@@ -61,7 +61,7 @@ function filmCap(a, b, text) {
   return g;
 }
 
-function make12AX7(pos) {
+export function make12AX7(pos) {
   const g = new THREE.Group();
   g.position.copy(pos);
   const socket = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1.2, 32), black); socket.position.y = 0.6; g.add(socket);

@@ -31,6 +31,7 @@ export async function askTutor(history, context, question, onText) {
 }
 
 export const HINTS = {
+  sandbox: ['Trace the loop with your finger: from the + rail, through each part, and back to the − rail. Current only flows if that loop is unbroken.', 'Hover a hole: the green strip shows which holes are already joined inside the board. Two legs in the same strip are shorted together.', 'Use the Meter tool. Start at the + rail and move the red probe along your circuit. Where the voltage changes unexpectedly, look closely.', 'Every LED needs a resistor in series. 470 Ω to 1 kΩ is a safe start on 9 V.', 'For a 555 blinker: pin 8 and pin 4 to +, pin 1 to −, pins 2 and 6 joined to the timing capacitor, pin 7 between the two timing resistors.'],
   choice: ['Think about what each part does to the current. Which option fits what you already know about it?', 'Try the circuit first if you are unsure. Then come back and choose.'],
   goal: ['Change one value at a time and watch which way the reading moves.', 'Bigger resistance means less current and slower charging. Smaller means more current and faster.'],
   measure: ['The black probe sits on the − rail. Click a hole to move the red probe. Any hole in the same five-hole column strip reads the same.', 'Look at the column number printed on the board edge to find the right strip.'],

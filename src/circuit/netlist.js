@@ -21,7 +21,11 @@ class Union {
 
 // def: { battery, parts, wires }  faults: [{ kind, ref|wire, value }]
 // Returns netlist text plus a function mapping any hole to its SPICE node name.
-export function buildNetlist(def, { faults = [], values = {}, analysis }) {
+// Options for free building: sense adds a 0 V source in series with each LED so
+// its current is reported as i(vs<ref>); rint gives the battery internal resistance.
+// leak ties every node to ground through 1 GΩ, so half-built circuits with floating
+// nodes still solve (this ngspice build does not apply .options rshunt in transients).
+export function buildNetlist(def, { faults = [], values = {}, analysis, sense = false, rint = 0, leak = false }) {
   const u = new Union();
   const broken = new Set(faults.filter((f) => f.kind === 'wire').map((f) => f.wire));
   def.wires.forEach((w, i) => { if (!broken.has(i)) u.join(stripOf(w[0], w[1]), stripOf(w[2], w[3])); });
@@ -38,7 +42,9 @@ export function buildNetlist(def, { faults = [], values = {}, analysis }) {
   const fault = (ref, kind) => faults.find((f) => f.ref === ref && f.kind === kind);
   const lines = [`* ${def.title || 'circuit'}`, LED_MODEL, '.options rshunt=1e9'];
   let has555 = false;
-  lines.push(`Vbat ${node(...def.battery.plus)} ${node(...def.battery.minus)} ${values.vcc ?? def.battery.v}`);
+  const vb = values.vcc ?? def.battery.v;
+  if (rint) lines.push(`Vbat nbat ${node(...def.battery.minus)} ${vb}`, `Rint nbat ${node(...def.battery.plus)} ${rint}`);
+  else lines.push(`Vbat ${node(...def.battery.plus)} ${node(...def.battery.minus)} ${vb}`);
   for (const p of def.parts) {
     const val = values[p.ref] ?? p.value;
     const open = fault(p.ref, 'open');
@@ -47,7 +53,9 @@ export function buildNetlist(def, { faults = [], values = {}, analysis }) {
     if (p.type === 'R') lines.push(`R${p.ref} ${node(...p.pins[0])} ${node(...p.pins[1])} ${open ? 1e12 : v}`);
     else if (p.type === 'C') lines.push(`C${p.ref} ${node(...p.pins[0])} ${node(...p.pins[1])} ${open ? 1e-15 : v} ic=0`);
     else if (p.type === 'LED') {
-      if (!open && !values[p.ref + '.burned']) lines.push(`D${p.ref} ${node(...p.pins[0])} ${node(...p.pins[1])} LED_RED`);
+      if (open || values[p.ref + '.burned']) continue;
+      if (sense) lines.push(`Vs${p.ref} ${node(...p.pins[0])} s${p.ref} 0`, `D${p.ref} s${p.ref} ${node(...p.pins[1])} LED_RED`);
+      else lines.push(`D${p.ref} ${node(...p.pins[0])} ${node(...p.pins[1])} LED_RED`);
     } else if (p.type === '555') {
       has555 = true;
       const pin = dipPins(p.col);
@@ -56,6 +64,7 @@ export function buildNetlist(def, { faults = [], values = {}, analysis }) {
     }
   }
   if (has555) lines.splice(1, 0, ne555(values.vcc ?? def.battery.v));
+  if (leak) for (const n of [...names.values(), ...(rint ? ['nbat'] : [])]) lines.push(`Rleak_${n} ${n} 0 1e9`);
   lines.push(`.tran ${analysis.step} ${analysis.tstop} uic`, '.end');
   return { netlist: lines.join('\n'), node };
 }

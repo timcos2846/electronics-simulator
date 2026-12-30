@@ -6,7 +6,11 @@ import { fmtC } from '../circuit/lessons.js';
 export function buildCircuit3D(def, values) {
   const group = new THREE.Group();
   const parts = {};
-  def.wires.forEach(([r1, c1, r2, c2, col, h]) => group.add(makeWire(hole(r1, c1), hole(r2, c2), col, h)));
+  def.wires.forEach(([r1, c1, r2, c2, col, h], i) => {
+    const w = makeWire(hole(r1, c1), hole(r2, c2), col, h);
+    if (def.wireRefs) { w.userData.ref = def.wireRefs[i]; parts[def.wireRefs[i]] = w; }
+    group.add(w);
+  });
   for (const p of def.parts) {
     let o;
     const v = values[p.ref] ?? p.value;
@@ -14,6 +18,8 @@ export function buildCircuit3D(def, values) {
     else if (p.type === 'C') o = makeElectrolytic(hole(...p.pins[0]), hole(...p.pins[1]), fmtC(v).replace(' ', ''));
     else if (p.type === 'LED') o = makeLED(hole(...p.pins[0]), hole(...p.pins[1]));
     else if (p.type === '555') o = makeDIP(p.col, 8, 'NE555');
+    o.userData.ref = p.ref;
+    if (p.type === 'LED' && values[p.ref + '.burned']) o.userData.setBurned(true);
     parts[p.ref] = o; group.add(o);
   }
   const batt = makeBattery(new THREE.Vector3(-44, 0, -6));
