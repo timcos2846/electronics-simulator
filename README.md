@@ -21,6 +21,9 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 site or from any subfolder, on any static host with HTTPS. Upload everything in `dist/`. Opening
 `index.html` straight from a disk does not work; it has to come from a web server.
 
+On Cloudflare Pages: import this repository, build command `npm run build`, output directory `dist`.
+Every push to the production branch then updates the site. `.nvmrc` sets the Node version for that build.
+
 There is no server part. Progress is saved in each visitor's own browser. The live AI tutor only exists
 inside Claude, so on a website visitors get the built-in hints instead.
 
