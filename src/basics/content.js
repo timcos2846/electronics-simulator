@@ -3,7 +3,7 @@
 // real part and its symbol look like -> try it live -> the key idea ->
 // where you will meet it -> check yourself -> use it on the bench.
 
-export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Tubes', 'Building circuits'];
+export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Moving parts', 'Tubes', 'Building circuits'];
 
 export const TOPICS = [
   // ---------------- Foundations ----------------
@@ -328,6 +328,36 @@ export const TOPICS = [
       { lv: 'apply', q: 'A chip on your board does nothing at all. First check…', opts: ['Its power and ground pins', 'Its color', 'Swap it at once'], a: 0, why: 'No power is the most common reason a chip does nothing. Measure V<sub>CC</sub> and ground at the pins.' },
     ],
     bench: { go: 'lesson', id: '555', label: 'Make a 555 blink' },
+  },
+
+  // ---------------- Moving parts ----------------
+  {
+    id: 'relay', group: 'Moving parts', title: 'Relay', unit: 'coil volts, contact amps',
+    tagline: 'A switch that a small current can flip for you.',
+    what: [
+      'A relay is a switch with no button. Instead of your finger, an <em>electromagnet</em> moves it: a coil of wire that is magnetic only while current flows through it.',
+      'Inside are four things. The <em>coil</em> makes the magnetism. The <em>armature</em> is a small iron arm that the coil pulls. A <em>spring</em> pulls the arm back when the coil is off. The <em>contacts</em> are the metal pads that touch or part as the arm moves. The click you hear is the arm landing.',
+      'So a relay sits in two circuits at once. The <b>coil circuit</b> is small, perhaps 5 V. The <b>contact circuit</b> can be large, perhaps a 120 V lamp. No wire joins the two. Only magnetism and the moving arm carry the message across. That separation is called <em>isolation</em>.',
+      'Most relays have three contact terminals. <b>COM</b> (common) is the arm. <b>NC</b> (<em>normally closed</em>) touches the arm while the coil is off. <b>NO</b> (<em>normally open</em>) touches it only while the coil is on. "Normally" always means "with no power in the coil".',
+    ],
+    steps: [
+      'The coil switch closes. Current flows through the coil and builds a magnetic field.',
+      'Once the field is strong enough to beat the spring, the arm snaps down.',
+      'COM leaves NC and touches NO. A lamp wired through COM and NO lights, using current from its own supply.',
+      'The coil switch opens and the field collapses. The spring pulls the arm back, and the lamp goes out.',
+    ],
+    analogy: 'Picture a light switch in a locked room, with a string tied to it that runs out under the door. You pull the string gently from outside, and the switch inside flips. You never touch the wiring in that room. The string is the coil\'s magnetic pull.',
+    figure: 'relay',
+    demo: { kind: 'relay' },
+    tryText: 'Close the coil switch and follow both circuits: blue for the coil, orange for the lamp. Then move the lamp to NC and try again. Last, close the switch and slowly lower the coil supply. Find where the arm lets go, and compare it with where it pulls in.',
+    key: { formula: 'Coil on: COM meets NO. Coil off: COM meets NC.', note: 'A relay has two separate ratings. The coil voltage (5 V, 12 V, 24 V) is what you feed it. The contact rating (such as 10 A at 125 V AC) is the most it may switch. Never mix them up: 120 V on a 5 V coil destroys it.' },
+    where: ['The click when a furnace, an air conditioner or a microwave oven starts.', 'Cars: a light-duty switch on the dashboard works a relay that carries the heavy current for the headlights or the horn.', 'Guitar amps that change channel from a footswitch, and hi-fi amps that connect the speakers a few seconds after switch-on.'],
+    check: [
+      { lv: 'understand', q: 'How does the coil circuit make the contacts move?', opts: ['Its current flows on into the contacts', 'Its magnetism pulls an iron arm', 'Its heat bends the metal'], a: 1, why: 'The coil becomes a magnet and pulls the armature. None of the coil\'s current ever reaches the contacts.' },
+      { lv: 'apply', q: 'A lamp must be dark until the coil is powered. Which two terminals do you use?', opts: ['COM and NC', 'NO and NC', 'COM and NO'], a: 2, why: 'NO is open with no power in the coil, so the lamp is dark. Powering the coil closes COM to NO.' },
+      { lv: 'understand', q: 'Why does a relay coil need a diode across it, like any other coil?', opts: ['To catch the voltage spike when the coil is switched off', 'To turn the lamp\'s AC into DC', 'To make the magnet stronger'], a: 0, why: 'You met this on the inductor page. A coil fights to keep its current going, and the flyback diode gives that current a safe path.' },
+    ],
+    bench: null,
   },
 
   // ---------------- Tubes ----------------

@@ -7,18 +7,19 @@ import { MORE } from './more.js';
 import { linkTerms, glossaryPopover, glossaryHTML } from './glossary.js';
 import { PRACTICE } from '../practice/index.js';
 import { mountPractice } from '../practice/view.js';
+import { mountBoard, boardCount, onBoard } from './board.js';
 import './basics.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const BASICS = {
-  id: 'basics', name: 'Meet the parts', groups: GROUPS, topics: TOPICS, more: MORE, figureHTML, makeDemo,
+  id: 'basics', name: 'Meet the parts', board: true, groups: GROUPS, topics: TOPICS, more: MORE, figureHTML, makeDemo,
   finish: { label: 'Finished the basics. Start lesson 1: Light an LED →', go: { go: 'lesson', id: 'led' } },
   tutor: 'Component basics page: the student is learning what a part or quantity is, not fixing a circuit. Explain plainly, with an everyday comparison when it helps. Answering their question directly is fine here.',
 };
 export const createBasics = (hooks) => createReader(BASICS, hooks);
 
-export function createReader({ id: trackId, name, groups, topics, more, figureHTML: figure, makeDemo: demoFor, finish, tutor }, { onMenu, onBench, ask }) {
+export function createReader({ id: trackId, name, groups, topics, more, figureHTML: figure, makeDemo: demoFor, finish, tutor, board: hasBoard }, { onMenu, onBench, ask }) {
   const KEY = `bench.${trackId}`;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage blocked */ } };
@@ -40,17 +41,30 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
   function renderNav() {
     list.innerHTML = groups.map((g) => `<h3>${g}</h3>` + topics.map((t, i) => [t, i]).filter(([t]) => t.group === g)
       .map(([t, i]) => `<button type="button" data-i="${i}" aria-current="${i === cur}">${prog[t.id] ? '<span class="bok" aria-label="done">✓</span>' : '<span class="bdot"></span>'}${esc(t.title)}</button>`).join('')).join('');
+    if (hasBoard) list.insertAdjacentHTML('afterbegin', `<button type="button" data-i="b" aria-current="${cur === 'b'}"><span class="bdot" style="border:0">▦</span>Your board<span class="pbcount">${boardCount(prog)}</span></button>`);
     list.insertAdjacentHTML('beforeend', `<h3>Reference</h3><button type="button" data-i="g" aria-current="${cur === 'g'}"><span class="bdot" style="border:0">≡</span>Glossary A–Z</button>`);
     const n = topics.filter((t) => prog[t.id]).length;
     root.querySelector('.bprog').textContent = `${n} of ${topics.length} checked off`;
   }
-  list.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) (b.dataset.i === 'g' ? openGlossary() : open(+b.dataset.i)); });
+  list.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) (b.dataset.i === 'g' ? openGlossary() : b.dataset.i === 'b' ? openBoard() : open(+b.dataset.i)); });
 
   function openGlossary() {
     cur = 'g'; cancelAnimationFrame(raf); gpop.close();
     main.innerHTML = `<p class="bgroup">Reference</p><h1>Glossary</h1><p class="btag">Every technical word used in these pages, in plain English. On any page, tap an underlined word to see its meaning.</p>${glossaryHTML()}`;
     renderNav(); main.scrollTop = 0;
     try { history.replaceState(null, '', `#${trackId}-glossary`); } catch { /* sandboxed */ }
+  }
+
+  const openTopic = (id) => open(topics.findIndex((t) => t.id === id));
+  function openBoard() {
+    cur = 'b'; cancelAnimationFrame(raf); gpop.close();
+    const next = topics.findIndex((t) => !prog[t.id]);
+    main.innerHTML = `<p class="bgroup">${esc(name)}</p><h1>Your board</h1><p class="btag">Every part you master goes on this board. Fill it, then switch it on.</p><section class="bsec bboard"></section><p class="muted">The lines show which part feeds which. A real board has more connections, such as the return path to the supply, a resistor into the transistor's base, and a diode across the relay's coil.</p>
+      <div class="bfoot"><button type="button" class="btn bnext">${next < 0 ? finish.label : `Continue: ${esc(topics[next].title)} →`}</button></div>`;
+    mountBoard(main.querySelector('.bboard'), { prog, openTopic });
+    main.querySelector('.bnext').addEventListener('click', () => { if (next < 0) { hide(); onBench(finish.go); } else open(next); });
+    renderNav(); main.scrollTop = 0; main.focus({ preventScroll: true });
+    try { history.replaceState(null, '', `#${trackId}-board`); } catch { /* sandboxed */ }
   }
 
   function open(i) {
@@ -72,6 +86,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       <section class="bkey"><h2>Key idea</h2><p class="bformula">${t.key.formula}</p><p>${t.key.note}</p></section>
       <section class="bsec"><h2>Where you'll meet it</h2><ul>${t.where.map((w) => `<li>${w}</li>`).join('')}</ul></section>
       <section class="bsec bquiz"><h2>Check yourself</h2>${q.map((c, k) => `<div class="bqq" data-k="${k}"><p>${k + 1}. ${c.q}</p><div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></div>`).join('')}</section>
+      <section class="bsec bboardsec" hidden><h2>Your board</h2><div class="bboard"></div></section>
       <section class="bsec bprac" hidden></section>
       <section class="bsec bask" hidden><h2>Ask the tutor</h2><form class="baskf"><input placeholder="Ask anything about ${esc(t.title.toLowerCase())}" aria-label="Ask the tutor"><button class="btn">Ask</button></form><p class="bans" aria-live="polite"></p></section>
       <div class="bfoot">
@@ -85,6 +100,13 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
     const tick = (ts) => { demo.frame(ts); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
 
+    // the board: on every part's page, and on the last page as the finish
+    let board = null;
+    if (hasBoard && (onBoard(t.id) || i === topics.length - 1)) {
+      main.querySelector('.bboardsec').hidden = false;
+      board = mountBoard(main.querySelector('.bboard'), { prog, openTopic, here: t.id });
+    }
+
     // quiz
     const right = new Set();
     main.querySelectorAll('.bqq').forEach((box) => box.addEventListener('click', (e) => {
@@ -93,7 +115,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       box.querySelectorAll('.opt').forEach((x) => x.classList.remove('right', 'wrong'));
       if (j === c.a) { b.classList.add('right'); fb.className = 'fb good'; fb.innerHTML = 'Right. ' + c.why; right.add(box.dataset.k); }
       else { b.classList.add('wrong'); fb.className = 'fb bad'; fb.textContent = 'Not quite. Have another look at the page, or try the demo, then pick again.'; }
-      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); }
+      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); board?.fill(t.id); }
     }));
     const practice = PRACTICE[trackId]?.[t.id];
     if (practice) {
@@ -126,6 +148,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
   function show(id) {
     root.hidden = false; document.body.classList.add('inbasics');
     if (id === 'glossary') return openGlossary();
+    if (id === 'board' && hasBoard) return openBoard();
     const i = Math.max(0, topics.findIndex((t) => t.id === id));
     open(id ? i : Math.max(0, topics.findIndex((t) => !prog[t.id])));
   }

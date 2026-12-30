@@ -357,6 +357,45 @@ export const MORE = {
     ] },
   ],
 
+  relay: [
+    { h: 'Driving the coil from a chip', p: [
+      'A common small relay has a 5 V coil with 70 Ω of resistance, so it draws 5 ÷ 70 = 0.071 A, or 71 mA. A chip pin can supply perhaps 20 mA. It cannot work the relay alone.',
+      'So a transistor goes in between. The pin turns on a BJT or MOSFET, the transistor switches the coil, and the coil moves the contacts. Each step controls something bigger than itself. The chip handles thousandths of a watt, the coil about a third of a watt, and the contacts more than a thousand watts.',
+      'Put the flyback diode right across the coil, with its band toward the + supply. A relay that works a few times and then stops for good often means the diode was forgotten and the transistor has died.',
+    ] },
+    { h: 'Pulling in and letting go', p: [
+      'You saw in the demo that the relay pulls in at one voltage and lets go at a much lower one. With the arm up, there is an air gap between it and the core, and magnetism is weak across a gap. Once the arm touches the core the gap is gone, so a far smaller current can hold it.',
+      'A typical 5 V relay is guaranteed to pull in by 3.75 V (75 %) and to let go by 0.5 V (10 %). In between, it stays wherever it already is. That is helpful, because a brief dip in the supply does not make it chatter.',
+    ] },
+    { h: 'Relay or transistor?', table: { head: ['', 'Relay', 'Transistor'], rows: [
+      ['How it switches', 'Metal contacts touch or part', 'A path opens in silicon, with nothing moving'],
+      ['Speed', 'About 5 to 10 thousandths of a second', 'Up to a million times faster, or more'],
+      ['Life', 'Wears out: perhaps 100,000 switchings at full load', 'No wear from switching'],
+      ['AC loads', 'Switches AC or DC, either way around', 'A single one is made for DC'],
+      ['Isolation', 'Built in', 'None, unless you add another part'],
+      ['In-between settings', 'None: on or off only', 'Can also amplify'],
+    ] }, p: ['Choose a transistor for speed, silence or dimming. Choose a relay to switch wall-powered things from a small circuit, or when the two circuits must stay apart.'] },
+    { h: 'Why the contacts have two ratings', p: [
+      'Look closely at a relay and you may read "10 A 125 V AC" and "10 A 30 V DC". Why so much less for DC?',
+      'As contacts part, the current tries to jump the tiny gap as an <em>arc</em>, a hot bright spark. Wall-power AC drops to zero 120 times a second, and that puts the arc out. DC never drops to zero, so at higher voltage the arc can keep burning and destroy the contacts.',
+      'Arcs also explain how relays fail. Contacts get pitted and stop making a good connection, or they melt together and stay closed even with the coil off.',
+    ] },
+    { h: 'Testing a relay with a meter', list: [
+      'Unplug everything and take the relay out of its circuit, or at least disconnect its wires.',
+      'Measure the coil in ohms. A 5 V relay reads tens of ohms, and 12 V or 24 V types read hundreds or more. OL means the coil wire is broken.',
+      'Check COM to NC: it should beep. Check COM to NO: it should read OL.',
+      'Power only the coil from a battery or bench supply of the right voltage. Listen for the click and check again. Now COM to NO beeps, and COM to NC reads OL.',
+    ] },
+    { h: 'Safety: the coil side is safe, the contact side may not be', p: [
+      'The coil may run on 5 V, but if the contacts switch wall power, their terminals and the solder joints under the board are live at 120 V. That is true even when the relay is off. On small relay boards that bare metal is a finger\'s width from the 5 V pins.',
+      'Learn with a battery and a low-voltage lamp on both sides. The relay behaves in the same way, and nothing can hurt you.',
+    ] },
+    { h: 'A little history', p: [
+      'Relays came from the telegraph in the 1830s and 1840s. A signal grew weak over miles of wire, but it could still work a small coil, and that coil switched a fresh battery onto the next stretch. The message was relayed, which is where the name comes from.',
+      'Telephone exchanges and some early computers were built from thousands of them. Then came the tube and the transistor, which do the same job with nothing moving.',
+    ] },
+  ],
+
   tube: [
     { h: 'Tube types', table: { head: ['Type', 'Elements', 'Examples', 'Job'], rows: [
       ['Diode (rectifier)', 'Cathode, plate', '5AR4/GZ34, 5Y3', 'AC to DC in the power supply'],

@@ -6,7 +6,7 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 
 | Menu | What is there |
 | --- | --- |
-| Learn, breadboard and ICs | Meet the parts (17 pages), How circuits work (26 circuits), LED, RC and 555 bench lessons |
+| Learn, breadboard and ICs | Meet the parts (18 pages), How circuits work (26 circuits), LED, RC and 555 bench lessons |
 | Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
 | Sandbox | A solderless breadboard, and a turret board for tube circuits |
 
@@ -32,10 +32,14 @@ The page opens on a menu: Learn or Sandbox, each with a breadboard/IC track and 
 
 `src/basics/`: the "Start here" entry on the Learn menu. One page per topic (voltage, current,
 E = I × R, series and parallel, power, AC and DC, resistor, capacitor, inductor, transformer, diode,
-LED, BJT, MOSFET, ICs, triode, and how a breadboard works). Each has the real part beside its symbol, an everyday picture, a live
+LED, BJT, MOSFET, ICs, relay, triode, and how a breadboard works). Each has the real part beside its symbol, an everyday picture, a live
 demo, the key formula, where it shows up, a short check and a practice set. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.
+
+`board.js` is "Your board" (`#basics-board`): a spot for each of the 11 parts, filled when that part's check is
+finished (the same `bench.basics` progress as the ticks). With every spot filled it can be switched on.
+A new part page needs an entry in `SPOTS` and `ART`. `relay.js` is the relay demo.
 
 ## How circuits work (the building blocks)
 
