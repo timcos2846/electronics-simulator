@@ -362,4 +362,33 @@ export const MORE = {
       'Work with one hand where you can, the other away from the chassis.',
     ] },
   ],
+  breadboard: [
+    { h: 'Words to know', table: { head: ['Word', 'Meaning'], rows: [
+      ['Breadboard', 'A plastic board with spring clips inside for building circuits without solder. The name comes from early hobbyists nailing parts to a wooden bread board.'],
+      ['Terminal strip', 'The middle area: one 5-hole clip per column on each side of the gap.'],
+      ['Power rail (bus)', 'A long clip down the edge, marked red + or blue −, used to carry supply and ground.'],
+      ['Jumper wire', 'A short wire that joins two clips, for example a column to a rail.'],
+      ['Node', 'Everything connected together with no part in between. One clip, plus anything wired to it, is one node.'],
+    ] } },
+    { h: 'Reading a hole\'s name', p: [
+      'Holes are named by row letter and column number, like a map grid: c7 is row c, column 7. Every hole with the same number <em>and</em> on the same side of the gap is the same node. So when a lesson says "put the LED in e10 and e12", you know its legs are in two different columns, which is what you want.',
+      'Kit manuals and schematics will not tell you which holes to use. Part of building is turning a schematic into a layout: give each junction on the schematic its own column, and use the rails for + and −.',
+    ] },
+    { h: 'Common breadboard mistakes', list: [
+      'Both legs of a part in the same column: the part is shorted out and does nothing.',
+      'A leg one hole off, in the next column: it looks right but is not connected.',
+      'A chip not straddling the gap: its facing pins are shorted together.',
+      'Rails not fed: the battery goes to the top rails but parts use the bottom rails. Add jumpers between them.',
+      'Split rails on a long board: the far half has no power until you bridge the break.',
+      'Worn clips on an old board: a leg wiggles loose. Push it into a fresh column.',
+    ] },
+    { h: 'How to check a connection', list: [
+      'Use the meter on DC volts with power on: both ends of a good connection read the same voltage.',
+      'Or, with power off, use the continuity (beep) setting: it beeps when two holes are joined.',
+      'Start at the + rail and follow the path part by part, just like the glowing path in the demo above.',
+    ] },
+    { h: 'Limits to know', p: [
+      'Breadboards are for low voltage and low current: batteries and 5 to 12 V supplies, up to about 1 A. Never plug wall power or tube-amp voltages into one. Clips add a little resistance and capacitance, so very fast or radio circuits can misbehave on a breadboard and are better soldered.',
+    ] },
+  ],
 };

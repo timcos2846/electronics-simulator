@@ -224,3 +224,43 @@ export function makeBattery(pos) {
   g.userData.plus = plus.position.clone(); g.userData.minus = minus.position.clone();
   return g;
 }
+
+// --- X-ray view -----------------------------------------------------------
+// The metal spring clips under the plastic: one 5-hole clip per column on each
+// side of the centre gap, and one long clip per power rail. The keys match
+// stripOf() in circuit/netlist.js, so a net can light up its clips.
+export function makeXray(board) {
+  const group = new THREE.Group(); group.visible = false;
+  const base = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: 0.85, roughness: 0.35, emissive: 0x222428 });
+  const hot = new THREE.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.4, roughness: 0.4, emissive: 0xffa000, emissiveIntensity: 0.9 });
+  const warm = new THREE.MeshStandardMaterial({ color: 0xffb347, metalness: 0.5, roughness: 0.4, emissive: 0x7a4a00, emissiveIntensity: 0.8 });
+  const clips = new Map();
+  const add = (key, x0, x1, z0, z1) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.35, z1 - z0), base);
+    m.position.set((x0 + x1) / 2, -0.55, (z0 + z1) / 2); group.add(m); clips.set(key, m);
+  };
+  for (let c = 1; c <= COLS; c++) {
+    const x = c - (COLS + 1) / 2;
+    add(`${c}L`, x - 0.28, x + 0.28, 1.5 - 0.42, 5.5 + 0.42);
+    add(`${c}U`, x - 0.28, x + 0.28, -5.5 - 0.42, -1.5 + 0.42);
+  }
+  const x0 = 3 - (COLS + 1) / 2 - 0.4, x1 = (COLS - 2) - (COLS + 1) / 2 + 0.4;
+  for (const [k, z] of Object.entries(RAIL_Z)) add(k, x0, x1, z - 0.3, z + 0.3);
+
+  const mats = [board.material].flat();
+  const saved = mats.map((m) => ({ t: m.transparent, o: m.opacity, d: m.depthWrite }));
+  return {
+    group,
+    get on() { return group.visible; },
+    set(on) {
+      group.visible = on;
+      mats.forEach((m, i) => { m.transparent = on || saved[i].t; m.opacity = on ? 0.28 : saved[i].o; m.depthWrite = on ? false : saved[i].d; m.needsUpdate = true; });
+      board.castShadow = !on; board.receiveShadow = !on;
+    },
+    // main: clip keys to glow bright; also: keys joined to them by wires or parts.
+    light(main = [], also = []) {
+      const a = new Set(main), b = new Set(also);
+      for (const [k, m] of clips) m.material = a.has(k) ? hot : b.has(k) ? warm : base;
+    },
+  };
+}
