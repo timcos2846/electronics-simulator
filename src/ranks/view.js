@@ -8,8 +8,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const mascot = (rank) => (rank === 'rookie' ? './mascot.svg' : `./mascot-${rank}.svg`);
 const bar = ([a, b], label) => `<div class="rkbar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${(a / b) * 100}%"></i></div>`;
 
-// card: a section on the menu. hero: the menu's mascot. go(where): opens a job. startTest(id): opens a trade test.
-export function createRanks({ card, hero, go, startTest, onMenu }) {
+// card: a section on the menu. hero: the menu's mascot. go(where): opens a job. startTest(id): opens a trade test. onSave(): opens the save page.
+export function createRanks({ card, hero, go, startTest, onMenu, onSave }) {
   creditOldLessons(read, write);
   const root = document.createElement('div');
   root.id = 'ranks'; root.hidden = true;
@@ -56,12 +56,13 @@ export function createRanks({ card, hero, go, startTest, onMenu }) {
     hero.src = mascot(s.rank.id);
     card.innerHTML = `<div class="rkline"><b>${s.name}</b><span>${s.level ? `${pct}% of this level` : 'All levels done'}</span></div>${bar(s.work, `${s.name} progress`)}
       <p>${esc(nextLine(s))}</p>
-      <div class="rkbtns">${s.testReady || s.next ? `<button type="button" class="btn" data-a="${s.testReady ? 'test' : 'next'}">${s.testReady ? 'Take the trade test' : 'Carry on'}</button>` : ''}<button type="button" class="btn ghost" data-a="all">See all ranks</button></div>`;
+      <div class="rkbtns">${s.testReady || s.next ? `<button type="button" class="btn" data-a="${s.testReady ? 'test' : 'next'}">${s.testReady ? 'Take the trade test' : 'Carry on'}</button>` : ''}<button type="button" class="btn ghost" data-a="all">See all ranks</button><button type="button" class="btn ghost" data-a="save">Save or load progress</button></div>`;
   }
   card.addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     const s = standing(read);
     if (a === 'all') return show();
+    if (a === 'save') return onSave();
     if (a === 'test') return startTest(s.level.test);
     open(s.next);
   });

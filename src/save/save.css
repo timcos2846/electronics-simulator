@@ -1,0 +1,9 @@
+#save{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:16px clamp(14px,4vw,40px) 48px}
+.svin{max-width:680px;margin:0 auto}
+.svin h1{outline:none;font-size:clamp(28px,5vw,42px);margin-top:14px}
+.svcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.svcard h2{margin:0;font-size:22px}.svcard p{margin:8px 0}
+.svcard textarea{width:100%;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#0f1916;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;resize:vertical;word-break:break-all}
+.svcard textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.svbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.svboard{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
