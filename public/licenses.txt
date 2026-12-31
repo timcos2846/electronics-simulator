@@ -1,4 +1,4 @@
-Electronics bench uses this open-source software.
+Spark Rookie uses this open-source software.
 
 ==== three ====
 
