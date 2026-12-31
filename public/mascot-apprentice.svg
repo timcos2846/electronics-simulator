@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" role="img" aria-label="The Spark Rookie as an Apprentice: a small glowing LED in a cap, safety goggles and a tool belt">
+<style>
+.lid{transform-origin:104px 119px;transform:scaleY(0);animation:blink 5s infinite}
+.wave{transform-origin:158px 158px;animation:wave 3.2s ease-in-out infinite}
+.spark{transform-origin:193px 78px;animation:spark 1.6s ease-in-out infinite}
+.glow{animation:glow 3.2s ease-in-out infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(7deg)}}
+@keyframes spark{0%,100%{transform:scale(1)}50%{transform:scale(.78) rotate(14deg)}}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lid,.wave,.spark,.glow{animation:none}}
+</style>
+<defs>
+<radialGradient id="g"><stop offset="0" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#ffd479"/><stop offset=".55" stop-color="#ffb03a"/><stop offset="1" stop-color="#ef8a1d"/></linearGradient>
+</defs>
+<circle class="glow" cx="104" cy="122" r="102" fill="url(#g)"/>
+<!-- legs: an LED's long lead is +, its short lead is - -->
+<g fill="none" stroke="#c9d3d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M84 194v38"/><path d="M124 194l14 18-12 20"/>
+<path d="M54 160q-24 10-18 32"/>
+</g>
+<path d="M66 246q0-14 18-14 8 0 8 14zM118 246q0-14 8-14 18 0 18 14z" fill="#d8453a"/>
+<circle cx="37" cy="195" r="10" fill="#2fa58a"/>
+<g class="wave"><path d="M154 160q24-8 30-42" fill="none" stroke="#c9d3d6" stroke-width="7" stroke-linecap="round"/><circle cx="185" cy="113" r="11" fill="#2fa58a"/>
+<path class="spark" d="M193 52l6 19 19 7-19 7-6 19-6-19-19-7 19-7z" fill="#fff1b8" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round"/></g>
+<!-- LED body -->
+<path d="M54 178V98a50 50 0 0 1 100 0v80z" fill="url(#b)"/>
+<rect x="44" y="174" width="120" height="22" rx="8" fill="#e07f18"/><rect x="44" y="174" width="120" height="8" rx="4" fill="#ffc765"/>
+<path d="M64 170v-26" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+<!-- tool belt -->
+<path d="M42 172h124v20H42z" fill="#7a4a22"/><path d="M42 172h124v5H42z" fill="#94602f"/>
+<rect x="93" y="169" width="24" height="26" rx="4" fill="#ffd23f"/><rect x="99" y="175" width="12" height="14" rx="2" fill="#7a4a22"/>
+<path d="M133 172v-20" stroke="#c9d3d6" stroke-width="5"/><rect x="127" y="150" width="12" height="24" rx="5" fill="#d8453a"/>
+<path d="M147 176v-19" stroke="#1c3a34" stroke-width="8" stroke-linecap="round"/>
+<path d="M122 178h36v22q0 8-8 8h-20q-8 0-8-8z" fill="#94602f" stroke="#5e3716" stroke-width="3"/><path d="M122 186h36" stroke="#5e3716" stroke-width="3"/>
+<!-- goggles and eyes -->
+<path d="M54 112h100v14H54z" fill="#1c3a34"/>
+<g fill="#f7fbf9" stroke="#1c3a34" stroke-width="6"><circle cx="82" cy="119" r="21"/><circle cx="126" cy="119" r="21"/></g>
+<g fill="#1a1208"><circle cx="86" cy="121" r="9.5"/><circle cx="124" cy="121" r="9.5"/></g>
+<g fill="#fff"><circle cx="89.500" cy="117" r="3.500"/><circle cx="127.500" cy="117" r="3.500"/></g>
+<g class="lid" fill="#ffb03a"><circle cx="82" cy="119" r="18"/><circle cx="126" cy="119" r="18"/></g>
+<path d="M88 150q16 17 32 0z" fill="#7a2412" stroke="#7a2412" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#ff7b4a" opacity=".6"><circle cx="69" cy="149" r="6"/><circle cx="139" cy="149" r="6"/></g>
+<!-- rookie cap -->
+<path d="M50 90q0-54 54-54t54 54z" fill="#2fa58a"/><path d="M104 36v-1" stroke="#1f7d68" stroke-width="10" stroke-linecap="round"/>
+<path d="M48 86q56-14 112 0 30 4 34 14-60-8-146-2z" fill="#1f7d68" stroke="#1f7d68" stroke-width="4" stroke-linejoin="round"/>
+<path d="M109 44L92 65h10l-4 16 18-22h-10z" fill="#ffd23f"/>
+</svg>

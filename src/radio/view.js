@@ -6,12 +6,12 @@ import { PARTS, STEPS, BLOCK_INFO, FIND, FIND_NOTE, TABLE, RESISTORS } from './s
 import { PRACTICE } from '../practice/index.js';
 import { mountPractice } from '../practice/view.js';
 import { linkTerms, glossaryPopover } from '../basics/glossary.js';
+import { read, write } from '../progress.js';
 import './radio.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'bench.radio';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage blocked */ } };
+const save = () => write(KEY);
 const pairKey = (a, b) => [a, b].sort().join('|');
 const MODE_LABEL = { ohm: 'Ω', acv: 'V AC', dcv: 'V DC' };
 
@@ -41,7 +41,7 @@ export function createRadio({ onMenu, ask }) {
   document.body.appendChild(root);
   const $ = (sel) => root.querySelector(sel);
   const stageEl = $('.rsvg'), card = $('.rcard'), banner = $('.rbanner');
-  const prog = load(); prog.done ||= {}; prog.practice ||= {}; prog.solved ||= 0;
+  const prog = read(KEY); prog.done ||= {}; prog.practice ||= {}; prog.solved ||= 0;
   const gpop = glossaryPopover(root.querySelector('.rpanel'), root);
 
   // ---------- state ----------
@@ -337,7 +337,7 @@ export function createRadio({ onMenu, ask }) {
 
   const practiceSolid = (st) => PRACTICE.radio[st.practice].every((x) => prog.practice[st.practice]?.[x.q]);
   function wireCard(st) {
-    if (st.practice) mountPractice(card.querySelector('.bprac'), PRACTICE.radio[st.practice], prog.practice[st.practice] ??= {}, () => { save(prog); checkDone(); }, (el) => linkTerms(el, 'radio'));
+    if (st.practice) mountPractice(card.querySelector('.bprac'), PRACTICE.radio[st.practice], prog.practice[st.practice] ??= {}, () => { save(); checkDone(); }, (el) => linkTerms(el, 'radio'));
     card.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act, b)));
     card.querySelectorAll('[data-blk]').forEach((b) => b.addEventListener('click', () => { S.selBlock = b.dataset.blk; S.visited.add(b.dataset.blk); applyRadioView(); renderInfo(); checkDone(); }));
     card.querySelectorAll('[data-path]').forEach((b) => b.addEventListener('click', () => { S.playing = b.dataset.path; S.played.add(b.dataset.path); applyRadioView(); renderAll(); checkDone(); }));
@@ -508,7 +508,7 @@ export function createRadio({ onMenu, ask }) {
     box.querySelector('[data-act2=diagnose]')?.addEventListener('click', () => {
       const v = box.querySelector('#rdiag').value, fb = box.querySelector('.diagfb'); if (!v) return;
       c.tries++;
-      if (v === c.fault.id) { c.solved = true; S.solved++; prog.solved = S.solved; save(prog); renderChallenge(); checkDone(); }
+      if (v === c.fault.id) { c.solved = true; S.solved++; prog.solved = S.solved; save(); renderChallenge(); checkDone(); }
       else { fb.className = 'fb bad diagfb'; fb.textContent = c.tries < 2 ? 'Not that one. What did your measurements actually show? Check the power path from the plug first, unplugged.' : 'Not that one either. Compare every reading with what a healthy radio gave you in the earlier steps.'; }
     });
   }
@@ -536,7 +536,7 @@ export function createRadio({ onMenu, ask }) {
     if (!ok) return;
     const nx = card.querySelector('.rnext');
     if (nx && !nx.classList.contains('ready')) { nx.classList.add('ready'); }
-    if (!prog.done[st.id]) { prog.done[st.id] = Date.now(); save(prog); renderNav(); }
+    if (!prog.done[st.id]) { prog.done[st.id] = Date.now(); save(); renderNav(); }
   }
 
   // ---------- tick: bulb glow, live readings, banner ----------
