@@ -6,7 +6,7 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 
 | Menu | What is there |
 | --- | --- |
-| Learn, breadboard and ICs | Meet the parts (18 pages), How circuits work (26 circuits), LED, RC and 555 bench lessons |
+| Learn, breadboard and ICs | Meet the parts (18 pages), How circuits work (33 pages), LED, RC and 555 bench lessons |
 | Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
 | Sandbox | Five starter projects, a solderless breadboard, and a turret board for tube circuits |
 
@@ -67,13 +67,16 @@ A new part page needs an entry in `SPOTS` and `ART`. `relay.js` is the relay dem
 
 ## How circuits work (the building blocks)
 
-`src/circuits/`: the track after "Meet the parts". 26 circuits in 8 groups, from one lamp loop to a
-whole phone: dividers and sensors, power supplies, switches, timers, amplifiers, logic, memory, ADC.
+`src/circuits/`: the track after "Meet the parts". 33 pages in 9 groups, from one lamp loop to a
+whole phone: dividers and sensors, power supplies, switches, timers, amplifiers, oscillators, logic, memory, ADC.
 Each page has the job it does, a schematic, a step-by-step walk through the circuit, a live demo, a
 deeper section, the key formula and a short check. The last page leads into the 555 lesson.
 
 - `content.js`: the text. `schematics.js`: SVG schematics (built on `../radio/draw.js`).
   `demos.js`: demos from textbook equations, not ngspice, so sliders respond instantly.
+- The seven oscillator pages are in `osc-content.js`, `osc-figures.js` and `osc-demos.js`. Their demos do run on
+  ngspice, with netlists from `src/sim/oscillators.js`. `npm run oscillators` runs the circuits across their slider
+  ranges, and every drawing with a mistake, and fails if one behaves wrongly. Run it after changing a netlist.
 - `src/basics/view.js` exports `createReader`, the page reader both tracks share.
 - `#circuits-<id>` or `?go=circuits&topic=<id>` opens a page.
 

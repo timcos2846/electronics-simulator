@@ -1,9 +1,11 @@
-// "How circuits work": the two dozen circuits that almost everything is built
+// "How circuits work": the circuits that almost everything is built
 // from. Each topic: what it is -> follow it through the circuit -> an everyday
 // picture -> live demo -> go deeper -> key idea -> where it shows up -> quiz.
 // `deep` sections use the same shape as basics/more.js.
 
-export const GROUPS = ['First circuits', 'AC to DC', 'Switching', 'Keeping time', 'Amplifying and comparing', 'Digital logic', 'Memory', 'Everything together'];
+import { OSCILLATORS } from './osc-content.js';
+
+export const GROUPS = ['First circuits', 'AC to DC', 'Switching', 'Keeping time', 'Amplifying and comparing', 'Oscillators', 'Digital logic', 'Memory', 'Everything together'];
 
 const page = (id, group, title, unit, tagline, rest) => ({ id, group, title, unit, tagline, figure: id, demo: id, ...rest });
 
@@ -532,6 +534,9 @@ export const TOPICS = [
       { lv: 'understand', q: 'What problem does hysteresis solve?', opts: ['Slow heating', 'Rapid on-off chatter near the set point', 'High power use'], a: 1, why: 'With two trip points, small noise can no longer flip the output back and forth.' },
     ],
   }),
+
+  // ---------------- Oscillators ----------------
+  ...OSCILLATORS,
 
   // ---------------- Digital logic ----------------
   page('inverter', 'Digital logic', 'The inverter (NOT gate)', '0 or 1', 'Two switches that always give the opposite.', {

@@ -3,6 +3,7 @@
 
 import { slider, range, decades, seg, bindSeg, readout, fit, plot, legend, fmt, INK, MUTE, LINE, ACC, GOOD, BAD, BLUE } from '../basics/demos.js';
 import { W, dot, T, R, L, D, SW, C, G, BAT, MOS, GATE, BOX, ARROW, ACS, svg, bridge, turnMOS } from './schematics.js';
+import { OSC_DEMOS } from './osc-demos.js';
 
 const V = (v, d = 3) => fmt(v, 'V', d), A = (i) => fmt(i, 'A'), O = (r) => fmt(r, 'Ω'), HZ = (f) => (f >= 1e9 ? `${+(f / 1e9).toPrecision(2)} GHz` : fmt(f, 'Hz'));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -517,4 +518,4 @@ const DEMOS = {
   },
 };
 
-export const makeDemo = (kind) => DEMOS[kind]();
+export const makeDemo = (kind) => (DEMOS[kind] || OSC_DEMOS[kind])();
