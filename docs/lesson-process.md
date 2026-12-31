@@ -84,7 +84,7 @@ all"), so tubes are required, and high-voltage safety comes before the rest of t
 | Rank | Proves | Practice it asks for |
 | --- | --- | --- |
 | Rookie | knows the parts and can explain them | `remember` and `understand` on "Meet the parts" |
-| Apprentice | can wire it and work out the numbers | `apply` on the same pages, the bench lessons, the starter projects, high-voltage safety |
+| Apprentice | can wire it and work out the numbers | `apply` on the same pages, the bench lessons, the starter projects, "Getting real" (all four levels), high-voltage safety |
 | Journeyman | can find what is wrong | `analyze` on the same pages, all of "How circuits work", the rest of the tube radio track |
 
 - The ladder is in `src/ranks/ladder.js`. A new page in an existing "How circuits work" group, or a new step in the

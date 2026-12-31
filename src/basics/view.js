@@ -77,7 +77,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       <p class="btag">${esc(t.tagline)}${t.unit ? ` <span class="bunit">Measured in ${esc(t.unit)}</span>` : ''}</p>
       <div class="bfigs">${figure(t.figure)}</div>
       <section class="bsec"><h2>What it is</h2>${t.what.map((p) => `<p>${p}</p>`).join('')}</section>
-      ${t.steps ? `<section class="bsec bsteps"><h2>Follow it through the circuit</h2><ol>${t.steps.map((x) => `<li>${x}</li>`).join('')}</ol></section>` : ''}
+      ${t.steps ? `<section class="bsec bsteps"><h2>${t.stepsTitle || 'Follow it through the circuit'}</h2><ol>${t.steps.map((x) => `<li>${x}</li>`).join('')}</ol></section>` : ''}
       <aside class="banalogy"><b>Picture it</b><p>${t.analogy}</p></aside>
       <section class="bsec bdemo"><h2>Try it</h2><p class="muted">${t.tryText}</p><div class="bdemoin">${d.html}</div></section>
       ${more[t.id] ? '<p class="bdeep">Go deeper</p>' : ''}
@@ -89,8 +89,9 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       <section class="bsec bprac" hidden></section>
       <section class="bsec bask" hidden><h2>Ask the tutor</h2><form class="baskf"><input placeholder="Ask anything about ${esc(t.title.toLowerCase())}" aria-label="Ask the tutor"><button class="btn">Ask</button></form><p class="bans" aria-live="polite"></p></section>
       <div class="bfoot">
+        ${t.finish && i < topics.length - 1 ? `<button type="button" class="btn bnext bfinish">${finish.label}</button>` : ''}
         ${i < topics.length - 1
-          ? `<button type="button" class="btn bnext" data-nav="1">Next: ${esc(topics[i + 1].title)} →</button>`
+          ? `<button type="button" class="btn ${t.finish ? 'ghost' : 'bnext'}" data-nav="1">Next: ${esc(topics[i + 1].title)} →</button>`
           : `<button type="button" class="btn bnext bfinish">${finish.label}</button>`}
         <button type="button" class="btn ghost" data-nav="-1" ${i === 0 ? 'hidden' : ''}>← Back: ${i > 0 ? esc(topics[i - 1].title) : ''}</button>
       </div>`;
@@ -99,9 +100,9 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
     const tick = (ts) => { demo.frame(ts); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
 
-    // the board: on every part's page, and on the last page as the finish
+    // the board: on every part's page, and on the page that finishes the parts
     let board = null;
-    if (hasBoard && (onBoard(t.id) || i === topics.length - 1)) {
+    if (hasBoard && (onBoard(t.id) || t.finish)) {
       main.querySelector('.bboardsec').hidden = false;
       board = mountBoard(main.querySelector('.bboard'), { prog, openTopic, here: t.id });
     }

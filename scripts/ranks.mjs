@@ -33,7 +33,8 @@ for (const [id, t] of Object.entries(TESTS)) {
   const faults = t.steps.filter((s) => s.kind === 'fault');
   if (faults.length && faults[0].faults.length <= faults.length) bad(`test ${id} has too few faults to draw from`);
 }
-if (String(QUIZ.pools.flat().sort()) !== String(PARTS.map((t) => t.id).sort())) bad('the Apprentice quiz does not draw from every parts page');
+const rookie = [...new Set(LEVELS.filter((l) => l.rank === 'rookie').flatMap((l) => jobsOf(l).map((j) => j.go.id)))]; // what comes before the test
+if (String(QUIZ.pools.flat().sort()) !== String(rookie.sort())) bad('the Apprentice quiz does not draw from exactly the pages of the Rookie rank');
 for (let i = 0; i < 500; i++) if (drawQuestions().some((q) => !q?.opts)) { bad('the Apprentice quiz drew a question without options'); break; }
 
 // A learner climbs. Do each level's work in turn, on a store shaped like the browser's.

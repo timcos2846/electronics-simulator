@@ -53,8 +53,9 @@ const radio = (ids) => ids.map((id) => ({ title: RADIO.find((s) => s.id === id).
   count: (read) => [read('bench.radio').done?.[id] ? 1 : 0, 1] }));
 
 // ---------- the ladder ----------
-// The 18 parts pages in three sets of six, in the order they are taught.
+// The parts pages in three sets of six, in the order they are taught.
 const SET = [['voltage', 'current', 'ohm', 'power', 'acdc', 'series'], ['resistor', 'capacitor', 'inductor', 'transformer', 'diode', 'led'], ['bjt', 'mosfet', 'ic', 'relay', 'tube', 'breadboard']];
+// "Getting real" belongs with the wiring, so its two pages come in the Apprentice rank, all four kinds of practice at once.
 const SAFETY = ['safety', 'find', 'liveoff', 'hotchassis', 'p-safety'];
 const KNOW = 'Read the page, pass its short check, and make Know it and Explain it solid.';
 const SUMS = 'Make Work it out solid on these pages.';
@@ -65,14 +66,15 @@ const cause = (n) => ({ title: 'Trace the cause', how: CAUSE, jobs: parts(SET[n]
 const know = (n) => ({ title: 'Meet the parts', how: KNOW, jobs: parts(SET[n], ['remember', 'understand'], true) });
 const wire = (...ids) => ({ title: 'Wire it by hand', how: 'Finish the starter project and its practice.', jobs: ids.map(project) });
 const bench = (...ids) => ({ title: 'At the bench', how: 'Do every step of the lesson, practice included.', jobs: ids.map(lesson) });
+const real = (id) => ({ title: 'Getting real', how: WHOLE, jobs: parts([id], ALL, true) });
 const blocks = (...groups) => ({ title: 'How circuits work', how: WHOLE, jobs: circuits(...groups) });
 
 export const LEVELS = [
   { rank: 'rookie', n: 1, about: 'Voltage, current and power', groups: [know(0)] },
   { rank: 'rookie', n: 2, about: 'Resistors to LEDs', groups: [know(1)] },
   { rank: 'rookie', n: 3, about: 'Transistors, chips and tubes', groups: [know(2)], test: 'apprentice' },
-  { rank: 'apprentice', n: 1, about: 'First circuits by hand', groups: [bench('led'), wire('first-led', 'two-leds'), sums(0)] },
-  { rank: 'apprentice', n: 2, about: 'Circuits that keep time', groups: [bench('rc', '555'), wire('fade-in', 'blinker'), sums(1)] },
+  { rank: 'apprentice', n: 1, about: 'First circuits by hand', groups: [bench('led'), wire('first-led', 'two-leds'), real('firstbench'), sums(0)] },
+  { rank: 'apprentice', n: 2, about: 'Circuits that keep time', groups: [bench('rc', '555'), wire('fade-in', 'blinker'), real('solder'), sums(1)] },
   { rank: 'apprentice', n: 3, about: 'High-voltage safety and tubes', groups: [
     { title: 'High-voltage safety, first', how: 'Finish these steps of the tube radio track before you go near a tube amp.', jobs: radio(SAFETY) },
     bench('tube'), wire('crossing'), sums(2)], test: 'journeyman' },

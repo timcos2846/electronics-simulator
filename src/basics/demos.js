@@ -6,6 +6,7 @@
 import { BANDS, resistorBody } from './figures.js';
 import { breadboardDemo } from './breadboard.js';
 import { relayDemo } from './relay.js';
+import { meterDemo, solderDemo } from './real.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
@@ -603,6 +604,8 @@ const DEMOS = {
   },
 
   relay: () => relayDemo(),
+  meter: () => meterDemo(),
+  solder: () => solderDemo(),
 
   tube() {
     // Koren 12AX7: mu 100, ex 1.4, kg1 1060, kp 600, kvb 300 (same as src/sim/models.js)
