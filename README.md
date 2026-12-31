@@ -1,4 +1,4 @@
-# Electronics simulator
+# Spark Rookie
 
 An electronics teacher in the browser, from tubes to silicon. It has reading tracks with live demos,
 3D bench lessons with hidden faults to find, free-build sandboxes, and practice questions. The
@@ -107,3 +107,10 @@ Lessons follow the revised Bloom's taxonomy. `docs/lesson-process.md` has the pr
 
 `src/practice/` holds the practice sets shown at the end of a page, one question at a time. A question
 counts as solid when it is right on the first try; missed ones come back. Progress is saved in the browser.
+
+## Name and mascot
+
+The app is called Spark Rookie (it was "Electronics bench"). The mascot is a small LED in a rookie cap and
+safety goggles. Its legs are an LED's leads. `public/mascot.svg` is the full figure on the start menu;
+`public/favicon.svg` is the face, used for the tab icon and the tutor. `apple-touch-icon.png` is made from it.
+Browser storage keys still start with `bench.`; renaming them would erase learners' saved progress.
