@@ -6,7 +6,7 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 
 | Menu | What is there |
 | --- | --- |
-| Learn, breadboard and ICs | Meet the parts (18 pages), How circuits work (33 pages), LED, RC and 555 bench lessons |
+| Learn, breadboard and ICs | Meet the parts (20 pages), How circuits work (33 pages), LED, RC and 555 bench lessons |
 | Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
 | Sandbox | Five starter projects, a solderless breadboard, and a turret board for tube circuits |
 
@@ -57,14 +57,15 @@ railroad crossing lights. `?go=projects`, or `#project-<id>` for one project.
 
 `src/basics/`: the "Start here" entry on the Learn menu. One page per topic (voltage, current,
 E = I × R, series and parallel, power, AC and DC, resistor, capacitor, inductor, transformer, diode,
-LED, BJT, MOSFET, ICs, relay, triode, and how a breadboard works). Each has the real part beside its symbol, an everyday picture, a live
-demo, the key formula, where it shows up, a short check and a practice set. The footer always leads to the next topic; the last page leads into lesson 1 (LED).
+LED, BJT, MOSFET, ICs, relay, triode, how a breadboard works, and the two "Getting real" pages: a first bench and soldering). Each has the real part beside its symbol, an everyday picture, a live
+demo, the key formula, where it shows up, a short check and a practice set. The footer always leads to the next topic; the breadboard page (`finish: true`) and the last page also lead into lesson 1 (LED).
 Text lives in `content.js`; demos in `demos.js` use the textbook equations (and the same Koren
 12AX7 model) so sliders respond instantly. `#basics-<id>` or `?go=basics&topic=<id>` opens a page.
 
 `board.js` is "Your board" (`#basics-board`): a spot for each of the 11 parts, filled when that part's check is
 finished (the same `bench.basics` progress as the ticks). With every spot filled it can be switched on.
-A new part page needs an entry in `SPOTS` and `ART`. `relay.js` is the relay demo.
+A new part page needs an entry in `SPOTS` and `ART`. `relay.js` is the relay demo. `real-content.js` and `real.js` are the text
+and the demos of "Getting real" (`?go=real`): a meter whose fuse can blow, and a solder joint to spoil and repair.
 
 ## How circuits work (the building blocks)
 

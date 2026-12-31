@@ -2,6 +2,8 @@
 // Each section: { h, p: [paragraphs], list: [items], table: { head, rows } }.
 // Aim: assume no prior knowledge, define every new word, show one worked example.
 
+import { REAL_MORE } from './real-content.js';
+
 export const MORE = {
   voltage: [
     { h: 'Words to know', table: { head: ['Word', 'Meaning'], rows: [
@@ -453,4 +455,5 @@ export const MORE = {
       'Breadboards are for low voltage and low current: batteries and 5 to 12 V supplies, up to about 1 A. Never plug wall power or tube-amp voltages into one. Clips add a little resistance and capacitance, so very fast or radio circuits can misbehave on a breadboard and are better soldered.',
     ] },
   ],
+  ...REAL_MORE,
 };

@@ -157,3 +157,16 @@ body.inbasics{overflow:hidden}
 .pbinfo{background:#0f1916;border-radius:8px;padding:10px 12px;min-height:4.6em}.pbinfo .good{color:var(--good)}.pbinfo .btn{display:block;margin-top:6px}
 .pbcount{margin-left:auto;color:var(--acc);font-size:13px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.rly .flow,.pb .drop .art{animation:none}.pb *{transition:none!important}}
+/* Getting real: the meter and the solder joint */
+.gr{background:#0f1916;border-radius:8px;padding:6px;margin:6px 0}
+.gr svg{display:block;width:100%;height:auto;max-height:340px}
+.gr text{font:13px Archivo,sans-serif;fill:var(--mute)}.gr .nm{font-weight:800;fill:var(--ink)}.gr .sm{font-size:11px}
+.gr path{stroke-linecap:round;stroke-linejoin:round}
+.gr .w{fill:none;stroke:#b9c0c4;stroke-width:3}.gr .n{fill:#b9c0c4}.gr .res{fill:#d9c39a;stroke:#a8916a}
+.gr .bat{fill:#2b2f2a;stroke:#6d7d76}.gr .bat2{fill:#c87533}.gr .bat.hot{fill:#8d2a20;stroke:#ff7b6b}
+.gr .led{fill:#5a2723;stroke:#ff7b6b;stroke-width:2}.gr .led.lit{fill:#ff5a4d}.gr .halo{fill:#ff5a4d;opacity:.25}
+.gr .mb{fill:#1c1f1b;stroke:#e0a526;stroke-width:3}.gr .lcd{fill:#a9b9a0}.gr .lcdt{font-size:19px;font-weight:700;fill:#1b2418}
+.gr .knob{fill:#3a3f3a}.gr .ptr{stroke:#fff;stroke-width:4}.gr .jk{fill:#0f1916;stroke:#9db3aa;stroke-width:2}
+.gr .rl,.gr .bl{fill:none;stroke-width:4;opacity:.9}.gr .rl{stroke:#e8483c}.gr .bl{stroke:#6f7a80}.gr .rld{fill:#ff6b5e;stroke:#fff}.gr .bld{fill:#2b2f33;stroke:#fff}
+.gr .pcb{fill:#1f5a41}.gr .cu{fill:#c87533}.gr .hole{fill:#0f1916}.gr .leg{fill:#e3e7ea}.gr .so{fill:#aebbc2;stroke:#dfe6ea;stroke-width:1.5}.gr .so.dull{fill:#757d81;stroke:#8f979b}
+.gr .burn{fill:#3b2a14}.gr .jw{fill:none;stroke:#3aa05a;stroke-width:5}.gr .tip{fill:#ffb347;stroke:#d5dadd;stroke-width:2}.gr .tip.black{fill:#1c1c1c;stroke:#6b6f73}

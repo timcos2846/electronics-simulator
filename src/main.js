@@ -1363,6 +1363,7 @@ $('menu').addEventListener('click', async (e) => {
   showMenu(false);
   if (go === 'radio') return radio.show(new URLSearchParams(location.search).get('step') || location.hash.match(/^#radio-([a-z0-9-]+)/)?.[1]);
   if (go === 'basics') return basics.show(new URLSearchParams(location.search).get('topic') || location.hash.match(/^#basics-([a-z0-9]+)/)?.[1]);
+  if (go === 'real') return basics.show('firstbench');
   if (go === 'circuits') return circuits.show(new URLSearchParams(location.search).get('topic') || location.hash.match(/^#circuits-([a-z0-9]+)/)?.[1]);
   const pid = location.hash.match(/^#project-([a-z0-9-]+)/)?.[1];
   const target = go === 'projects' ? 'sb' : go === 'sandbox-ic' ? 'sb' : go === 'sandbox-tube' ? 'tsb' : LESSONS.findIndex((l) => (l.bench === 'tube') === (go === 'learn-tube'));

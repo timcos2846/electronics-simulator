@@ -3,7 +3,9 @@
 // real part and its symbol look like -> try it live -> the key idea ->
 // where you will meet it -> check yourself -> use it on the bench.
 
-export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Moving parts', 'Tubes', 'Building circuits'];
+import { REAL_GROUP, REAL_TOPICS } from './real-content.js';
+
+export const GROUPS = ['Foundations', 'Passive parts', 'Semiconductors', 'Moving parts', 'Tubes', 'Building circuits', REAL_GROUP];
 
 export const TOPICS = [
   // ---------------- Foundations ----------------
@@ -384,7 +386,7 @@ export const TOPICS = [
   },
   // ---------------- Building circuits ----------------
   {
-    id: 'breadboard', group: 'Building circuits', title: 'How a breadboard works', unit: null,
+    id: 'breadboard', finish: true, group: 'Building circuits', title: 'How a breadboard works', unit: null,
     tagline: 'What is under the holes, and how the signal gets from one part to the next.',
     what: [
       'A breadboard lets you build a circuit without solder. Push a wire or a part\'s leg into a hole and a springy metal clip underneath grabs it. Anything else pushed into the <em>same clip</em> is now connected to it.',
@@ -412,4 +414,6 @@ export const TOPICS = [
     ],
     bench: { go: 'lesson', id: 'led', label: 'Light an LED on the breadboard' },
   },
+  // ---------------- Getting real ----------------
+  ...REAL_TOPICS,
 ];
