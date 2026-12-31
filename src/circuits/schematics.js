@@ -68,8 +68,8 @@ export function BOX(x, y, w, h, label, sub = '', cls = '') {
 }
 export const ARROW = (x1, y, x2, cls = '') => `<path class="w ${cls}" d="M${x1} ${y}H${x2}"/><path class="w fillw ${cls}" d="M${x2} ${y}l-8 -4v8z"/>`;
 const MOTOR = (x, y, cls = '') => `<circle class="w fillb ${cls}" cx="${x}" cy="${y}" r="18"/>` + T(x, y + 6, 'M', 'c2', 'middle', 17);
-const XTAL = (x, y) => `<path class="w pl" d="M${x - 9} ${y - 12}V${y + 12}M${x + 9} ${y - 12}V${y + 12}"/><rect class="w fillb" x="${x - 5}" y="${y - 14}" width="10" height="28"/>`;
-const RAIL = (x, y, s) => `<path class="w" d="M${x - 12} ${y}h24"/>` + T(x, y - 7, s, 'c1');
+export const XTAL = (x, y) => `<path class="w pl" d="M${x - 9} ${y - 12}V${y + 12}M${x + 9} ${y - 12}V${y + 12}"/><rect class="w fillb" x="${x - 5}" y="${y - 14}" width="10" height="28"/>`;
+export const RAIL = (x, y, s) => `<path class="w" d="M${x - 12} ${y}h24"/>` + T(x, y - 7, s, 'c1');
 
 export const svg = (h, body, label, w = 440) => `<svg viewBox="0 0 ${w} ${h}" class="ckt" role="img" aria-label="${label}">${body}</svg>`;
 
@@ -180,7 +180,8 @@ export function turnMOS(x, y, cls = '') {
   return `<path class="w ${cls}" d="M${x} ${y - 32}V${y - 18}M${x - 12} ${y - 18}H${x + 12}M${x - 32} ${y}H${x - 11}V${y - 12}M${x + 32} ${y}H${x + 11}V${y - 12}"/><path class="w pl ${cls}" d="M${x - 15} ${y - 12}H${x + 15}"/>`;
 }
 
-export function schematicHTML(key) {
-  const [drawing, caption] = FIG[key];
+// extra: figures kept in another file, by page (osc-figures.js imports from here, so it can't be imported here).
+export function schematicHTML(key, extra = {}) {
+  const [drawing, caption] = FIG[key] || extra[key];
   return `<figure class="bfig bwide"><div>${drawing}</div><figcaption>${caption}</figcaption></figure>`;
 }
