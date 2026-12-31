@@ -25,6 +25,7 @@ import { createProjects } from './projects/view.js';
 import { vitals } from './projects/engine.js';
 import { read, write } from './progress.js';
 import { createRanks } from './ranks/view.js';
+import { createSave } from './save/view.js';
 import { TESTS, QUIZ, drawQuestions } from './ranks/tests.js';
 import { TubeBoard, POINTS, pointLabel, typeName, R_VALUES as TR_VALUES, FILM_VALUES, ELYT_VALUES, WIRE_COLORS as TWIRE, tubeSandboxNetlist, tubeChecks, transferCurve, smallGain, EXAMPLES as TUBE_EXAMPLES } from './tubesandbox/model.js';
 import { buildTubeSandbox, buildItem as buildTubeItem, makeTurretMarkers } from './tubesandbox/scene.js';
@@ -135,7 +136,8 @@ for (const [key, b] of [['bench.sandbox', board], ['bench.tubesandbox', tboard]]
 const isTubeSb = () => S.li === 'tsb';
 const isSandbox = () => S.li === 'sb' || S.li === 'tsb';
 const B = () => (isTubeSb() ? tboard : board);
-const saveBoard = () => { if (projects.active) return projects.save(); try { localStorage.setItem(isTubeSb() ? 'bench.tubesandbox' : 'bench.sandbox', JSON.stringify(B().toJSON())); } catch { /* storage blocked */ } };
+const storeBoard = (tube) => { try { localStorage.setItem(tube ? 'bench.tubesandbox' : 'bench.sandbox', JSON.stringify((tube ? tboard : board).toJSON())); } catch { /* storage blocked */ } };
+const saveBoard = () => { if (projects.active) return projects.save(); storeBoard(isTubeSb()); };
 // Starter projects use the breadboard sandbox with a board of their own; the learner's
 // free board waits in `ownBoard` and comes back when they leave the project.
 let ownBoard = null;
@@ -1347,7 +1349,14 @@ async function openJob({ track, id }, toPractice) {
   if (track === 'radio') return radio.show(id);
   try { await engineP; loadLesson(track === 'project' ? 'sb' : LESSONS.findIndex((l) => l.id === id), track === 'project' ? id : null); } catch { /* status already shows the error */ }
 }
-const ranks = createRanks({ card: $('rankcard'), hero: $('heroimg'), go: openJob, onMenu: () => { for (const x of [basics, circuits, radio]) if (x.open) x.hide(); showMenu(true); },
+const save = createSave({
+  onMenu: () => showMenu(true),
+  boards: () => ({ ic: (ownBoard || board).items, tube: tboard.items }),
+  before: () => { if (projects.active) loadLesson('sb'); }, // an open project would write its old step back over the loaded one
+  setBoard: (which, items) => { const tube = which === 'tube'; (tube ? tboard : board).load(items); storeBoard(tube); },
+  after: () => { if (S.built) loadLesson(S.li); }, // also switches a tube amp off before its board changes hands
+});
+const ranks = createRanks({ onSave: () => save.show(), card: $('rankcard'), hero: $('heroimg'), go: openJob, onMenu: () => { for (const x of [basics, circuits, radio]) if (x.open) x.hide(); showMenu(true); },
   startTest: async (id) => { showMenu(false); try { await engineP; loadLesson(id); } catch { /* status already shows the error */ } } });
 $('menu').addEventListener('click', async (e) => {
   const go = e.target.closest('button[data-go]')?.dataset.go; if (!go) return;

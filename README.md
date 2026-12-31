@@ -24,7 +24,8 @@ site or from any subfolder, on any static host with HTTPS. Upload everything in 
 On Cloudflare Pages: import this repository, build command `npm run build`, output directory `dist`.
 Every push to the production branch then updates the site. `.nvmrc` sets the Node version for that build.
 
-There is no server part. Progress is saved in each visitor's own browser. The live AI tutor only exists
+There is no server part. Progress is saved in each visitor's own browser. The menu's
+"Save or load progress" page moves it to another device. The live AI tutor only exists
 inside Claude, so on a website visitors get the built-in hints instead.
 
 How playback works: each change re-solves a transient run (~50–150 ms), then the
@@ -107,6 +108,17 @@ Lessons follow the revised Bloom's taxonomy. `docs/lesson-process.md` has the pr
 
 `src/practice/` holds the practice sets shown at the end of a page, one question at a time. A question
 counts as solid when it is right on the first try; missed ones come back. Progress is saved in the browser.
+
+## Save or load progress
+
+`src/save/`: a learner copies a progress code (or saves it as a text file) and loads it on another device. No
+accounts and no server. Loading only adds, so two devices can be brought together in either order.
+
+- `code.js`: packs, checks and merges. Codes can come from anyone, so loading only looks up pages, questions and
+  parts the app knows. Answers in the learner's own words are left out.
+- Anything new that is saved under a `bench.` key has to be added to `pack` and `merge` by hand.
+- Codes already out there must keep loading. If the format changes, use `SPARK2` and keep reading `SPARK1`.
+- Run `npm run save` after changing it.
 
 ## Name and mascot
 

@@ -508,7 +508,7 @@ export function createRadio({ onMenu, ask }) {
     box.querySelector('[data-act2=diagnose]')?.addEventListener('click', () => {
       const v = box.querySelector('#rdiag').value, fb = box.querySelector('.diagfb'); if (!v) return;
       c.tries++;
-      if (v === c.fault.id) { c.solved = true; S.solved++; prog.solved = S.solved; save(); renderChallenge(); checkDone(); }
+      if (v === c.fault.id) { c.solved = true; S.solved = ++prog.solved; save(); renderChallenge(); checkDone(); }
       else { fb.className = 'fb bad diagfb'; fb.textContent = c.tries < 2 ? 'Not that one. What did your measurements actually show? Check the power path from the plug first, unplugged.' : 'Not that one either. Compare every reading with what a healthy radio gave you in the earlier steps.'; }
     });
   }
@@ -557,6 +557,7 @@ export function createRadio({ onMenu, ask }) {
 
   function show(id) {
     root.hidden = false; document.body.classList.add('inradio');
+    S.solved = prog.solved; // a loaded save may have added to it
     const i = STEPS.findIndex((s) => s.id === id);
     open(i >= 0 ? i : Math.max(0, STEPS.findIndex((s) => !prog.done[s.id])));
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
