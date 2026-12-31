@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "bloom": "node scripts/bloom.mjs",
-    "projects": "node scripts/projects.mjs"
+    "projects": "node scripts/projects.mjs",
+    "oscillators": "node scripts/oscillators.mjs"
   },
   "keywords": [],
   "author": "",
