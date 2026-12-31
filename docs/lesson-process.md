@@ -75,6 +75,25 @@ Practice sets live in `src/practice/`, one file per unit, built with `pick` and 
 The standing rules still hold: assume no prior knowledge, define each term at first use, American
 terms, one block at a time, safety first on anything above 30 V.
 
+## Ranks
+
+Learners move from Rookie to Apprentice to Journeyman, with three levels in each. Master is shown as coming later,
+because it needs evaluate and create. There is one rank for everything (Tim, 2026-12-31: "I want them to learn it
+all"), so tubes are required, and high-voltage safety comes before the rest of the tube work.
+
+| Rank | Proves | Practice it asks for |
+| --- | --- | --- |
+| Rookie | knows the parts and can explain them | `remember` and `understand` on "Meet the parts" |
+| Apprentice | can wire it and work out the numbers | `apply` on the same pages, the bench lessons, the starter projects, high-voltage safety |
+| Journeyman | can find what is wrong | `analyze` on the same pages, all of "How circuits work", the rest of the tube radio track |
+
+- The ladder is in `src/ranks/ladder.js`. A new page in an existing "How circuits work" group, or a new step in the
+  radio track, joins it by itself. Add a new parts page, circuits group, bench lesson or project by hand.
+- A rank ends with a trade test (`src/ranks/tests.js`): no hints, and a wrong answer ends the try. Retries are unlimited.
+- The rank never locks a lesson, and a level once earned is never taken away.
+- Practice is saved by the wording of the question. Rewording one asks learners to answer it again.
+- Run `npm run ranks`. It fails if anything in the app is missing from the ladder.
+
 ## The check
 
 `npm run bloom` prints units against levels. It fails on an untagged item or a new gap. Gaps from

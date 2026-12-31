@@ -130,10 +130,11 @@ body.meteroff #meter{display:none}#tabs{padding:8px 0 6px}#step{padding:12px}.pr
 <body>
 <div id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="menuin">
-    <div class="hero"><img src="./mascot.svg" width="132" height="156" alt="The Spark Rookie, a small glowing LED in a cap and safety goggles, waving">
+    <div class="hero"><img id="heroimg" src="./mascot.svg" width="132" height="156" alt="The Spark Rookie, a small glowing LED in a cap and safety goggles, waving">
       <div><h1 id="menuTitle">Spark Rookie</h1>
       <p>Learn electronics, from vacuum tubes to silicon.</p>
       <p class="muted">Everyone starts as a rookie. Choose what you want to do.</p></div></div>
+    <section id="rankcard" aria-label="Your rank"></section>
     <div class="menugrid">
       <section class="mcard"><h2>Learn</h2><p class="muted">Guided lessons: predict, try, measure, explain, then find a hidden fault.</p>
         <button class="btn" data-go="basics">Start here: meet the parts<small>Voltage, current, E = I × R, resistors, capacitors, inductors, transformers, diodes, transistors, chips, relays, tubes, and how a breadboard works inside</small></button>

@@ -23,6 +23,9 @@ import { createRadio } from './radio/view.js';
 import { ghostify } from './sandbox/editor3d.js';
 import { createProjects } from './projects/view.js';
 import { vitals } from './projects/engine.js';
+import { read, write } from './progress.js';
+import { createRanks } from './ranks/view.js';
+import { TESTS, QUIZ, drawQuestions } from './ranks/tests.js';
 import { TubeBoard, POINTS, pointLabel, typeName, R_VALUES as TR_VALUES, FILM_VALUES, ELYT_VALUES, WIRE_COLORS as TWIRE, tubeSandboxNetlist, tubeChecks, transferCurve, smallGain, EXAMPLES as TUBE_EXAMPLES } from './tubesandbox/model.js';
 import { buildTubeSandbox, buildItem as buildTubeItem, makeTurretMarkers } from './tubesandbox/scene.js';
 
@@ -94,12 +97,16 @@ const redProbe = makeProbe(0xd8352a), blackProbe = makeProbe(0x1a1a1a);
 scene.add(redProbe, blackProbe);
 
 // ---------- state ----------
+let testDone = {};
+const saveDone = () => { if (!S.lesson.test) write('bench.lessons.done'); };
 const S = {
   li: 0, si: 0, lesson: null, values: {}, faults: [], fault: null,
   built: null, labelEls: {}, result: null, node: null, stats: {}, clock0: 0, loop: null,
   red: null, black: ['top-', 2], moving: 'red', meterSwing: null,
   amp: { power: false, heat: 0, bnow: 0, discharging: false, played: false, pickup: 0.4, vol: 0.5, bypass: false },
-  done: {}, own: {}, tutorHist: [], measurements: [], stepState: {},
+  // Lesson steps are kept in this browser. A trade test starts fresh every time.
+  get done() { return this.lesson?.test ? testDone : read('bench.lessons.done'); },
+  own: {}, tutorHist: [], measurements: [], stepState: {},
   track: 'ic', tool: 'wire', pending: null, selected: null, checks: [], hover: null,
   opts: { R: 470, C: 10e-6, color: 'auto', TR: 100e3, film: 22e-9, elyt: 22e-6, tcolor: 'auto' },
 };
@@ -160,13 +167,15 @@ function loadLesson(i, project = null) {
   if (projects.active) { projects.close(); board.items = ownBoard.items; board.undoStack = ownBoard.undoStack; S.values = ownBoard.values; ownBoard = null; }
   const sb = i === 'sb' || i === 'tsb';
   const wasTube = S.bench === 'tube';
-  S.li = i; S.lesson = i === 'tsb' ? TUBE_SANDBOX : sb ? SANDBOX : LESSONS[i]; S.si = 0; S.faults = []; S.fault = null;
+  S.li = i; S.lesson = i === 'tsb' ? TUBE_SANDBOX : sb ? SANDBOX : TESTS[i] || LESSONS[i]; S.si = 0; S.faults = []; S.fault = null;
   S.values = i === 'tsb' ? { bplus: 300, vol: 1 } : sb ? { vcc: 9, ...burnedFlags() } : defaults(S.lesson); S.stepState = {};
   if (project) {
     ownBoard = { items: board.items, undoStack: board.undoStack, values: S.values };
     S.values = { vcc: 9 }; S.tool = 'wire'; projects.open(project);
   } else projects.drawList();
   document.body.classList.toggle('building', !!project);
+  testDone = {}; S.failed = false; S.quiz = null; S.usedFaults = [];
+  $('tutor').hidden = !!S.lesson.test;
   if (sb && !TOOLS[i === 'tsb' ? 'tube' : 'ic'].includes(S.tool)) S.tool = 'wire';
   if (!sb) S.track = S.lesson.bench === 'tube' ? 'tube' : 'ic';
   S.bench = S.lesson.bench || 'breadboard';
@@ -179,7 +188,7 @@ function loadLesson(i, project = null) {
   $('xray').hidden = S.bench !== 'breadboard'; if (S.bench !== 'breadboard') xray.set(false);
   $('amp').hidden = S.bench !== 'tube';
   $('hint0').textContent = S.bench === 'tube' ? 'Drag to orbit, pinch or scroll to zoom. Tap a brass turret to put the red meter probe there.' : 'Drag to orbit, pinch or scroll to zoom. Tap any hole to put the red meter probe there.';
-  $('lessonUI').hidden = sb; $('knobsWrap').hidden = sb; $('showvRow').hidden = sb; $('sandboxUI').hidden = !sb;
+  $('lessonUI').hidden = sb; $('knobsWrap').hidden = sb; $('showvRow').hidden = sb || !!S.lesson.test; $('sandboxUI').hidden = !sb;
   if (sb) $('hint0').textContent = `Drag to orbit, pinch or scroll to zoom. Pick a tool, then tap ${i === 'tsb' ? 'turrets' : 'holes on the board'} to place parts.`;
   if (project) $('hint0').textContent = 'Drag to orbit, pinch or scroll to zoom.';
   S.pending = null; S.selected = null; setGhost(null); for (const m of [markers, tmarkers]) { m.anchor(null); m.hover(null); }
@@ -262,6 +271,7 @@ async function solve() {
         S.built.parts[d.ref].userData.setBurned(true);
         flash(`Pop! About ${S.stats.ledPeak_mA.toFixed(0)} mA went through the LED and burned it out. A 5 mm LED is rated for about 20 mA. Pick a bigger resistor, then replace the LED.`, 'bad');
         renderKnobs();
+        if (L.test) failTest('The LED burned out.');
         return solve();
       }
     }
@@ -474,7 +484,7 @@ function updateHalos() {
   }
   if (!st || isSandbox()) return;
   let spots = [];
-  if (st.kind === 'measure') {
+  if (st.kind === 'measure' && !S.lesson.test) {
     const at = S.lesson.circuit.labels[st.want.label];
     if (!(S.red && nodeOf(S.red) === nodeOf(at)) && !S.done[`${S.lesson.id}:${S.si}`]) spots = [at];
   } else if (st.kind === 'fault' && S.bench === 'tube' && !S.red) {
@@ -635,13 +645,14 @@ const KIND_LABEL = { choice: 'Predict', goal: 'Try it', measure: 'Measure', numb
 function renderTabs() {
   const home = '<button class="home" data-i="menu">☰ Menu</button>';
   if (isSandbox()) { $('tabs').innerHTML = home + `<button role="tab" aria-selected="true" data-i="${S.li}">Sandbox: ${isTubeSb() ? 'tubes' : projects.active ? 'starter project' : 'breadboard and ICs'}</button>`; return; }
+  if (S.lesson.test) { $('tabs').innerHTML = home + `<button role="tab" aria-selected="true" data-i="test">Trade test: ${esc(S.lesson.title)}</button>`; return; }
   const mine = LESSONS.map((l, i) => [l, i]).filter(([l]) => (l.bench === 'tube' ? 'tube' : 'ic') === S.track);
   $('tabs').innerHTML = home + mine.map(([l, i], k) => `<button role="tab" aria-selected="${i === S.li}" data-i="${i}">${k + 1}. ${esc(l.title)}</button>`).join('');
 }
 $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.i === 'menu') return showMenu(true);
-  if (projects.active) return;
+  if (projects.active || b.dataset.i === 'test') return;
   loadLesson(['sb', 'tsb'].includes(b.dataset.i) ? b.dataset.i : +b.dataset.i);
 });
 
@@ -667,7 +678,7 @@ $('knobs').addEventListener('change', (e) => {
   S.values[ref] = +e.target.value;
   const part = S.built.parts[S.bench === 'tube' ? { rk1: 'Rk1' }[ref] : ref];
   if (part?.userData.setOhms) part.userData.setOhms(S.values[ref]);
-  if (part?.userData.setLabel) part.userData.setLabel(LESSONS[S.li].knob2.fmt(S.values[ref]).replace(' ', ''));
+  if (part?.userData.setLabel) part.userData.setLabel(S.lesson.knob2.fmt(S.values[ref]).replace(' ', ''));
   solve();
 });
 $('knobs').addEventListener('click', (e) => {
@@ -683,23 +694,27 @@ function flash(msg, kind = '') { const f = $('flash'); f.textContent = msg; f.cl
 
 function renderStep() {
   const L = S.lesson, st = L.steps[S.si], key = `${L.id}:${S.si}`;
+  $('pills').hidden = !!L.test;
   S.tutorHist = []; $('tutorOut').textContent = ''; S.hintN = 0;
   $('pills').innerHTML = L.steps.map((s, i) => `<button class="${i === S.si ? 'on' : ''} ${S.done[`${L.id}:${i}`] ? 'done' : ''}" data-step="${i}" aria-label="Step ${i + 1}: ${esc(s.title)}">${S.done[`${L.id}:${i}`] ? '✓ ' : ''}${esc(s.title)}</button>`).join('');
-  const intro = S.si === 0 && L.intro ? `<div class="intro"><b>In this lesson</b><p>${esc(L.intro)}</p><p class="muted">${L.steps.length} short steps: ${L.steps.map((x) => esc(x.title)).join(', ')}. Each step tells you what to do in the orange box. Tap Next when you are ready to move on.</p></div>` : '';
+  const intro = S.si === 0 && L.intro ? `<div class="intro"><b>${L.test ? 'Your trade test' : 'In this lesson'}</b><p>${esc(L.intro)}</p><p class="muted"${L.test ? ' hidden' : ''}>${L.steps.length} short steps: ${L.steps.map((x) => esc(x.title)).join(', ')}. Each step tells you what to do in the orange box. Tap Next when you are ready to move on.</p></div>` : '';
   let body = `${intro}<p class="stepno">Step ${S.si + 1} of ${L.steps.length}</p><h3>${esc(st.title)}</h3><p>${esc(st.text)}</p><p class="todo"><b>Do this:</b> ${esc(todoFor(st))}</p>`;
   if (st.kind === 'choice') body += `<div class="opts">${st.options.map((o, i) => `<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
   if (st.kind === 'number') body += `<form id="numf" class="numrow"><input id="num" inputmode="decimal" autocomplete="off" aria-label="Your answer"><span>${esc(st.unit)}</span><button class="btn">Check</button></form>`;
   if (st.kind === 'fault') body += `<p class="muted">Suspects:</p><div class="opts">${st.suspects.map((o) => `<button class="opt" data-s="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   if (st.kind === 'explain') body += `<form id="ownf"><textarea id="own" rows="4" aria-label="Your explanation" placeholder="Because…"></textarea><button class="btn">Compare my answer</button></form><div id="points"></div>`;
+  if (st.kind === 'quiz') body += '<div id="quiz"></div>';
   if (st.kind === 'practice') body += '<section class="bprac" id="benchPractice"></section>';
-  body += `<p id="fb" class="fb"></p><div class="nav"><button id="prev" class="btn ghost" ${S.si === 0 ? 'disabled' : ''}>Back</button><button id="next" class="btn ${S.done[key] ? 'ready' : 'ghost'}">${S.si === L.steps.length - 1 ? (nextInTrack() >= 0 ? 'Next lesson' : 'Back to menu') : 'Next'}</button></div>`;
+  body += `<p id="fb" class="fb"></p><div class="nav"><button id="prev" class="btn ghost" ${L.test ? 'hidden' : ''} ${S.si === 0 ? 'disabled' : ''}>Back</button><button id="next" class="btn ${S.done[key] ? 'ready' : 'ghost'}" ${L.test ? 'disabled' : ''}>${S.si === L.steps.length - 1 ? (L.test ? 'Finish the test' : nextInTrack() >= 0 ? 'Next lesson' : 'Back to menu') : 'Next'}</button></div>`;
   $('step').innerHTML = body;
   if (st.kind === 'practice') mountBenchPractice(L.id, key);
+  if (st.kind === 'quiz') renderQuiz();
   if (st.kind === 'explain' && S.own[key]) { $('own').value = S.own[key]; if (S.done[key]) showPoints(st); }
   // entering / leaving fault mode
   const wantFault = st.kind === 'fault';
   if (wantFault && !S.fault) {
-    const f = st.faults[Math.floor(Math.random() * st.faults.length)];
+    const pool = st.faults.filter((x) => !S.usedFaults.includes(x.id)), f = pool[Math.floor(Math.random() * pool.length)];
+    if (L.test) S.usedFaults.push(f.id); // the next job in the test gets a different fault
     S.fault = f; S.faults = [f.apply];
     if (st.setValues) Object.assign(S.values, st.setValues);
     S.measurements = []; rebuild3D(); placeProbes(); renderKnobs(); solve();
@@ -707,7 +722,7 @@ function renderStep() {
     S.fault = null; S.faults = []; S.values = { ...defaults(L), ...pickKnobs() }; rebuild3D(); placeProbes(); renderKnobs(); solve();
   }
   // Live labels would give away measuring and fault-finding answers.
-  labels.domElement.classList.toggle('hide', wantFault || st.kind === 'measure' || !$('showv').checked || !renderer.isWebGLRenderer);
+  labels.domElement.classList.toggle('hide', !!L.test || wantFault || st.kind === 'measure' || !$('showv').checked || !renderer.isWebGLRenderer);
   if (st.kind === 'goal') evaluateGoal();
   if (st.kind === 'measure') S.meterSwing = null;
   document.body.classList.toggle('meteroff', !['measure', 'fault'].includes(st.kind) && !(S.bench === 'tube' && st.title === 'Work safely'));
@@ -718,6 +733,7 @@ function todoFor(st) {
   const tube = S.bench === 'tube', spot = tube ? 'a brass turret on the chassis' : 'a hole on the board';
   return {
     choice: 'Tap the answer you think is right. You will see why straight away. Then tap Next.',
+    quiz: 'Pick the answer you think is right. Your first answer counts.',
     goal: 'Change the parts in the Parts bin below until the message under this box turns green. Then tap Next.',
     measure: `Tap ${spot} to put the red probe there and read the meter. When the reading is right, the message turns green.`,
     number: 'Work it out, type your answer in the box and tap Check.',
@@ -735,17 +751,17 @@ function scorePoints(st) {
   markDone(n === st.points.length ? 'You covered it all. That is a full explanation.' : !n ? 'Saved. Now tick the points your answer made.' : `${n} of ${st.points.length} ticked. Add what is missing to your answer, in your own words.`);
 }
 // Practice at the end of a bench lesson. Progress is kept in this browser, by lesson.
-const benchSolid = (() => { try { return JSON.parse(localStorage.getItem('bench.lessons.practice') || '{}'); } catch { return {}; } })();
+const benchSolid = read('bench.lessons.practice');
 function mountBenchPractice(id, key) {
   const qs = PRACTICE.bench[id], done = benchSolid[id] ??= {};
   const mark = () => {
     if (!qs.every((q) => done[q.q])) return;
-    S.done[key] = true;
+    if (!S.done[key]) { S.done[key] = true; saveDone(); }
     $('pills').children[S.si]?.classList.add('done');
     $('next').classList.replace('ghost', 'ready');
   };
   mountPractice($('benchPractice'), qs, done, () => {
-    try { localStorage.setItem('bench.lessons.practice', JSON.stringify(benchSolid)); } catch { /* storage blocked */ }
+    write('bench.lessons.practice');
     mark();
   });
   mark();
@@ -760,17 +776,49 @@ function pickKnobs() { const v = {}; for (const k of [S.lesson.knob, S.lesson.kn
 
 function markDone(msg, good = true) {
   const key = `${S.lesson.id}:${S.si}`;
-  if (good) S.done[key] = true;
+  if (S.failed) return;
+  if (good && !S.done[key]) { S.done[key] = true; saveDone(); }
   const fb = $('fb'); if (fb) { fb.textContent = msg; fb.className = 'fb ' + (good ? 'good' : 'bad'); }
   $('pills').children[S.si]?.classList.toggle('done', !!S.done[key]);
   updateHalos();
   const nx = $('next');
+  if (nx && S.lesson.test) nx.disabled = !S.done[key];
   if (nx && S.done[key] && !nx.classList.contains('ready')) {
     nx.classList.add('ready'); nx.classList.remove('ghost');
     if (matchMedia('(max-width:820px)').matches) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
+// ---------- trade tests ----------
+function failTest(why) {
+  if (S.failed) return;
+  S.failed = true;
+  $('step').innerHTML = `<h3>Not this time</h3><p>${esc(why)}</p><p>Every tradesperson has jobs like this one. Go back over it if you want to, then start again. You will get a fresh draw of ${S.lesson.test === 'apprentice' ? 'questions' : 'faults'}.</p><div class="nav"><button type="button" class="btn ghost" data-t="ranks">Back to your rank</button><button type="button" class="btn" data-t="again">Start again</button></div>`;
+  $('step').querySelector('[data-t=again]').focus({ preventScroll: true });
+  $('aside').scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderQuiz() {
+  const Q = S.quiz ??= { qs: drawQuestions(), i: 0, right: 0 }, q = Q.qs[Q.i], box = $('quiz');
+  const order = q.opts.map((_, i) => i).sort(() => Math.random() - 0.5);
+  box.innerHTML = `<p class="stepno">Question ${Q.i + 1} of ${Q.qs.length}</p><p class="prq">${esc(q.q)}</p><div class="opts">${order.map((i) => `<button type="button" class="opt" data-q="${i}">${esc(q.opts[i])}</button>`).join('')}</div><p class="fb" aria-live="polite"></p><button type="button" class="btn" data-qn hidden>Next question →</button>`;
+}
+function answerQuiz(b) {
+  const Q = S.quiz, q = Q.qs[Q.i], box = $('quiz'), ok = b.dataset.q === '0';
+  if (ok) Q.right++;
+  b.classList.add(ok ? 'right' : 'wrong'); box.querySelector('[data-q="0"]').classList.add('right');
+  box.querySelectorAll('.opt').forEach((x) => { x.disabled = true; });
+  const fb = box.querySelector('.fb'); fb.className = `fb ${ok ? 'good' : 'bad'}`; fb.textContent = `${ok ? 'Right.' : 'Not quite.'} ${q.why}`;
+  if (Q.i < Q.qs.length - 1) { box.querySelector('[data-qn]').hidden = false; return; }
+  if (Q.right >= QUIZ.pass) markDone(`${Q.right} of ${Q.qs.length} right. Now show it at the bench.`);
+  else { const n = box.querySelector('[data-qn]'); n.textContent = 'See your result'; n.hidden = false; }
+}
+function nextQuiz() {
+  const Q = S.quiz;
+  if (Q.i === Q.qs.length - 1) return failTest(`You got ${Q.right} of ${Q.qs.length} right, and you need ${QUIZ.pass}.`);
+  Q.i++; renderQuiz(); $('quiz').querySelector('.opt').focus({ preventScroll: true });
+}
+
 function evaluateGoal() {
+  if (S.failed) return;
   const st = S.lesson.steps[S.si];
   if (st?.kind !== 'goal' || !S.result) return;
   const r = st.check(S.stats, S);
@@ -780,6 +828,21 @@ function evaluateGoal() {
 $('step').addEventListener('click', (e) => {
   const L = S.lesson, st = L.steps[S.si];
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t === 'again') return loadLesson(S.li);
+  if (b.dataset.t === 'ranks') { showMenu(true); return ranks.show(); }
+  if (b.dataset.q !== undefined) return answerQuiz(b);
+  if (b.dataset.qn !== undefined) return nextQuiz();
+  if (b.id === 'next' && L.test) {
+    if (!S.done[`${L.id}:${S.si}`]) return;
+    if (S.si === L.steps.length - 1) { const id = L.test; showMenu(true); return ranks.pass(id); }
+    S.si++;
+    if (L.steps[S.si].kind === 'fault') { // the next broken one arrives on the bench, unplugged and discharged
+      S.fault = null; S.faults = []; S.values = defaults(L);
+      if (S.bench === 'tube') { audio.stop(); $('play').textContent = 'Play guitar'; setPower(false); S.amp.heat = 0; S.amp.bnow = 0; }
+    }
+    renderStep(); $('aside').scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   if (b.id === 'next') {
     if (S.si < L.steps.length - 1) { S.si++; renderStep(); }
     else if (nextInTrack() >= 0) loadLesson(nextInTrack());
@@ -792,12 +855,13 @@ $('step').addEventListener('click', (e) => {
     const ok = +b.dataset.o === st.answer;
     b.classList.add(ok ? 'right' : 'wrong');
     markDone((ok ? 'Yes. ' : 'Not quite. ') + st.explain, ok);
-    if (!ok) S.done[`${L.id}:${S.si}`] = true; // a prediction counts once made
+    if (!ok) { S.done[`${L.id}:${S.si}`] = true; saveDone(); } // a prediction counts once made
   }
   if (b.dataset.s !== undefined) {
     const ok = b.dataset.s === S.fault.part;
     b.classList.add(ok ? 'right' : 'wrong');
     if (ok) markDone(`Found it after ${S.measurements.length} measurement${S.measurements.length === 1 ? '' : 's'}. ${S.fault.explain}`);
+    else if (L.test) failTest(`You picked ${b.dataset.s}, but the fault was somewhere else. ${S.fault.explain}`);
     else markDone(`Not that one. Measure around it: does it behave like a healthy ${b.dataset.s} would?`, false);
   }
 });
@@ -825,7 +889,7 @@ $('step').addEventListener('submit', (e) => {
 
 function checkMeasure(v) {
   const st = S.lesson.steps[S.si];
-  if (st?.kind !== 'measure' || S.done[`${S.lesson.id}:${S.si}`] || v === null) return;
+  if (S.failed || st?.kind !== 'measure' || S.done[`${S.lesson.id}:${S.si}`] || v === null) return;
   const want = st.want, target = S.node(...S.lesson.circuit.labels[want.label]);
   if (nodeOf(S.red) !== target || nodeOf(S.black) !== '0') return;
   if (want.min !== undefined && v >= want.min && v <= want.max) markDone(`You read ${v.toFixed(2)} V. ${st.explain}`);
@@ -1260,8 +1324,9 @@ window.__bench = { probe: (...at) => { S.red = at; S.meterSwing = null; placePro
 
 // ---------- boot ----------
 function showMenu(on) {
+  if (on) ranks.drawCard();
   $('menu').hidden = !on;
-  if (on) $('menu').querySelector('button[data-go]').focus();
+  if (on) $('rankcard').querySelector('button').focus();
 }
 let engineP = null;
 const trackHooks = {
@@ -1274,6 +1339,16 @@ const trackHooks = {
 };
 const basics = createBasics(trackHooks), circuits = createCircuits(trackHooks);
 const radio = createRadio({ onMenu: () => showMenu(true), ask: { available: tutorAvailable, ask: askTutor } });
+// Open one job from the rank page, whichever track it is in.
+async function openJob({ track, id }, toPractice) {
+  showMenu(false);
+  if (track === 'basics') return basics.show(id, toPractice);
+  if (track === 'circuits') return circuits.show(id, toPractice);
+  if (track === 'radio') return radio.show(id);
+  try { await engineP; loadLesson(track === 'project' ? 'sb' : LESSONS.findIndex((l) => l.id === id), track === 'project' ? id : null); } catch { /* status already shows the error */ }
+}
+const ranks = createRanks({ card: $('rankcard'), hero: $('heroimg'), go: openJob, onMenu: () => { for (const x of [basics, circuits, radio]) if (x.open) x.hide(); showMenu(true); },
+  startTest: async (id) => { showMenu(false); try { await engineP; loadLesson(id); } catch { /* status already shows the error */ } } });
 $('menu').addEventListener('click', async (e) => {
   const go = e.target.closest('button[data-go]')?.dataset.go; if (!go) return;
   showMenu(false);
@@ -1293,7 +1368,8 @@ $('menu').addEventListener('click', async (e) => {
   $('status').textContent = 'Loading the circuit solver (about 2.5 MB)…';
   engineP = startEngine();
   const want = new URLSearchParams(location.search).get('go') || (location.hash.startsWith('#basics') ? 'basics' : location.hash.startsWith('#circuits') ? 'circuits' : location.hash.startsWith('#radio') ? 'radio' : location.hash.startsWith('#project') ? 'projects' : null);
-  if (want) $('menu').querySelector(`[data-go="${want}"]`)?.click();
+  if (location.hash === '#ranks') { showMenu(true); ranks.show(); }
+  else if (want) $('menu').querySelector(`[data-go="${want}"]`)?.click();
   else showMenu(true);
   try {
     await engineP;

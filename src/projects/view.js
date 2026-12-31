@@ -3,6 +3,7 @@ import './projects.css';
 import { PROJECTS, faultBoard, repairBase } from './content.js';
 import { PRACTICE } from '../practice/index.js';
 import { mountPractice, checkNumber } from '../practice/view.js';
+import { read, write } from '../progress.js';
 import { boardFor, checkBuild, intact, survey, targets, toItem, todo } from './engine.js';
 
 const BUILD = ['place', 'change', 'remove'];
@@ -12,12 +13,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 // hooks: board (the sandbox Board), values(), edited(), marks(), start(id), leave(keep), probe(at), flash(msg, kind)
 export function createProjects({ list, card, hooks }) {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* storage blocked */ }
+  const saved = read(KEY);
   let P = null, si = 0, me = null, order = null, swing = null, replayed = false, ended = false;
   const save = () => {
     if (P) { me.step = si; me.items = hooks.board.items; }
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* storage blocked */ }
+    write(KEY);
   };
   const step = () => P?.steps[si];
   const $ = (s) => card.querySelector(s);
@@ -173,7 +173,7 @@ export function createProjects({ list, card, hooks }) {
     card.innerHTML = `<div class="pjtop"><span>Project ${i + 1}: ${esc(P.title)}</span></div><h3>✓ Project finished</h3>
       <p>${next ? `Next is ${esc(next.title)}. ${esc(next.about)}` : 'That was the last one. You can wire, test and repair a circuit by hand now. The board is yours.'}</p>
       <div class="pjend">${next ? '<button type="button" class="btn" data-a="nextp">Next project</button>' : ''}<button type="button" class="btn ghost" data-a="keep">Keep this circuit and build on it</button><button type="button" class="btn ghost" data-a="leave">Back to my own board</button></div>`;
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* storage blocked */ }
+    write(KEY);
   }
 
   card.addEventListener('click', (e) => {

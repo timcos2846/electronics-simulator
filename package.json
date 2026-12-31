@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "bloom": "node scripts/bloom.mjs",
+    "ranks": "node scripts/ranks.mjs",
     "projects": "node scripts/projects.mjs",
     "oscillators": "node scripts/oscillators.mjs"
   },

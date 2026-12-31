@@ -8,6 +8,7 @@ import { linkTerms, glossaryPopover, glossaryHTML } from './glossary.js';
 import { PRACTICE } from '../practice/index.js';
 import { mountPractice } from '../practice/view.js';
 import { mountBoard, boardCount, onBoard } from './board.js';
+import { read, write } from '../progress.js';
 import './basics.css';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,18 +22,16 @@ export const createBasics = (hooks) => createReader(BASICS, hooks);
 
 export function createReader({ id: trackId, name, groups, topics, more, figureHTML: figure, makeDemo: demoFor, finish, tutor, board: hasBoard }, { onMenu, onBench, ask }) {
   const KEY = `bench.${trackId}`;
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-  const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage blocked */ } };
   // Practice questions answered right on the first try, by page.
-  const solid = (() => { try { return JSON.parse(localStorage.getItem(`${KEY}.practice`) || '{}'); } catch { return {}; } })();
-  const saveSolid = () => { try { localStorage.setItem(`${KEY}.practice`, JSON.stringify(solid)); } catch { /* storage blocked */ } };
+  const solid = read(`${KEY}.practice`);
+  const saveSolid = () => write(`${KEY}.practice`);
   const root = document.createElement('div');
   root.id = trackId; root.className = 'breader'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', name);
   root.innerHTML = `<nav class="bnav" aria-label="Topics"><button type="button" class="bmenu">☰ Menu</button><h2>${name}</h2><p class="bprog"></p><div class="blist"></div></nav><main class="bmain" tabindex="-1"></main>`;
   document.body.appendChild(root);
   const list = root.querySelector('.blist'), main = root.querySelector('.bmain');
-  const prog = load();
+  const prog = read(KEY);
   let cur = 0, demo = null, raf = 0, hist = [];
 
   const gpop = glossaryPopover(main, root);
@@ -115,7 +114,7 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
       box.querySelectorAll('.opt').forEach((x) => x.classList.remove('right', 'wrong'));
       if (j === c.a) { b.classList.add('right'); fb.className = 'fb good'; fb.innerHTML = 'Right. ' + c.why; right.add(box.dataset.k); }
       else { b.classList.add('wrong'); fb.className = 'fb bad'; fb.textContent = 'Not quite. Have another look at the page, or try the demo, then pick again.'; }
-      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); save(prog); renderNav(); board?.fill(t.id); }
+      if (right.size === q.length && !prog[t.id]) { prog[t.id] = Date.now(); write(KEY); renderNav(); board?.fill(t.id); }
     }));
     const practice = PRACTICE[trackId]?.[t.id];
     if (practice) {
@@ -145,12 +144,14 @@ export function createReader({ id: trackId, name, groups, topics, more, figureHT
     try { history.replaceState(null, '', `#${trackId}-${t.id}`); } catch { /* sandboxed */ }
   }
 
-  function show(id) {
+  // toPractice: jump past the page to its practice, for a learner who has already read it.
+  function show(id, toPractice) {
     root.hidden = false; document.body.classList.add('inbasics');
     if (id === 'glossary') return openGlossary();
     if (id === 'board' && hasBoard) return openBoard();
     const i = Math.max(0, topics.findIndex((t) => t.id === id));
     open(id ? i : Math.max(0, topics.findIndex((t) => !prog[t.id])));
+    if (toPractice) main.querySelector('.bprac').scrollIntoView({ block: 'start' });
   }
   function hide() {
     root.hidden = true; document.body.classList.remove('inbasics'); cancelAnimationFrame(raf);
