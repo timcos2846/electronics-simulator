@@ -5,6 +5,8 @@
 // Circuits are described as parts placed in breadboard holes; the netlist is
 // generated from that wiring, so faults are real changes to the circuit.
 
+import { unplugged } from './netlist.js';
+
 const R = 0xd8352a, K = 0x222222, Y = 0xe8b923, O = 0xe87a23;
 const fmtR = (r) => (r >= 1e6 ? r / 1e6 + ' MΩ' : r >= 1e3 ? +(r / 1e3).toFixed(1) + ' kΩ' : r + ' Ω');
 const fmtC = (c) => +(c * 1e6).toFixed(2) + ' µF';
@@ -62,7 +64,55 @@ const blinkCircuit = {
   labels: { supply: ['top+', 10], capacitor: ['j', 28], output: ['d', 22] },
 };
 
+// Shared by both semiconductor lessons: what a real meter would put on a cut-off point.
+const METER = 10e6;
+
+const diodeCircuit = {
+  title: 'Diode protecting an LED circuit',
+  battery: battery(),
+  wires: [['top+', 10, 'j', 10, R], ['j', 22, 'top-', 22, K]],
+  parts: [
+    { ref: 'D1', type: 'DIODE', pins: [['i', 10], ['i', 15]] },
+    { ref: 'R1', type: 'R', value: 470, pins: [['h', 15], ['h', 21]] },
+    { ref: 'D2', type: 'LED', pins: [['g', 21], ['g', 22]] },
+  ],
+  labels: { supply: ['top+', 6], 'after D1': ['g', 15], 'LED +': ['f', 21] },
+  labelAt: { 'after D1': ['d', 14], 'LED +': ['b', 21] }, // where the tags float, clear of the parts
+};
+
+// Q1 sits flat face toward the learner: emitter 19, base 20, collector 21.
+const switchCircuit = {
+  title: 'Transistor switch',
+  battery: battery(),
+  wires: [
+    ['top+', 29, 'j', 29, R],   // 0 feed for R1 and the LED
+    ['j', 19, 'top-', 19, K],   // 1 emitter to ground
+    ['top+', 14, 'j', 14, Y],   // 2 control wire, on
+    ['top-', 14, 'j', 14, Y],   // 3 control wire, off
+  ],
+  wireWhen: { 2: ['ctl', 1], 3: ['ctl', 0] },
+  parts: [
+    { ref: 'R1', type: 'R', value: 470, pins: [['h', 29], ['h', 23]] },
+    { ref: 'D1', type: 'LED', pins: [['i', 23], ['i', 21]] },
+    { ref: 'Q1', type: 'NPN', pins: [['g', 19], ['g', 20], ['g', 21]] },
+    { ref: 'R2', type: 'R', value: 10e3, pins: [['i', 14], ['i', 20]] },
+  ],
+  labels: { control: ['g', 14], base: ['f', 20], collector: ['f', 21] },
+  labelAt: { control: ['e', 13], base: ['b', 19], collector: ['e', 26] },
+};
+
+// A lesson's circuit as sandbox items. Wires that are unplugged at these settings are left out.
+export function boardItems(c, values = { ctl: 1 }) {
+  const out = unplugged(c, values);
+  return [
+    ...c.wires.flatMap((w, i) => (out.has(i) ? [] : [{ ref: 'W' + (i + 1), type: 'wire', pins: [[w[0], w[1]], [w[2], w[3]]], color: w[4] }])),
+    ...c.parts.map((p) => ({ ...p })),
+  ];
+}
+
 // ---------- stats the checks use ----------
+const endV = (r, n) => (n === '0' ? 0 : r.v[n]?.at(-1) ?? 0);
+
 function ledStats(r, node, def, values) {
   // LED current = voltage across its series resistor / that resistor's value.
   const d = def.parts.find((p) => p.type === 'LED');
@@ -212,6 +262,132 @@ export const LESSONS = [
           { id: 'vcc', apply: { kind: 'wire', wire: 0 }, part: 'pin 8 power wire', explain: 'The power wire to pin 8 was broken, so the chip had no supply even though the rail read 9 V.' },
         ],
         suspects: ['Ra', 'Rb', 'C1', 'reset wire', 'pin 8 power wire', 'LED ground wire', 'LED'] },
+    ],
+  },
+  {
+    id: 'diode',
+    title: 'Diodes and polarity',
+    intro: 'Some parts care which way around they go. That is called polarity. A diode is the plainest example: a one-way valve for current. You will turn one around, clip the battery on backward and see how one cheap diode saves a circuit, then find out what is wrong with a board someone else built.',
+    circuit: diodeCircuit,
+    frame: [-15, 25], // columns to show, so small marks such as the band can be seen
+    leak: METER,
+    defaults: { vcc: 9, R1: 470, 'D1.rev': 0 },
+    analysis: () => ({ step: 1e-4, tstop: 2e-3 }),
+    loop: false,
+    knob: { ref: 'D1.rev', label: 'Diode D1', options: [0, 1], fmt: (v) => (v ? 'Band to battery' : 'Band to R1'), redraw: true, secret: true },
+    knob2: { ref: 'vcc', label: '9 V battery', options: [9, -9], fmt: (v) => (v > 0 ? 'On correctly' : 'On backward'), redraw: true },
+    scope: null,
+    stats: (r, node, def, values) => ({ ...ledStats(r, node, def, values), led_mA: Math.max(0, endV(r, node('h', 15)) - endV(r, node('h', 21))) / (r.actual?.R1 ?? 470) * 1000, afterD1_V: endV(r, node('h', 15)) }),
+    steps: [
+      { kind: 'choice', lv: 'understand', title: 'Predict',
+        text: 'Find D1, the black part with a silver band. It is a diode. Current can go in at the plain end, the anode, and out at the band, the cathode. Right now the band points toward R1 and the LED is lit. What happens if you turn D1 around?',
+        options: ['The LED gets brighter', 'The LED goes dark', 'Nothing changes'], answer: 1,
+        explain: 'It goes dark. Current would have to enter at the band, and a diode blocks that way. This circuit has only one path, so when D1 stops the current, it stops everywhere. A resistor would work either way around. A diode does not.' },
+      { kind: 'goal', lv: 'apply', title: 'Try it',
+        todo: 'In the Parts bin below: turn D1 around and look at the LED, then turn it back. Next clip the battery on backward and read the message here. Then clip it on correctly again.',
+        text: 'Test D1 both ways, then make the classic mistake: a battery clipped on backward. D1 is there to protect everything after it.',
+        check: (s, S) => {
+          const seen = S.stepState.diode ??= {}, rev = !!S.values['D1.rev'], back = S.values.vcc < 0;
+          if (rev && !back) seen.blocked = true;
+          if (!rev && back) seen.saved = true;
+          const now = back ? (rev ? `Both are backward, so D1 lets the wrong polarity through: ${s.afterD1_V.toFixed(1)} V after D1. A chip there could be destroyed.` : 'The battery is backward, but D1 blocks it. The circuit after D1 gets almost 0 V, not −9 V. The LED is dark and nothing is harmed.')
+            : rev ? 'D1 is in backwards. It blocks, and the LED is dark.' : `The LED is lit, with ${s.led_mA.toFixed(1)} mA.`;
+          if (seen.blocked && seen.saved && !rev && !back) return { ok: true, msg: `${now} You have seen D1 pass current one way, and block it the other way.` };
+          const left = !seen.blocked ? 'Next: with the battery on correctly, turn D1 around.' : !seen.saved ? 'Next: with the band toward R1, clip the battery on backward.' : 'Next: put both back the right way.';
+          return { ok: false, msg: `${now} ${left}` };
+        } },
+      { kind: 'measure', lv: 'apply', title: 'Measure', reset: true,
+        text: 'D1 is the right way around again. Put the red probe just after D1, in column 15. The battery gives 9 V. How much gets through?',
+        want: { label: 'after D1', min: 8.1, max: 8.6 },
+        explain: 'The other 0.7 V is across D1. A silicon diode takes about 0.7 V for itself whenever it conducts. That is its forward voltage, and it is the small price of the protection.' },
+      { kind: 'number', lv: 'apply', title: 'Work it out',
+        text: 'Two parts now take a fixed share of the 9 V: the diode 0.7 V and the LED 2 V. R1, 470 Ω, gets what is left. How many milliamps flow?',
+        answer: 13.4, tol: 0.03, unit: 'mA',
+        explain: '9 − 0.7 − 2 = 6.3 V across R1, and 6.3 V ÷ 470 Ω = 0.0134 A = 13.4 mA. Without D1 it would be 14.9 mA, so you can hardly see the difference.' },
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'Guitar pedals often have a diode like D1 right after the battery. In your own words, how does it protect the pedal, and what does the pedal give up for it?',
+        points: ['With the battery on correctly, current enters D1 at the anode, so it conducts and the pedal runs.', 'With the battery backward, D1 blocks, so no current is pushed the wrong way through the other parts.', 'The price is about 0.7 V, so the pedal gets a little less than the battery gives.'] },
+      { kind: 'fault', lv: 'analyze', title: 'Fix it',
+        text: 'Someone else built this one, and something is wrong, even if the LED lights. On a healthy board you read 9 V at the + rail, 8.3 V after D1 (column 15), about 2 V at the LED\'s + leg (column 21) and 0 V in column 22. Look closely at the parts first, then measure.',
+        setValues: { vcc: 9, 'D1.rev': 0 },
+        nudge: 'Not that one. Look at which way the parts point, then compare each reading with the healthy ones. Where is the first one that differs?',
+        faults: [
+          { id: 'flip', apply: { ref: 'D1', kind: 'flip' }, part: 'D1, in backwards', explain: 'D1 was in backwards, with its band toward the battery. 9 V arrived at column 10, but column 15 read almost 0 V. A diode that has burned open gives the same readings, so always check the band before you blame the part.' },
+          { id: 'short', apply: { ref: 'D1', kind: 'short' }, part: 'D1, shorted', explain: 'D1 was shorted. The LED lit, but column 15 read the full 9 V, so the usual 0.7 V drop was missing. A shorted diode passes current both ways. The next backward battery would have reached the whole circuit.' },
+          { id: 'r', apply: { ref: 'R1', kind: 'open' }, part: 'R1', explain: 'R1 was broken open. Nearly the full 9 V reached column 15 and none of it reached column 21. With no current, D1 dropped only about 0.2 V, less than its usual 0.7 V.' },
+          { id: 'led', apply: { ref: 'D2', kind: 'open' }, part: 'LED', explain: 'The LED was dead. Columns 15 and 21 both read about 8.7 V, because no current flowed and R1 dropped nothing. Column 22 read 0 V, so the black wire was good.' },
+          { id: 'w1', apply: { kind: 'wire', wire: 1 }, part: 'black wire', explain: 'The black wire was broken. With no way back to the battery, no current flowed, and even column 22 was not at 0 V. That is what clears the LED.' },
+        ],
+        suspects: ['D1, in backwards', 'D1, shorted', 'R1', 'LED', 'red wire', 'black wire'] },
+    ],
+  },
+  {
+    id: 'transistor',
+    title: 'Transistor as a switch',
+    intro: 'A chip or a sensor can often push only a trickle of current. A transistor lets that trickle switch something much bigger. You will switch an LED with a thin control current, choose the base resistor, see what happens without one, and repair a switch that has stopped working.',
+    circuit: switchCircuit,
+    frame: [9, 33],
+    leak: METER,
+    defaults: { vcc: 9, R1: 470, R2: 470e3, ctl: 1 },
+    analysis: () => ({ step: 1e-4, tstop: 2e-3 }),
+    loop: false,
+    knob: { ref: 'R2', label: 'Base resistor R2', options: [0, 1e3, 4.7e3, 10e3, 47e3, 100e3, 470e3, 1e6], fmt: (v) => (v ? fmtR(v) : 'None (plain wire)'), redraw: true },
+    knob2: { ref: 'ctl', label: 'Control wire', options: [1, 0], fmt: (v) => (v ? 'To the + rail (on)' : 'To the − rail (off)'), redraw: true, live: true },
+    scope: null,
+    stats: (r, node, def, values) => {
+      const b = endV(r, node('g', 20));
+      return { ...ledStats(r, node, def, values), led_mA: Math.max(0, endV(r, node('h', 29)) - endV(r, node('h', 23))) / (r.actual?.R1 ?? 470) * 1000,
+        base_mA: Math.max(0, endV(r, node('g', 14)) - b) / Math.max(values.R2, 0.01) * 1000, base_V: b, collector_V: endV(r, node('g', 21)) };
+    },
+    // No base resistor: the base takes all the current the battery can give, and the transistor is gone.
+    wreck: (s, v) => (v.R2 === 0 && v.ctl ? { ref: 'Q1', msg: 'Pop! With no base resistor, nothing limited the current into the base, and Q1 burned out in an instant. The base is a diode inside, so like an LED it always needs a resistor in series. Choose one, then replace the transistor.' } : null),
+    steps: [
+      { kind: 'choice', lv: 'understand', title: 'Predict',
+        text: 'Q1 is a transistor. It has three legs: emitter, base and collector. The LED\'s current can only get back to the battery in at the collector and out at the emitter. The yellow control wire reaches the base through R2, and R2 lets through less than 1 mA. A bright LED needs about 15 mA. With a 10 kΩ R2, what does the LED do when the control wire goes to the + rail?',
+        options: ['It stays dark, because 1 mA is too little', 'It lights fully', 'It glows faintly, with 1 mA'], answer: 1,
+        explain: 'It lights fully. The control current does not go through the LED. It only tells Q1 to turn on the other path, from collector to emitter, and the LED\'s 15 mA comes straight from the battery through there.' },
+      { kind: 'goal', lv: 'apply', title: 'Try it',
+        todo: 'In the Parts bin below, change R2 until the collector is below 0.3 V with no more than 1 mA into the base. Also move the control wire to the − rail once to see the LED go out, then back to +.',
+        text: 'The LED is dim because R2 lets too little current into the base, so Q1 is only partly on. A switch should be fully on or fully off. Fully on, called saturated, leaves almost no voltage between collector and emitter. Get there with a small base current.',
+        check: (s, S) => {
+          const seen = S.stepState.transistor ??= {};
+          if (S.values['Q1.burned']) return { ok: false, msg: 'Q1 is burned out. Choose a base resistor, then replace the transistor.' };
+          if (!S.values.ctl) { seen.off = true; return { ok: false, msg: 'Control at 0 V: no base current, so Q1 is off and the LED is dark. Move the control wire back to +.' }; }
+          const now = `Base current ${s.base_mA < 0.1 ? s.base_mA.toFixed(3) : s.base_mA.toFixed(2)} mA switches ${s.led_mA.toFixed(1)} mA through the LED. Collector at ${s.collector_V.toFixed(2)} V.`;
+          if (s.collector_V >= 0.3) return { ok: false, msg: `${now} Q1 is only partly on. It needs more base current.` };
+          if (s.base_mA > 1) return { ok: false, msg: `${now} Fully on, but the base takes more than it needs. Use a bigger R2.` };
+          return seen.off ? { ok: true, msg: `${now} A small current controls a big one.` } : { ok: false, msg: `${now} Fully on. Now move the control wire to the − rail and back.` };
+        } },
+      { kind: 'measure', lv: 'apply', title: 'Measure the base', reset: true, setValues: { R2: 10e3 },
+        text: 'R2 is now 10 kΩ and the control wire is on the + rail, at 9 V. Put the red probe on Q1\'s base, in column 20.',
+        want: { label: 'base', min: 0.6, max: 0.85 },
+        explain: 'Inside Q1, base to emitter is a silicon diode, so it holds the base near 0.7 V. R2 takes the other 8.3 V. That is why the base can never sit at 9 V in a healthy circuit.' },
+      { kind: 'measure', lv: 'apply', title: 'Measure the collector', reset: true, setValues: { R2: 10e3 },
+        text: 'The LED is lit. Now put the red probe on the collector, in column 21, where the LED\'s − leg joins Q1.',
+        want: { label: 'collector', min: 0, max: 0.3 },
+        explain: 'Almost 0 V. Fully on, Q1 acts like a closed switch between the LED and the − rail. When it is off, no current flows and the collector floats up, to about 7.5 V here.' },
+      { kind: 'number', lv: 'apply', title: 'Work it out',
+        text: 'The control wire is at 9 V and the base sits at 0.7 V. R2 is 10 kΩ. How many milliamps flow into the base?',
+        answer: 0.83, tol: 0.03, unit: 'mA',
+        explain: '(9 − 0.7) V ÷ 10,000 Ω = 0.00083 A = 0.83 mA. The LED gets about 15 mA, 18 times as much. This transistor can pass about 150 times its base current, so 0.83 mA turns it fully on with plenty to spare.' },
+      { kind: 'explain', lv: 'understand', title: 'Explain',
+        text: 'The control wire carries less than 1 mA, yet it turns a 15 mA LED on and off. In your own words, where does the LED\'s current come from, and what does the base current do?',
+        points: ['The LED\'s current comes from the battery, through R1 and the LED, into the collector and out of the emitter.', 'The base current does not feed the LED. It only turns on the path from collector to emitter.', 'With no base current that path is off, so the LED goes dark.'] },
+      { kind: 'fault', lv: 'analyze', title: 'Fix it',
+        text: 'This switch does not work as it should. Move the control wire between + and − in the Parts bin to test it. A healthy one, with control at +, reads about 0.7 V at the base (column 20), almost 0 V at the collector (21) and 0 V at the emitter (19). With control at −, the LED is dark. Look closely at the parts, too.',
+        todo: 'Test it with the control wire at + and at −. Tap holes to measure, and compare with a healthy circuit. When you know what is wrong, tap it in the Suspects list.',
+        setValues: { R1: 470, R2: 10e3, ctl: 1 },
+        nudge: 'Not that one. Compare the base, the collector and the emitter with the healthy readings, with the control wire at + and at −. Which one is the first to look wrong?',
+        faults: [
+          { id: 'nores', apply: [{ ref: 'R2', kind: 'bridge' }, { ref: 'Q1', kind: 'open' }], part: 'R2 (base resistor)',
+            near: { 'Q1 (transistor)': 'Q1 is dead, but something killed it. Put in a new one now and it would burn out as well. What should be between the control wire and the base?' },
+            explain: 'The base resistor was missing. Someone had run a plain wire to the base, so it read 9 V instead of 0.7 V. Nothing limited the current, and Q1 burned out. Put R2 in first, then replace Q1.' },
+          { id: 'short', apply: { ref: 'Q1', kind: 'short' }, part: 'Q1 (transistor)', explain: 'Q1 was shorted from collector to emitter. The base behaved normally, but the LED stayed lit with the control wire at −. A switch that will not turn off is a common way for a transistor to fail.' },
+          { id: 'emitter', apply: { kind: 'wire', wire: 1 }, part: 'emitter wire', explain: 'The emitter wire was broken. The emitter should read 0 V, but with control at + it floated up to more than 8 V and took the base with it. With no way back to the battery, neither current could flow.' },
+          { id: 'r2', apply: { ref: 'R2', kind: 'open' }, part: 'R2 (base resistor)', explain: 'R2 was broken open. The control wire was at 9 V, but the base read 0 V, so no current reached it and Q1 never turned on.' },
+          { id: 'led', apply: { ref: 'D1', kind: 'open' }, part: 'LED', explain: 'The LED was dead. Q1 did its job: 0.7 V at the base and 0 V at the collector. Column 23, before the LED, sat at 9 V, so the supply and R1 were good too.' },
+        ],
+        suspects: ['R1', 'LED', 'Q1 (transistor)', 'R2 (base resistor)', 'emitter wire'] },
     ],
   },
 ];

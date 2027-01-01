@@ -46,14 +46,14 @@ const packAll = (sets, solid) => full(Object.fromEntries(Object.entries(sets).ma
 // Rebuilds each part from the fields a board uses, and keeps it only if the learner could have placed it there.
 const num = (v, max) => typeof v === 'number' && v > 0 && v <= max;
 function openBoard(board, items, tube) {
-  const types = tube ? ['wire', 'R', 'film', 'elyt'] : ['wire', 'R', 'C', 'LED', '555'];
+  const types = tube ? ['wire', 'R', 'film', 'elyt'] : ['wire', 'R', 'C', 'LED', 'DIODE', 'NPN', '555'];
   for (const raw of arr(items).slice(0, 400)) {
     const it = obj(raw), out = { type: it.type };
     if (!types.includes(it.type)) continue;
     if (it.type === '555') { if (!Number.isInteger(it.col)) continue; out.col = it.col; }
     else {
       const pins = arr(it.pins);
-      if (pins.length !== 2) continue;
+      if (pins.length !== (it.type === 'NPN' ? 3 : 2)) continue;
       if (tube ? !pins.every((p) => typeof p === 'string' && Object.hasOwn(POINTS, p)) : !pins.every((p) => Array.isArray(p) && typeof p[0] === 'string' && Number.isInteger(p[1]))) continue;
       out.pins = tube ? pins : pins.map((p) => [p[0], p[1]]);
     }

@@ -74,8 +74,9 @@ export const LEVELS = [
   { rank: 'rookie', n: 2, about: 'Resistors to LEDs', groups: [know(1)] },
   { rank: 'rookie', n: 3, about: 'Transistors, chips and tubes', groups: [know(2)], test: 'apprentice' },
   { rank: 'apprentice', n: 1, about: 'First circuits by hand', groups: [bench('led'), wire('first-led', 'two-leds'), real('firstbench'), sums(0)] },
-  { rank: 'apprentice', n: 2, about: 'Circuits that keep time', groups: [bench('rc', '555'), wire('fade-in', 'blinker'), real('solder'), sums(1)] },
-  { rank: 'apprentice', n: 3, about: 'High-voltage safety and tubes', groups: [
+  { rank: 'apprentice', n: 2, about: 'Timing circuits and diodes', groups: [bench('rc', '555', 'diode'), wire('fade-in', 'blinker'), real('solder'), sums(1)] },
+  { rank: 'apprentice', n: 3, about: 'Transistors, high-voltage safety and tubes', groups: [
+    bench('transistor'),
     { title: 'High-voltage safety, first', how: 'Finish these steps of the tube radio track before you go near a tube amp.', jobs: radio(SAFETY) },
     bench('tube'), wire('crossing'), sums(2)], test: 'journeyman' },
   { rank: 'journeyman', n: 1, about: 'Power supplies and switches', groups: [blocks('First circuits', 'AC to DC', 'Switching'), cause(0)] },

@@ -35,7 +35,8 @@ export function leadsOf(item) {
 export class Board {
   constructor() { this.items = []; this.undoStack = []; }
 
-  // items: { ref, type: 'wire'|'R'|'C'|'LED'|'555', pins?, col?, value?, color? }
+  // items: { ref, type: 'wire'|'R'|'C'|'LED'|'DIODE'|'NPN'|'555', pins?, col?, value?, color? }
+  // pins: [+, −] for a part with polarity ([plain end, band] for a diode), [emitter, base, collector] for an NPN.
   get parts() { return this.items.filter((i) => i.type !== 'wire'); }
   get wires() { return this.items.filter((i) => i.type === 'wire'); }
 
@@ -47,7 +48,7 @@ export class Board {
   }
 
   nextRef(type) {
-    const prefix = { wire: 'W', R: 'R', C: 'C', LED: 'D', '555': 'U' }[type];
+    const prefix = { wire: 'W', R: 'R', C: 'C', LED: 'D', DIODE: 'D', NPN: 'Q', '555': 'U' }[type];
     let n = 1;
     const used = new Set(this.items.map((i) => i.ref));
     while (used.has(prefix + n)) n++;
@@ -62,12 +63,15 @@ export class Board {
       if (!isHole(...h)) return item.type === '555' ? 'The chip would hang off the end of the board.' : `There is no hole at ${holeLabel(h)}.`;
       if (occ.has(holeKey(...h))) return `${holeLabel(h)} already holds a lead of ${occ.get(holeKey(...h))}. Each hole takes one lead.`;
     }
-    if (item.type !== '555') {
+    if (item.type === 'NPN') {
+      const [e, b, c] = item.pins, d = b[1] - e[1];
+      if (item.pins.length !== 3 || e[0] !== b[0] || b[0] !== c[0] || !MAIN_ROWS.includes(b[0]) || Math.abs(d) !== 1 || c[1] - b[1] !== d) return 'The three legs go in three neighboring holes of one row.';
+    } else if (item.type !== '555') {
       const [a, b] = item.pins;
       if (a[0] === b[0] && a[1] === b[1]) return 'Pick a different hole for the second lead.';
       const span = hole(...a).distanceTo(hole(...b)); // in hole spacings, as on the real board
-      const max = { R: 12, C: 5, LED: 3 }[item.type];
-      if (max && span > max + 0.01) return `${{ R: 'A resistor', C: 'A capacitor', LED: 'An LED' }[item.type]}'s legs only reach about ${max} holes. Use a wire to go further.`;
+      const max = { R: 12, DIODE: 12, C: 5, LED: 3 }[item.type];
+      if (max && span > max + 0.01) return `${{ R: 'A resistor', DIODE: 'A diode', C: 'A capacitor', LED: 'An LED' }[item.type]}'s legs only reach about ${max} holes. Use a wire to go further.`;
     }
     return null;
   }
@@ -137,6 +141,16 @@ export function boardChecks(def, node, result, values) {
       if (n(2) !== n(6) && n(8) === plus) out.push({ level: 'info', ref: p.ref, text: `${p.ref} pins 2 and 6 are on different nets. For a blinker, join them to the timing capacitor.` });
       continue;
     }
+    if (p.type === 'NPN') {
+      const [e, b, c] = p.pins.map((h) => node(...h)), warn = (text) => out.push({ level: 'warn', ref: p.ref, text: `${p.ref}${text}` });
+      const alone = (h) => !def.parts.some((q) => q !== p && leadsOf(q).some((x) => stripOf(...x) === stripOf(...h))) && !def.wires.some((w) => [stripOf(w[0], w[1]), stripOf(w[2], w[3])].includes(stripOf(...h)));
+      if (b === e) warn(' has its base and emitter on the same net, so it can never turn on.');
+      else if (b === c && b !== plus) warn(' has its base and collector on the same net, so it acts as a plain diode, not a switch.');
+      else if (c === e) warn(' has its collector and emitter on the same net, so it is bypassed.');
+      else if (b === plus) warn('\'s base goes straight to +. Put a resistor in series with the base, such as 10 kΩ, or the transistor burns out.');
+      else for (const [i, n] of ['emitter', 'base', 'collector'].entries()) if (alone(p.pins[i])) warn(`'s ${n} is not connected to anything yet.`);
+      continue;
+    }
     const a = node(...p.pins[0]), b = node(...p.pins[1]);
     if (stripOf(...p.pins[0]) === stripOf(...p.pins[1])) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} has both legs in the same connected strip, so it is bypassed. Move one leg to another column.` });
     else if (a === b) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} has both legs on the same net (a wire joins them), so no current flows through it.` });
@@ -148,6 +162,14 @@ export function boardChecks(def, node, result, values) {
       const vd = V(node(...p.pins[0])) - V(node(...p.pins[1]));
       if (vd < -1) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} is in backwards: its long leg (+) is ${(-vd).toFixed(1)} V lower than its short leg. LEDs only conduct one way. Select it and press Flip.` });
     }
+    if (p.type === 'DIODE' && !values[p.ref + '.burned']) {
+      const vd = V(node(...p.pins[0])) - V(node(...p.pins[1]));
+      if (vd < -1) out.push({ level: 'info', ref: p.ref, text: `${p.ref} is blocking: its band end is ${(-vd).toFixed(1)} V higher than its plain end. That is right for protection. If you want current here, select it and press Flip.` });
+    }
+    if (p.type === 'NPN' && !values[p.ref + '.burned']) {
+      const [e, , c] = p.pins.map((h) => V(node(...h)));
+      if (c - e < -0.5) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} looks backwards: its emitter is ${(e - c).toFixed(1)} V higher than its collector. On an NPN the collector faces +. Select it and press Flip.` });
+    }
     if (p.type === 'C') {
       const vd = V(node(...p.pins[0])) - V(node(...p.pins[1]));
       if (vd < -0.5) out.push({ level: 'warn', ref: p.ref, text: `${p.ref} is an electrolytic in backwards (${vd.toFixed(1)} V across it). In real life it would leak and could burst. The stripe marks the − leg.` });
@@ -156,9 +178,27 @@ export function boardChecks(def, node, result, values) {
   return out;
 }
 
-// LED current in mA over time, from the sense sources.
+// Current in amps over time, from the sense sources. An LED or diode goes by its ref (D1), a transistor by Q1b or Q1c.
 export function ledCurrent(result, ref) {
   return result.v[`i(vs${ref.toLowerCase()})`] || null;
+}
+
+// Parts that could not survive this run: [{ ref, text }]. A brief surge is forgiven, a lasting one is not.
+export function overloads(def, node, result, values) {
+  const out = [], t = result.time, need = Math.min(0.02, (t.at(-1) - t[0]) * 0.3);
+  const lasts = (bad) => { let sum = 0; for (let i = 1; i < t.length; i++) if (bad(i)) { sum += t[i] - t[i - 1]; if (sum >= need) return true; } return false; };
+  const v = (n, i) => (n === '0' ? 0 : result.v[n]?.[i] ?? 0);
+  for (const p of def.parts) {
+    if (values[p.ref + '.burned']) continue;
+    const i = ledCurrent(result, p.ref);
+    if (p.type === 'DIODE' && i && lasts((k) => i[k] > 3)) out.push({ ref: p.ref, text: `Pop! Over 3 A went through ${p.ref} and burned it out. A 1N4001 is rated for 1 A. A diode does not limit current, so put a resistor or another load in series, then select the diode and press Replace.` });
+    if (p.type !== 'NPN') continue;
+    const ib = ledCurrent(result, p.ref + 'b'), ic = ledCurrent(result, p.ref + 'c'), [e, , c] = p.pins.map((h) => node(...h));
+    if (!ib || !ic) continue;
+    if (lasts((k) => ib[k] > 0.1)) out.push({ ref: p.ref, text: `Pop! Nothing limited the current into ${p.ref}'s base, and it burned out. Put a resistor in series with the base, such as 10 kΩ, then select the transistor and press Replace.` });
+    else if (lasts((k) => ic[k] > 0.3 || ic[k] * (v(c, k) - v(e, k)) > 1)) out.push({ ref: p.ref, text: `Pop! Too much current went through ${p.ref} from collector to emitter, and it overheated. A 2N3904 is rated for 200 mA. Put a resistor or another load in series with the collector, then select the transistor and press Replace.` });
+  }
+  return out;
 }
 
 // Period of a periodic trace and its rising edges, or null.

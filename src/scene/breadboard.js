@@ -156,6 +156,55 @@ export function makeLED(a, b, color = 0xff2a1a) {
   return g;
 }
 
+// Makes a part look scorched, and back.
+const scorch = (mats) => { const was = mats.map((m) => m.color.getHex()); return (b) => mats.forEach((m, i) => m.color.set(b ? 0x4a2c1c : was[i])); };
+
+// Power diode such as the 1N4001, lying flat; a = anode, b = cathode. The silver band marks the cathode end.
+export function makeDiode(a, b) {
+  const g = new THREE.Group();
+  const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 0.9;
+  const dir = b.clone().sub(a); dir.y = 0; const len = dir.length(); dir.normalize();
+  const bodyLen = Math.min(2.1, len * 0.6);
+  const black = new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.5 });
+  const silver = new THREE.MeshStandardMaterial({ color: 0xe4e7ea, roughness: 0.45 });
+  const holder = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, bodyLen, 24), black);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.565, 0.565, bodyLen * 0.2, 24), silver);
+  body.rotation.z = band.rotation.z = Math.PI / 2; band.position.x = bodyLen * 0.3; body.castShadow = true;
+  holder.add(body, band); holder.position.copy(mid); holder.rotation.y = -Math.atan2(dir.z, dir.x);
+  g.add(holder);
+  for (const [p, s] of [[a, -1], [b, 1]]) g.add(leadPath([mid.clone().addScaledVector(dir, s * bodyLen / 2), new THREE.Vector3(p.x, 0.9, p.z), p.clone().setY(0.2), p.clone().setY(-0.8)]));
+  g.userData.setBurned = scorch([black]);
+  return g;
+}
+
+// Small transistor in a TO-92 case (2N3904). Seen from the flat face, with the legs down, they are emitter, base,
+// collector from left to right, so swapping e and c turns the whole part around.
+export function makeTransistor(e, b, c, text = '2N3904') {
+  const g = new THREE.Group(), R = 0.95, FLAT = 0.55;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#1b1b1d'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#d5d5da'; x.font = 'bold 54px sans-serif'; x.textAlign = 'center'; x.fillText(text.slice(0, 2), 128, 92); x.fillText(text.slice(2), 128, 152);
+  x.font = 'bold 52px sans-serif'; ['E', 'B', 'C'].forEach((s, i) => x.fillText(s, 48 + i * 80, 232));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const black = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.55 }), face = new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 });
+  const half = Math.sqrt(R * R - FLAT * FLAT), at = Math.asin(FLAT / R);
+  const shape = new THREE.Shape(); shape.absarc(0, 0, R, -at, Math.PI + at, false); shape.closePath(); // flat edge at y = -FLAT
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 1.9, bevelEnabled: false, curveSegments: 24 }), black);
+  body.rotation.x = -Math.PI / 2; body.castShadow = true; // now the flat edge looks toward +z
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 1.9), face);
+  label.position.set(0, 0.95, FLAT + 0.01);
+  const holder = new THREE.Group(); holder.add(body, label);
+  const dir = c.clone().sub(e);
+  holder.position.set(b.x, 1.5, b.z); holder.rotation.y = -Math.atan2(dir.z, dir.x);
+  g.add(holder);
+  const u = dir.clone().setY(0).normalize();
+  [e, b, c].forEach((p, i) => g.add(leadPath([new THREE.Vector3(b.x, 1.55, b.z).addScaledVector(u, (i - 1) * 0.5), new THREE.Vector3(p.x, 0.9, p.z), p.clone().setY(0.1), p.clone().setY(-0.8)])));
+  g.userData.setBurned = scorch([black, face]);
+  return g;
+}
+
 function chipLabel(text) {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
   const g = cv.getContext('2d');

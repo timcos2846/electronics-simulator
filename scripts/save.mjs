@@ -7,7 +7,7 @@ import { LEVELS, standing } from '../src/ranks/ladder.js';
 import { TESTS } from '../src/ranks/tests.js';
 import { TOPICS as PARTS } from '../src/basics/content.js';
 import { TOPICS as CIRCUITS } from '../src/circuits/content.js';
-import { LESSONS } from '../src/circuit/lessons.js';
+import { LESSONS, boardItems } from '../src/circuit/lessons.js';
 import { PROJECTS, faultBoard, repairBase } from '../src/projects/content.js';
 import { boardFor } from '../src/projects/engine.js';
 import { STEPS } from '../src/radio/steps.js';
@@ -58,7 +58,7 @@ c('bench.projects')[P.id].step = 1; await carry(c, d); if (dp.step !== 3) bad('a
 // Every board the app itself can make comes through whole.
 const boards = [];
 for (const p of PROJECTS) p.steps.forEach((st, i) => { boards.push(['ic', `${p.id} step ${i}`, boardFor(p, i)]); if (st.kind === 'fix') for (const f of st.faults) boards.push(['ic', `${p.id} fault ${f.id}`, faultBoard(p, repairBase(p, boardFor(p, i)), f)]); });
-for (const l of LESSONS.filter((x) => x.bench !== 'tube')) boards.push(['ic', `example ${l.id}`, [...l.circuit.wires.map((w, i) => ({ ref: 'W' + (i + 1), type: 'wire', pins: [[w[0], w[1]], [w[2], w[3]]], color: w[4] })), ...l.circuit.parts]]);
+for (const l of LESSONS.filter((x) => x.bench !== 'tube')) boards.push(['ic', `example ${l.id}`, boardItems(l.circuit)]);
 for (const [id, x] of Object.entries(EXAMPLES)) boards.push(['tube', `tube example ${id}`, x.items]);
 for (const [k, name, items] of boards) {
   const got = (await carry(device(), device(), { ...NONE, [k]: items })).boards[k];
