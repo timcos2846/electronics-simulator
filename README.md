@@ -6,12 +6,12 @@ benches run on ngspice (compiled to WebAssembly via `eecircuit-engine`).
 
 | Menu | What is there |
 | --- | --- |
-| Learn, breadboard and ICs | Meet the parts (20 pages), How circuits work (33 pages), LED, RC and 555 bench lessons |
+| Learn, breadboard and ICs | Meet the parts (20 pages), How circuits work (33 pages), LED, RC, 555, diode and transistor bench lessons |
 | Learn, tubes | 12AX7 preamp bench, Tube radios (anatomy and restoration) |
 | Sandbox | Five starter projects, a solderless breadboard, and a turret board for tube circuits |
 
 - `npm install`, then `npm run dev` to work on it, `npm run build` for `dist/`.
-- `src/sim/models.js`: LED, Koren 12AX7 and behavioral NE555 models (plain ngspice syntax).
+- `src/sim/models.js`: LED, 1N4001, 2N3904, Koren 12AX7 and behavioral NE555 models (plain ngspice syntax).
 - `src/sim/circuits.js`: netlist builders. `src/sim/engine.js`: engine wrapper.
 - `src/scene/breadboard.js`: Three.js board and parts. `src/main.js`: wiring, playback, UI.
 
@@ -52,6 +52,17 @@ railroad crossing lights. `?go=projects`, or `#project-<id>` for one project.
 - `view.js`: the step card. A project has its own board; the learner's free board is kept.
 - `npm run projects` builds, measures and repairs every project on the real solver. Run it after
   changing a project, the breadboard netlist or a part model.
+
+## Diode and transistor lessons
+
+Both parts are in `src/circuit/lessons.js` and in the breadboard sandbox. A 2N3904's legs are emitter, base, collector
+from left to right, seen from its flat face, so `pins` is `[e, b, c]` and flipping the part reverses the list.
+
+- A lesson knob can turn a part around (`<ref>.rev`), swap the battery's polarity (`vcc`) or move a wire (`wireWhen`).
+- `leak` puts 10 MΩ on every point, as a real meter would, so a cut-off point reads what a learner would see.
+- In the sandbox, `overloads` in `board.js` decides what burns out.
+- `npm run bench` checks every reading and fault that the two lessons quote. Run it after changing either lesson,
+  the netlist builder or a part model.
 
 ## Meet the parts (component basics)
 

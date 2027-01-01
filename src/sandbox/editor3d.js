@@ -1,7 +1,7 @@
 // 3D helpers for hand-building: the hover marker, the highlight that shows which
 // holes are joined inside the board, and see-through "ghost" parts.
 import * as THREE from 'three';
-import { hole, COLS, makeResistor, makeElectrolytic, makeLED, makeDIP, makeWire } from '../scene/breadboard.js';
+import { hole, COLS, makeResistor, makeElectrolytic, makeLED, makeDiode, makeTransistor, makeDIP, makeWire } from '../scene/breadboard.js';
 import { RAILS } from './board.js';
 import { fmtC } from '../circuit/lessons.js';
 
@@ -47,6 +47,8 @@ export function makeGhost(item, ok = true) {
   else if (item.type === 'R') o = makeResistor(a, b, item.value);
   else if (item.type === 'C') o = makeElectrolytic(a, b, fmtC(item.value).replace(' ', ''));
   else if (item.type === 'LED') o = makeLED(a, b);
+  else if (item.type === 'DIODE') o = makeDiode(a, b);
+  else if (item.type === 'NPN') o = makeTransistor(...item.pins.map((h) => hole(...h)));
   else if (item.type === '555') o = makeDIP(item.col, 8, 'NE555');
   return ghostify(o, ok);
 }

@@ -12,6 +12,7 @@
     "ranks": "node scripts/ranks.mjs",
     "save": "node scripts/save.mjs",
     "projects": "node scripts/projects.mjs",
+    "bench": "node scripts/bench.mjs",
     "oscillators": "node scripts/oscillators.mjs"
   },
   "keywords": [],

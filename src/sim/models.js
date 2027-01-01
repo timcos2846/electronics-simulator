@@ -6,6 +6,13 @@
 // backwards LED on a 9 V battery stays dark and takes the full 9 V, as the lessons say.
 export const LED_MODEL = `.model LED_RED D(is=1e-19 n=1.9 rs=6 bv=30 cjo=40p)`;
 
+// 1N4001 silicon diode: about 0.7 V at 15 mA, blocks up to 50 V in reverse.
+export const DIODE_MODEL = `.model D1N4001 D(is=7n n=1.8 rs=0.035 bv=50 cjo=10p)`;
+
+// 2N3904 NPN transistor. Real ones have a gain of about 100 to 300 at 10 mA; this one sits near 150, like
+// the transistor on the "Meet the parts" page.
+export const NPN_MODEL = `.model Q2N3904 NPN(is=6.7f bf=150 vaf=100 br=4 rb=10 rc=1 cje=4.5p cjc=3.6p)`;
+
 // 12AX7 / ECC83 triode, Norman Koren's published model.
 // mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 (plus inter-electrode capacitances).
 // Koren's plate current is (E1^ex / kg1) * (1 + sgn(E1)), so it is 2 * E1^ex / kg1 while the tube conducts.
