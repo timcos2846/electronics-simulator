@@ -87,7 +87,8 @@ function bandTexture(ohms) {
   const g = cv.getContext('2d');
   g.fillStyle = '#d9c39a'; g.fillRect(0, 0, 256, 16);
   resistorBands(ohms).forEach((c, i) => { g.fillStyle = c; g.fillRect(i === 3 ? 180 : 52 + i * 34, 0, 16, 16); });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; // the capsule's own length runs up the texture, so turn the bands to go around it
+  return t;
 }
 
 // Axial resistor lying flat between two holes.
